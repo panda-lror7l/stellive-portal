@@ -321,6 +321,7 @@ ul,ol{padding:0;list-style:none}
 .mcard__meta{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--text-2)}
 .mcard__meta svg{width:12px;height:12px;color:var(--cd)}
 .membergrid__empty{padding:26px;text-align:center;color:var(--text-3);font-size:14px}
+.unitnote{margin-top:14px;font-size:11.5px;color:var(--text-3);line-height:1.7}
 .unitbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:36px}
 .unit{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:16px;
   border:1px solid var(--line);background:var(--surface)}
@@ -496,7 +497,10 @@ ul,ol{padding:0;list-style:none}
 }
 @media (max-width:620px){
   :root{--radius:18px}
-  .hero{min-height:auto;padding-top:calc(var(--nav-h) + 56px);padding-bottom:80px}
+  .hero{min-height:auto;padding-top:calc(var(--nav-h) + 56px);padding-bottom:56px}
+  .hero__scroll{display:none}
+  .hero__badge{font-size:10.5px;padding:6px 12px;letter-spacing:.04em;flex-wrap:wrap;justify-content:center;max-width:92vw}
+  .hero__title{letter-spacing:-.04em}
   .hero__stats{gap:8px}
   .stat{min-width:72px;padding:10px 12px}
   .stat strong{font-size:18px}
