@@ -194,7 +194,7 @@ ul,ol{padding:0;list-style:none}
 [data-theme="light"] .head__eyebrow{color:var(--p2)}
 .head__title{font-size:clamp(1.75rem,4.6vw,2.9rem);font-weight:800;letter-spacing:-.035em;line-height:1.16}
 .head__desc{margin-top:14px;color:var(--text-2);font-size:15px;line-height:1.7}
-.sub{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;margin:38px 0 16px;color:var(--text)}
+.sub{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:15px;font-weight:700;margin:38px 0 16px;color:var(--text)}
 .sub__num{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--p1);
   border:1px solid var(--line-strong);border-radius:6px;padding:2px 7px}
 .sub__by{font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.1em;color:var(--text-3);
