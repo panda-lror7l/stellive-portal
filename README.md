@@ -45,7 +45,7 @@
 | 음원·콘서트 날짜 | [stellive.me 공지](https://stellive.me/news) · [stellive.me MUSIC](https://stellive.me/music) · KINTEX 행사 안내 | 2026-12-01 |
 | 수록곡 76곡 | [stellive-music](https://github.com/panda-lror7l/stellive-music)에서 YouTube oEmbed로 영상 존재·제목을 하나씩 확인한 목록 | 2026-12-01 |
 
-- **지금 활동 중인 14명**만 도감과 D-DAY에 넣었습니다. 해체한 유닛(미스틱) 관련 기념일·기록은 넣지 않았고, 1기는 현재 유닛명인 **에버리스** 기준으로 표시합니다.
+- **지금 활동 중인 14명**만 도감과 D-DAY에 넣었습니다. 해체한 유닛의 기념일·기록은 넣지 않았고, 1기는 현재 유닛명인 **에버리스** 기준으로 표시합니다.
 - 생일·기념일은 매년 같은 날짜로 자동 반복되며, 기념일은 결성·데뷔일 기준으로 주년을 계산합니다.
 - 날짜가 실제와 다르면 [Issues](https://github.com/panda-lror7l/stellive-portal/issues)로 알려 주세요. 출처와 함께 고치겠습니다.
 
