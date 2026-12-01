@@ -512,6 +512,23 @@
     renderSong(idx, false);
   });
 
+  /* ---------------- kanna birthday (KST 12/02 only) ---------------- */
+  (function kannaBirthday() {
+    const el = $("#kannaBirthday");
+    if (!el) return;
+    let month, day;
+    try {
+      const parts = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Seoul", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
+      month = +parts.find((p) => p.type === "month").value;
+      day = +parts.find((p) => p.type === "day").value;
+    } catch (e) {
+      const d = new Date(Date.now() + 9 * 3600000);
+      month = d.getUTCMonth() + 1;
+      day = d.getUTCDate();
+    }
+    el.hidden = !(month === 12 && day === 2);
+  })();
+
   /* ---------------- utils ---------------- */
   function escapeHtml(str) {
     return String(str).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
