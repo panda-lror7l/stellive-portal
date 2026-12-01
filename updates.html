@@ -5,7 +5,7 @@
 <script>try{var t=localStorage.getItem("stellive-portal-theme")||((window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches)?"light":"");if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>업데이트 기록 · StelNote — 스텔 노트가 자라온 기록</title>
-<meta name="description" content="스텔 노트(StelNote)의 업데이트 기록. 2026년 11월 30일 처음 만든 날부터 12월 1일의 개선·수정 내역까지 버전과 시간 순서로 정리했어요.">
+<meta name="description" content="스텔 노트(StelNote)의 업데이트 기록. 2026년 11월 30일 처음 만든 날부터 12월 2일의 개선·수정 내역까지 버전과 시간 순서로 정리했어요.">
 <meta name="author" content="panda-lror7l">
 <meta name="theme-color" content="#05060f" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f7f7ff" media="(prefers-color-scheme: light)">
@@ -90,7 +90,7 @@
           <p class="uphero__sub reveal">
             <strong class="mono">2026.11.17</strong>에 만들기로 마음먹고,
             <strong class="mono">2026.11.30</strong>에 첫 화면을 열었어요.
-            그날부터 <strong class="mono">2026.12.01</strong>의 다듬기까지,
+            그날부터 <strong class="mono">2026.12.02</strong>의 다듬기까지,
             무엇이 어떻게 바뀌었는지 버전과 시간 순서로 남겨 둡니다.
           </p>
           <div class="uphero__actions reveal">
@@ -127,24 +127,51 @@
         <p class="head__eyebrow">RELEASE NOTES</p>
         <h2 class="head__title">버전별 업데이트</h2>
         <p class="head__desc">
-          릴리스 <strong>7</strong>회 · 최신 <strong class="mono">v1.3.1</strong> (2026.12.01).
+          릴리스 <strong>8</strong>회 · 최신 <strong class="mono">v1.4.0</strong> (2026.12.02).
           날짜는 사이트 기준 날짜이고, 각 항목의 커밋 링크에서 실제 커밋과 시각을 확인할 수 있어요.
         </p>
       </header>
 
       <ol class="releases">
 
+        <!-- v1.4.0 -->
+        <li class="rel reveal">
+          <div class="rel__rail">
+            <span class="rel__dot" aria-hidden="true"></span>
+            <span class="rel__version rel__version--latest">v1.4.0</span>
+            <span class="rel__when mono">2026.12.02</span>
+          </div>
+          <article class="rel__card">
+            <header class="rel__head">
+              <h3 class="rel__title">치지직 로그인과 '스텔라이브 설립 날'</h3>
+              <span class="rel__tag">최신</span>
+            </header>
+            <p class="rel__sum">헤더에서 치지직 계정으로 로그인하고, 기념일을 부르는 말을 '설립 날'로 다듬었어요.</p>
+            <ul class="rel__items">
+              <li class="upd"><span class="upd__kind" data-kind="new">신규</span><p>헤더에 <strong>치지직 로그인</strong> 버튼 추가 — 로그인하면 치지직 닉네임이 칩에 표시되고, 칩을 누르면 로그아웃할 수 있어요 (<span class="mono">stelnote-auth</span> Worker 연동)</p></li>
+              <li class="upd"><span class="upd__kind" data-kind="improve">개선</span><p>좁은 화면에서도 로그인 칩·테마·메뉴 버튼이 헤더 오른쪽에 가지런히 놓이도록 정리</p></li>
+              <li class="upd"><span class="upd__kind" data-kind="copy">문구</span><p>D-DAY 기념일 '스텔라이브 만든 날' → <strong>'스텔라이브 설립 날'</strong>, 유닛 바 이름도 '설립 날'로 변경</p></li>
+              <li class="upd"><span class="upd__kind" data-kind="copy">문구</span><p>지나온 연대기 2022-12-28 기록과 캘린더(<span class="mono">stellive-calendar</span>) 기념일도 '스텔라이브 설립 날'로 맞춤 — 구독 중인 .ics UID는 그대로라 일정이 겹치지 않아요</p></li>
+            </ul>
+            <p class="rel__commits">
+              <a href="https://github.com/panda-lror7l/stellive-portal/commit/e22f2ec" target="_blank" rel="noopener">e22f2ec</a>
+              <a href="https://github.com/panda-lror7l/stellive-portal/commit/ed94567" target="_blank" rel="noopener">ed94567</a>
+              <a href="https://github.com/panda-lror7l/stellive-portal/commit/aee114f" target="_blank" rel="noopener">aee114f</a>
+              <a href="https://github.com/panda-lror7l/stellive-portal/commit/33771f9" target="_blank" rel="noopener">33771f9</a>
+            </p>
+          </article>
+        </li>
+
         <!-- v1.3.1 -->
         <li class="rel reveal">
           <div class="rel__rail">
             <span class="rel__dot" aria-hidden="true"></span>
-            <span class="rel__version rel__version--latest">v1.3.1</span>
+            <span class="rel__version">v1.3.1</span>
             <span class="rel__when mono">2026.12.01</span>
           </div>
           <article class="rel__card">
             <header class="rel__head">
               <h3 class="rel__title">'결성일'을 '만든 날'로</h3>
-              <span class="rel__tag">최신</span>
             </header>
             <p class="rel__sum">D-DAY와 지나온 연대기, 캘린더까지 같은 날을 부르는 말을 '만든 날'로 맞췄어요.</p>
             <ul class="rel__items">
@@ -320,7 +347,7 @@
       <dl class="facts reveal">
         <div class="fact"><dt>계획일</dt><dd class="mono">2026.11.17</dd></div>
         <div class="fact"><dt>만든 날짜</dt><dd class="mono">2026.11.30</dd></div>
-        <div class="fact"><dt>최근 업데이트</dt><dd>v1.3.1 · <span class="mono">2026.12.01</span></dd></div>
+        <div class="fact"><dt>최근 업데이트</dt><dd>v1.4.0 · <span class="mono">2026.12.02</span></dd></div>
         <div class="fact"><dt>만든 사람</dt><dd>panda-lror7l</dd></div>
         <div class="fact"><dt>공개 방식</dt><dd>GitHub Pages · MIT License</dd></div>
       </dl>
