@@ -289,8 +289,8 @@ window.PORTAL_DATA = {
  "units": [
   {
    "id": "stellive",
-   "name": "스텔라이브 만든 날",
-   "short": "만든 날",
+   "name": "스텔라이브 설립 날",
+   "short": "설립 날",
    "date": "2022-12-28"
   },
   {
@@ -322,7 +322,7 @@ window.PORTAL_DATA = {
   {
    "date": "2022-12-28",
    "cat": "debut",
-   "title": "스텔라이브 만든 날",
+   "title": "스텔라이브 설립 날",
    "desc": "스트리머 강지가 1기생 아이리 칸나·아야츠노 유니와 함께 스텔라이브를 세웁니다. 이름은 'Stellar'와 'Live'의 합성어예요.",
    "sources": [
     {
@@ -359,7 +359,7 @@ window.PORTAL_DATA = {
    "date": "2023-04-27",
    "cat": "event",
    "title": "주식회사 스텔라이브 법인 설립",
-   "desc": "그룹을 만든 지 넉 달 뒤 법인 '주식회사 스텔라이브'가 설립됩니다.",
+   "desc": "그룹이 설립된 지 넉 달 뒤 법인 '주식회사 스텔라이브'가 설립됩니다.",
    "sources": [
     {
      "label": "한국어 위키백과",
