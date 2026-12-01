@@ -119,7 +119,7 @@ ul,ol{padding:0;list-style:none}
 .nav__inner{width:100%;max-width:var(--wrap);margin-inline:auto;padding-inline:clamp(18px,4vw,44px);
   display:flex;align-items:center;gap:18px}
 .brand{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-weight:800;
-  font-size:14px;letter-spacing:.14em;color:var(--text)}
+  font-size:14px;letter-spacing:.14em;color:var(--text);flex:0 0 auto;white-space:nowrap}
 .brand__mark{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;
   background:linear-gradient(140deg,rgba(169,229,255,.22),rgba(244,165,194,.22));
   border:1px solid var(--line-strong);color:var(--p1)}
@@ -133,7 +133,7 @@ ul,ol{padding:0;list-style:none}
 .nav__links a.is-active{color:var(--text)}
 .nav__links a.is-active::after{content:"";position:absolute;left:12px;right:12px;bottom:2px;height:2px;
   border-radius:2px;background:linear-gradient(90deg,var(--p1),var(--p3))}
-.nav__actions{display:flex;align-items:center;gap:8px;margin-left:8px}
+.nav__actions{display:flex;align-items:center;gap:8px;margin-left:8px;min-width:0}
 .icon-btn{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;
   border:1px solid var(--line);background:var(--surface);color:var(--text-2);cursor:pointer;
   transition:transform .2s,color .2s,border-color .2s,background .2s}
@@ -148,7 +148,7 @@ ul,ol{padding:0;list-style:none}
 .auth-chip{display:inline-flex;align-items:center;gap:6px;height:38px;max-width:180px;padding:0 13px;
   border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text-2);
   font-family:var(--font);font-size:12.5px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;
-  text-decoration:none;cursor:pointer;flex:0 0 auto;
+  text-decoration:none;cursor:pointer;flex:0 1 auto;min-width:0;
   transition:transform .2s,color .2s,border-color .2s,background .2s}
 .auth-chip:hover{color:var(--text);border-color:var(--line-strong);background:var(--surface-2);transform:translateY(-1px)}
 .auth-chip:focus-visible{outline:2px solid var(--chzzk);outline-offset:2px}
@@ -539,10 +539,15 @@ ul,ol{padding:0;list-style:none}
   .linkgrid{grid-template-columns:1fr}
   .foot__links{gap:14px}
   .nav__actions{gap:6px;margin-left:6px}
-  .auth-chip{height:34px;padding:0 10px;font-size:11.5px;max-width:124px}
+  .nav__inner{gap:12px}
+  .auth-chip{height:34px;padding:0 10px;font-size:11.5px;max-width:132px}
   .auth-chip__dot{width:6px;height:6px}
   .brand__text{font-size:13px}
   .dday__main{padding:22px 18px}
+}
+@media (max-width:480px){
+  .nav__repo{display:none}
+  .auth-chip{max-width:150px}
 }
 
 @media (prefers-reduced-motion:reduce){
