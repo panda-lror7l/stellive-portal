@@ -656,3 +656,6 @@ ul,ol{padding:0;list-style:none}
   .facts{grid-template-columns:1fr 1fr;gap:10px}
   .fact{padding:14px}
 }
+
+/* 업데이트 기록: 히어로와 목록 사이 여백을 조금 줄입니다 */
+#log{padding-top:clamp(48px,6vw,84px)}
