@@ -577,10 +577,10 @@ ul,ol{padding:0;list-style:none}
 .releases{--gap:clamp(18px,3.4vw,34px);display:flex;flex-direction:column;gap:18px;position:relative}
 .rel{display:grid;grid-template-columns:118px minmax(0,1fr);gap:var(--gap);align-items:start}
 .rel__rail{position:relative;padding-top:20px;text-align:right}
-.rel__rail::before{content:"";position:absolute;top:0;bottom:-18px;right:calc(-1 * var(--gap) / 2);
-  width:1px;background:var(--line)}
+.rel__rail::before{content:"";position:absolute;top:0;bottom:-18px;right:calc(var(--gap) / -2);
+  width:1px;background:var(--line-strong)}
 .rel:last-child .rel__rail::before{display:none}
-.rel__dot{position:absolute;top:26px;right:calc(5px - var(--gap) / 2);width:10px;height:10px;border-radius:50%;
+.rel__dot{position:absolute;top:26px;right:calc(var(--gap) / -2 - 5px);width:10px;height:10px;border-radius:50%;
   background:var(--p2);box-shadow:0 0 0 4px var(--bg),0 0 14px var(--p2)}
 .rel__version{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;
   font-family:var(--mono);font-size:12px;font-weight:800;letter-spacing:.02em;white-space:nowrap;
