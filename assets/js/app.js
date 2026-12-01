@@ -353,7 +353,7 @@
             '<span class="songlink__k">' + (s.themes.includes("original") ? "오리지널" : "커버") + "</span>" +
             '<span class="songlink__t">' + escapeHtml(s.title) + "</span>" +
             '<span class="songlink__go">YouTube ↗</span>' +
-          "</a></li>")
+          "</a></li>").join("")
       : '<li><a class="songlink" href="https://www.youtube.com/@stellive_official" target="_blank" rel="noopener"><span class="songlink__t">공식 유튜브 채널에서 보기</span><span class="songlink__go">YouTube ↗</span></a></li>';
 
     modal.hidden = false;
