@@ -334,7 +334,7 @@
       ["팬네임", m.fan || "—", ""],
       ["키", m.height || "—", ""],
       ["나이", m.age || "—", ""],
-      ["캐릭터 원화", m.mama || "—", ""]
+      ["캐릭터 원화", m.mama || "—", m.mamaNote || ""]
     ];
     $("#modalGrid").innerHTML = cells.map(([k, v, note]) =>
       "<div><dt>" + k + "</dt><dd>" + escapeHtml(v) + (note ? "<small>" + note + "</small>" : "") + "</dd></div>"

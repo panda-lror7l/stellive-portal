@@ -35,9 +35,9 @@ window.PORTAL_DATA = {
    "color": "#5c457f",
    "img": "assets/img/members/huya.webp",
    "height": "162.8cm (굽 포함)",
-   "age": "",
+   "age": "2000살 이상 (공허시간의 영향으로 계산 불가)",
    "fan": "바쿠",
-   "mama": "",
+   "mama": "FymriE (디자인 Freng)",
    "tagline": "한때 별이었던 마룡, 세상의 끝에서 다시 빛나다",
    "chzzk": "https://chzzk.naver.com/36ddb9bb4f17593b60f1b63cec86611d",
    "x": "https://x.com/SakihaneHuya",
@@ -57,7 +57,8 @@ window.PORTAL_DATA = {
    "height": "156cm",
    "age": "18살",
    "fan": "해둥이",
-   "mama": "",
+   "mama": "ミュシャ",
+   "mamaNote": "공식 프로필 미표기 · 위키 교차 확인",
    "tagline": "아이돌의 꿈을 일찍 접었지만 다시 무대에 서게 된 소녀",
    "chzzk": "https://chzzk.naver.com/b044e3a3b9259246bc92e863e7d3f3b8",
    "x": "https://twitter.com/Shirayukihina_",
@@ -322,7 +323,19 @@ window.PORTAL_DATA = {
    "date": "2022-12-28",
    "cat": "debut",
    "title": "스텔라이브 결성",
-   "desc": "스트리머 강지가 스텔라이브를 세웁니다. 이름은 'Stellar'와 'Live'의 합성어예요.",
+   "desc": "스트리머 강지가 1기생 아이리 칸나·아야츠노 유니와 함께 스텔라이브를 세웁니다. 이름은 'Stellar'와 'Live'의 합성어예요.",
+   "sources": [
+    {
+     "label": "한국어 위키백과",
+     "url": "https://ko.wikipedia.org/wiki/스텔라이브"
+    }
+   ]
+  },
+  {
+   "date": "2023-01-07",
+   "cat": "debut",
+   "title": "1기 '미스틱' 아이리 칸나 데뷔",
+   "desc": "트위치에서의 첫 방송과 함께 1기생이 세상에 나왔습니다.",
    "sources": [
     {
      "label": "한국어 위키백과",
@@ -334,7 +347,7 @@ window.PORTAL_DATA = {
    "date": "2023-01-08",
    "cat": "debut",
    "title": "1기 아야츠노 유니 데뷔",
-   "desc": "아야츠노 유니가 첫 방송으로 1기 데뷔를 마쳤습니다.",
+   "desc": "아이리 칸나에 이어 아야츠노 유니까지, '미스틱' 2인 체제가 완성됩니다.",
    "sources": [
     {
      "label": "한국어 위키백과",
@@ -395,6 +408,18 @@ window.PORTAL_DATA = {
    "cat": "event",
    "title": "공식 홈페이지 stellive.me 오픈",
    "desc": "멤버 프로필과 공지를 한곳에서 볼 수 있는 공식 사이트가 문을 열었습니다.",
+   "sources": [
+    {
+     "label": "한국어 위키백과",
+     "url": "https://ko.wikipedia.org/wiki/스텔라이브"
+    }
+   ]
+  },
+  {
+   "date": "2024-01-27",
+   "cat": "music",
+   "title": "아이리 칸나 첫 단독 콘서트 [KANNA]",
+   "desc": "롯데시네마에서 열린 칸나의 첫 단독 콘서트.",
    "sources": [
     {
      "label": "한국어 위키백과",
@@ -495,6 +520,22 @@ window.PORTAL_DATA = {
     {
      "label": "stellive.me 공지",
      "url": "https://stellive.me/news/3001"
+    }
+   ]
+  },
+  {
+   "date": "2024-12-02",
+   "cat": "event",
+   "title": "아이리 칸나 졸업 콘서트 · 활동 종료",
+   "desc": "1기생 미스틱의 마지막 무대. 4기 데뷔 전까지 스텔라이브는 13인 체제로 활동했습니다.",
+   "sources": [
+    {
+     "label": "stellive.me 공지",
+     "url": "https://stellive.me/news/3431"
+    },
+    {
+     "label": "한국어 위키백과",
+     "url": "https://ko.wikipedia.org/wiki/스텔라이브"
     }
    ]
   },
