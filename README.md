@@ -21,6 +21,7 @@
 | 📜 **입덕 연대기 타임라인** | 2022년 결성부터 4기 데뷔까지 31개 기록. **연도·카테고리**로 걸러 볼 수 있어요. |
 | 🎧 **오늘의 추천곡** | 공식 유튜브에 올라온 76곡 중 오늘의 곡을 뽑아 바로 재생. 버튼 한 번으로 다른 곡도. |
 | 🌗 **다크 / 라이트 테마** | 눈이 편한 쪽으로. 선택은 브라우저에 저장돼요. |
+| 📝 **업데이트 기록** | 만든 날(2026.11.30)부터 무엇이 바뀌었는지 버전·시간 순으로 남긴 [기록 페이지](https://panda-lror7l.github.io/stellive-portal/updates.html). |
 
 ### 이런 것도 있어요
 
@@ -70,9 +71,11 @@
 
 ```
 index.html                    화면 구조 (섹션 5개)
+updates.html                  업데이트 기록 페이지 — 만든 날짜 · 버전별 변경 내역
 assets/css/style.css          디자인 (밤하늘·파스텔·다크/라이트)
 assets/js/data.js             멤버 14명 · 타임라인 31개 · 곡 76개 · 링크 데이터
-assets/js/app.js              카운트다운 · 필터 · 모달 · 플레이어 · 별 배경
+assets/js/app.js              카운트다운 · 필터 · 모달 · 플레이어
+assets/js/chrome.js           두 페이지 공통 — 테마 · 내비게이션 · 별 배경
 assets/img/members/*.webp     멤버 프로필 사진 14장 (480×480)
 assets/img/og.png             공유 카드 이미지 (tools/make_og.py로 생성)
 tools/make_og.py              공유 카드 생성 스크립트

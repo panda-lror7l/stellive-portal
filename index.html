@@ -2,6 +2,7 @@
 <html lang="ko" data-theme="dark">
 <head>
 <meta charset="utf-8">
+<script>try{var t=localStorage.getItem("stellive-portal-theme")||((window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches)?"light":"");if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>스텔 노트 · StelNote — 스텔라이브 팬 노트</title>
 <meta name="description" content="스텔라이브 팬이 혼자 만든 팬 노트. 생일·기념일 실시간 D-DAY 카운터, 14명 멤버 도감, 2022~2026 입덕 연대기, 공식 채널·웹사이트 제작자가 만든 도구 링크, 오늘의 추천곡까지 한 페이지에.">
@@ -32,7 +33,7 @@
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="assets/css/style.css?v=20261201g">
+<link rel="stylesheet" href="assets/css/style.css?v=20261201h">
 </head>
 <body>
 <div class="sky" aria-hidden="true">
@@ -59,6 +60,7 @@
       <a href="#members" data-spy>멤버</a>
       <a href="#timeline" data-spy>연대기</a>
       <a href="#song" data-spy>추천곡</a>
+      <a href="updates.html">업데이트</a>
     </nav>
     <div class="nav__actions">
       <a class="icon-btn" href="https://github.com/panda-lror7l/stellive-portal" target="_blank" rel="noopener" aria-label="GitHub 저장소" title="GitHub 저장소">
@@ -104,6 +106,13 @@
         <div class="stat" role="listitem"><strong>76</strong><span>공식 영상 곡</span></div>
         <div class="stat" role="listitem"><strong id="statEvents">31</strong><span>연대기 기록</span></div>
       </div>
+
+      <p class="hero__meta reveal">
+        <span class="hero__since">만든 날짜 <strong>2026.11.30</strong></span>
+        <a class="hero__updatelink" href="updates.html">업데이트 기록
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </p>
     </div>
     <a class="hero__scroll" href="#dday" aria-label="아래로">
       <span></span>
@@ -272,7 +281,7 @@
       <span class="brand__mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2.6l2.3 6.6 6.6 2.3-6.6 2.3L12 20.4l-2.3-6.6L3.1 11.5l6.6-2.3z" fill="currentColor"/></svg></span>
       <div>
         <p class="foot__title">STELNOTE</p>
-        <p class="foot__sub">비공식 팬 제작 노트 · 2026</p>
+        <p class="foot__sub">비공식 팬 제작 노트 · 만든 날짜 <strong>2026.11.30</strong></p>
       </div>
     </div>
     <p class="foot__disc">
@@ -281,6 +290,7 @@
       정보의 원문은 항상 <a href="https://stellive.me/" target="_blank" rel="noopener">stellive.me</a> 공지에서 확인해 주세요.
     </p>
     <div class="foot__links">
+      <a href="updates.html">업데이트 기록</a>
       <a href="https://github.com/panda-lror7l/stellive-portal" target="_blank" rel="noopener">GitHub</a>
       <a href="https://github.com/panda-lror7l/stellive-portal/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
       <a href="https://github.com/panda-lror7l/stellive-tools" target="_blank" rel="noopener">제작자가 만든 도구 모음</a>
@@ -325,7 +335,8 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/js/data.js?v=20261201g"></script>
-<script src="assets/js/app.js?v=20261201g"></script>
+<script src="assets/js/data.js?v=20261201h"></script>
+<script src="assets/js/chrome.js?v=20261201h"></script>
+<script src="assets/js/app.js?v=20261201h"></script>
 </body>
 </html>
