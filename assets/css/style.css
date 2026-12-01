@@ -504,6 +504,7 @@ ul,ol{padding:0;list-style:none}
 @media (max-width:860px){
   .nav__links{display:none}
   .nav__menu{display:grid}
+  .nav__actions{margin-left:auto}
   .nav.is-open{background:rgba(6,8,20,.94);backdrop-filter:blur(20px);border-bottom-color:var(--line)}
   [data-theme="light"] .nav.is-open{background:rgba(250,250,255,.97)}
   .nav.is-open .nav__links{display:flex;position:absolute;top:var(--nav-h);left:0;right:0;
@@ -538,7 +539,7 @@ ul,ol{padding:0;list-style:none}
   .modal__panel{max-height:92svh;border-radius:22px}
   .linkgrid{grid-template-columns:1fr}
   .foot__links{gap:14px}
-  .nav__actions{gap:6px;margin-left:6px}
+  .nav__actions{gap:6px;margin-left:auto}
   .nav__inner{gap:12px}
   .auth-chip{height:34px;padding:0 10px;font-size:11.5px;max-width:132px}
   .auth-chip__dot{width:6px;height:6px}
