@@ -1,6 +1,6 @@
 /* =========================================================
-   STELLIVE PORTAL — app.js
-   비공식 팬 제작 포털의 모든 인터랙션
+   STELNOTE (스텔 노트) — app.js
+   비공식 팬 제작 노트의 모든 인터랙션
    ========================================================= */
 (function () {
   "use strict";
@@ -254,6 +254,19 @@
   const initials = (m) =>
     (m.nameEn || m.name).split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
 
+  // 공식 프로필 이미지 + (로드 실패 시) 이니셜 폴백
+  function avatarInner(m) {
+    return escapeHtml(initials(m)) +
+      (m.img
+        ? '<img src="' + escapeHtml(m.img) + '" alt="" width="480" height="480" loading="lazy" decoding="async">'
+        : "");
+  }
+  function bindAvatarFallback(root) {
+    $$("img", root).forEach((img) => {
+      img.addEventListener("error", () => img.remove(), { once: true });
+    });
+  }
+
   function renderMembers(gen) {
     const list = gen === "all" ? members : members.filter((m) => m.gen === gen);
     $("#memberGrid").innerHTML = list.map((m) => {
@@ -265,7 +278,7 @@
             '<span class="mcard__gen">' + m.gen + " · " + escapeHtml(m.unit) + "</span>" +
             '<span class="mcard__dday">' + (dd === 0 ? "TODAY" : "D-" + dd) + "</span>" +
           "</span>" +
-          '<span class="mcard__avatar">' + initials(m) + "</span>" +
+          '<span class="mcard__avatar" aria-hidden="true">' + avatarInner(m) + "</span>" +
           '<span class="mcard__name">' + escapeHtml(m.name) + "</span>" +
           '<span class="mcard__en">' + escapeHtml(m.nameEn) + "</span>" +
           '<span class="mcard__meta">' + svg("cake") + " " + Number(m.birthday.slice(0, 2)) + "월 " + Number(m.birthday.slice(3)) + "일</span>" +
@@ -273,6 +286,7 @@
       );
     }).join("");
     $("#memberEmpty").hidden = list.length > 0;
+    bindAvatarFallback($("#memberGrid"));
     $$(".mcard").forEach((btn) => btn.addEventListener("click", () => openMember(btn.dataset.member)));
   }
   renderMembers("all");
@@ -301,7 +315,8 @@
 
     panel.style.setProperty("--c", m.color);
     $("#modalHero").style.setProperty("--c", m.color);
-    $("#modalAvatar").textContent = initials(m);
+    $("#modalAvatar").innerHTML = avatarInner(m);
+    bindAvatarFallback($("#modalAvatar"));
     $("#modalBadge").textContent = m.gen + " · " + m.unit;
     $("#modalName").textContent = m.name;
     $("#modalEn").textContent = m.nameEn;

@@ -124,6 +124,7 @@ ul,ol{padding:0;list-style:none}
   border:1px solid var(--line-strong);color:var(--p1)}
 .brand__mark svg{width:16px;height:16px}
 .brand__text span{color:var(--text-3);font-weight:600;margin-left:6px}
+.brand__text .brand__note{color:var(--p1);font-weight:800;margin-left:0}
 .nav__links{display:flex;gap:4px;margin-left:auto}
 .nav__links a{position:relative;padding:8px 12px;border-radius:999px;font-size:13.5px;font-weight:600;
   color:var(--text-2);transition:color .2s,background .2s}
@@ -308,12 +309,15 @@ ul,ol{padding:0;list-style:none}
   border:1px solid var(--line);border-radius:999px;padding:3px 9px;white-space:nowrap}
 .mcard__dday{font-family:var(--mono);font-size:11px;font-weight:800;color:var(--cd);
   background:color-mix(in srgb,var(--c) 16%,transparent);border-radius:999px;padding:3px 8px;white-space:nowrap}
-.mcard__avatar{position:relative;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;
+.mcard__avatar{position:relative;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;overflow:hidden;
   font-family:var(--mono);font-weight:800;font-size:19px;letter-spacing:.02em;
   color:#fff;background:
     radial-gradient(circle at 30% 26%,color-mix(in srgb,var(--c) 55%,#ffffff),color-mix(in srgb,var(--c) 68%,#0b0a16) 78%);
   box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 55%,transparent),0 12px 26px -14px var(--cd);
   text-shadow:0 1px 6px rgba(0,0,0,.35)}
+.mcard__avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 12%;
+  display:block;border-radius:inherit;transition:transform .4s cubic-bezier(.2,.8,.3,1)}
+.mcard:hover .mcard__avatar img{transform:scale(1.06)}
 [data-theme="light"] .mcard__avatar{color:#fff}
 .mcard__name{font-size:15.5px;font-weight:700;letter-spacing:-.02em}
 .mcard__en{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--text-3);
@@ -422,11 +426,13 @@ ul,ol{padding:0;list-style:none}
 .modal__close svg{width:15px;height:15px}
 .modal__hero{position:relative;display:flex;align-items:center;gap:16px;padding:26px 26px 20px;
   background:radial-gradient(120% 140% at 10% 0%,color-mix(in srgb,var(--c) 42%,transparent),transparent 62%)}
-.modal__avatar{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;flex:none;
+.modal__avatar{position:relative;width:88px;height:88px;border-radius:50%;display:grid;place-items:center;flex:none;overflow:hidden;
   font-family:var(--mono);font-weight:800;font-size:23px;color:#fff;
   background:radial-gradient(circle at 30% 26%,color-mix(in srgb,var(--c) 55%,#ffffff),color-mix(in srgb,var(--c) 68%,#0b0a16) 78%);
   box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 60%,transparent),0 18px 40px -18px color-mix(in srgb,var(--c) 60%,#fff);
   text-shadow:0 1px 8px rgba(0,0,0,.4)}
+.modal__avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 12%;
+  display:block;border-radius:inherit}
 .modal__badge{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--text-2)}
 .modal__name{font-size:clamp(1.4rem,4vw,1.85rem);font-weight:800;letter-spacing:-.03em;line-height:1.2;margin-top:2px}
 .modal__en{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--text-3);text-transform:uppercase}

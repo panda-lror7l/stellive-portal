@@ -1,4 +1,4 @@
-/* 스텔라이브 올인원 팬 포털 — 데이터
+/* 스텔 노트 (StelNote) — 데이터
  * 값은 공식 출처(stellive.me · 공식 유튜브 · 공식 X · KINTEX)와 한국어 위키백과를
  * 교차 확인해 정리했습니다. (2026-12-01 기준) 비공식 팬 제작 프로젝트입니다. */
 window.PORTAL_DATA = {
@@ -13,6 +13,7 @@ window.PORTAL_DATA = {
    "birthday": "05-21",
    "debut": "2023-01-08",
    "color": "#ad97f3",
+   "img": "assets/img/members/yuni.webp",
    "height": "150cm",
    "age": "4살",
    "fan": "아르냥",
@@ -32,6 +33,7 @@ window.PORTAL_DATA = {
    "birthday": "07-07",
    "debut": "2025-09-20",
    "color": "#5c457f",
+   "img": "assets/img/members/huya.webp",
    "height": "162.8cm (굽 포함)",
    "age": "",
    "fan": "바쿠",
@@ -51,6 +53,7 @@ window.PORTAL_DATA = {
    "birthday": "01-05",
    "debut": "2023-06-10",
    "color": "#d0a382",
+   "img": "assets/img/members/hina.webp",
    "height": "156cm",
    "age": "18살",
    "fan": "해둥이",
@@ -70,6 +73,7 @@ window.PORTAL_DATA = {
    "birthday": "02-22",
    "debut": "2023-06-10",
    "color": "#540a0a",
+   "img": "assets/img/members/mashiro.webp",
    "height": "160cm",
    "age": "2살",
    "fan": "마로",
@@ -89,6 +93,7 @@ window.PORTAL_DATA = {
    "birthday": "10-01",
    "debut": "2023-06-11",
    "color": "#7d3635",
+   "img": "assets/img/members/lize.webp",
    "height": "165cm",
    "age": "700살",
    "fan": "피엔나",
@@ -108,6 +113,7 @@ window.PORTAL_DATA = {
    "birthday": "09-07",
    "debut": "2023-06-11",
    "color": "#a9e5ff",
+   "img": "assets/img/members/tabi.webp",
    "height": "150cm",
    "age": "16살",
    "fan": "뿡댕이",
@@ -127,6 +133,7 @@ window.PORTAL_DATA = {
    "birthday": "03-21",
    "debut": "2024-05-18",
    "color": "#d7c6e8",
+   "img": "assets/img/members/shibuki.webp",
    "height": "157cm",
    "age": "1000살 (10살)",
    "fan": "이나리",
@@ -146,6 +153,7 @@ window.PORTAL_DATA = {
    "birthday": "05-03",
    "debut": "2024-05-18",
    "color": "#4d7dcd",
+   "img": "assets/img/members/rin.webp",
    "height": "160cm",
    "age": "(영원한)17살",
    "fan": "쿠리미",
@@ -165,6 +173,7 @@ window.PORTAL_DATA = {
    "birthday": "08-07",
    "debut": "2024-05-19",
    "color": "#ff8ca1",
+   "img": "assets/img/members/nana.webp",
    "height": "142cm",
    "age": "불명",
    "fan": "페토",
@@ -184,6 +193,7 @@ window.PORTAL_DATA = {
    "birthday": "04-13",
    "debut": "2024-05-19",
    "color": "#8fe1b0",
+   "img": "assets/img/members/riko.webp",
    "height": "158cm",
    "age": "18살",
    "fan": "치코",
@@ -203,6 +213,7 @@ window.PORTAL_DATA = {
    "birthday": "11-22",
    "debut": "2026-10-17",
    "color": "#9347a1",
+   "img": "assets/img/members/toa.webp",
    "height": "157cm",
    "age": "19살",
    "fan": "부마",
@@ -222,6 +233,7 @@ window.PORTAL_DATA = {
    "birthday": "08-22",
    "debut": "2026-10-17",
    "color": "#ffc14b",
+   "img": "assets/img/members/rang.webp",
    "height": "145cm",
    "age": "500살",
    "fan": "호치",
@@ -241,6 +253,7 @@ window.PORTAL_DATA = {
    "birthday": "03-31",
    "debut": "2026-10-18",
    "color": "#f4a5c2",
+   "img": "assets/img/members/hiyori.webp",
    "height": "161cm",
    "age": "1300살",
    "fan": "도리",
@@ -260,6 +273,7 @@ window.PORTAL_DATA = {
    "birthday": "06-13",
    "debut": "2026-10-18",
    "color": "#efd379",
+   "img": "assets/img/members/mary.webp",
    "height": "159cm",
    "age": "300살",
    "fan": "단추",
@@ -277,12 +291,6 @@ window.PORTAL_DATA = {
    "name": "스텔라이브 결성일",
    "short": "결성",
    "date": "2022-12-28"
-  },
-  {
-   "id": "gen1",
-   "name": "1기 데뷔 기념일",
-   "short": "1기",
-   "date": "2023-01-07"
   },
   {
    "id": "gen2",
@@ -314,19 +322,7 @@ window.PORTAL_DATA = {
    "date": "2022-12-28",
    "cat": "debut",
    "title": "스텔라이브 결성",
-   "desc": "스트리머 강지가 1기생 아이리 칸나·아야츠노 유니와 함께 스텔라이브를 세웁니다. 이름은 'Stellar'와 'Live'의 합성어예요.",
-   "sources": [
-    {
-     "label": "한국어 위키백과",
-     "url": "https://ko.wikipedia.org/wiki/스텔라이브"
-    }
-   ]
-  },
-  {
-   "date": "2023-01-07",
-   "cat": "debut",
-   "title": "1기 '미스틱' 아이리 칸나 데뷔",
-   "desc": "트위치에서의 첫 방송과 함께 1기생이 세상에 나왔습니다.",
+   "desc": "스트리머 강지가 스텔라이브를 세웁니다. 이름은 'Stellar'와 'Live'의 합성어예요.",
    "sources": [
     {
      "label": "한국어 위키백과",
@@ -338,7 +334,7 @@ window.PORTAL_DATA = {
    "date": "2023-01-08",
    "cat": "debut",
    "title": "1기 아야츠노 유니 데뷔",
-   "desc": "아이리 칸나에 이어 아야츠노 유니까지, '미스틱' 2인 체제가 완성됩니다.",
+   "desc": "아야츠노 유니가 첫 방송으로 1기 데뷔를 마쳤습니다.",
    "sources": [
     {
      "label": "한국어 위키백과",
@@ -399,18 +395,6 @@ window.PORTAL_DATA = {
    "cat": "event",
    "title": "공식 홈페이지 stellive.me 오픈",
    "desc": "멤버 프로필과 공지를 한곳에서 볼 수 있는 공식 사이트가 문을 열었습니다.",
-   "sources": [
-    {
-     "label": "한국어 위키백과",
-     "url": "https://ko.wikipedia.org/wiki/스텔라이브"
-    }
-   ]
-  },
-  {
-   "date": "2024-01-27",
-   "cat": "music",
-   "title": "아이리 칸나 첫 단독 콘서트 [KANNA]",
-   "desc": "롯데시네마에서 열린 칸나의 첫 단독 콘서트.",
    "sources": [
     {
      "label": "한국어 위키백과",
@@ -511,22 +495,6 @@ window.PORTAL_DATA = {
     {
      "label": "stellive.me 공지",
      "url": "https://stellive.me/news/3001"
-    }
-   ]
-  },
-  {
-   "date": "2024-12-02",
-   "cat": "event",
-   "title": "아이리 칸나 졸업 콘서트 · 활동 종료",
-   "desc": "1기생 미스틱의 마지막 무대. 이후 스텔라이브는 13인 체제로 활동합니다.",
-   "sources": [
-    {
-     "label": "stellive.me 공지",
-     "url": "https://stellive.me/news/3431"
-    },
-    {
-     "label": "한국어 위키백과",
-     "url": "https://ko.wikipedia.org/wiki/스텔라이브"
     }
    ]
   },
@@ -1528,8 +1496,8 @@ window.PORTAL_DATA = {
    },
    {
     "name": "툴 모음",
-    "desc": "팬 도구를 한곳에",
-    "url": "https://panda-lror7l.github.io/stellive-tools/",
+    "desc": "캘린더·뮤직·봇 모아 둔 저장소",
+    "url": "https://github.com/panda-lror7l/stellive-tools",
     "repo": "https://github.com/panda-lror7l/stellive-tools",
     "icon": "grid",
     "color": "#ffc14b"
