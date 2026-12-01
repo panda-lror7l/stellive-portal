@@ -20,6 +20,7 @@
   --p3:#f4a5c2;
   --p4:#ffc14b;
   --p5:#8fe1b0;
+  --chzzk:#00dc5a;
   --accent:#bdaaff;
   --shadow-lg:0 30px 70px -30px rgba(0,0,0,.85);
   --shadow-md:0 18px 40px -22px rgba(0,0,0,.8);
@@ -142,6 +143,20 @@ ul,ol{padding:0;list-style:none}
 [data-theme="light"] .theme-toggle .ico-moon{display:none}
 [data-theme="light"] .theme-toggle .ico-sun{display:block}
 .nav__menu{display:none}
+
+/* ---------- chzzk login chip ---------- */
+.auth-chip{display:inline-flex;align-items:center;gap:6px;height:38px;max-width:180px;padding:0 13px;
+  border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text-2);
+  font-family:var(--font);font-size:12.5px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;
+  text-decoration:none;cursor:pointer;flex:0 0 auto;
+  transition:transform .2s,color .2s,border-color .2s,background .2s}
+.auth-chip:hover{color:var(--text);border-color:var(--line-strong);background:var(--surface-2);transform:translateY(-1px)}
+.auth-chip:focus-visible{outline:2px solid var(--chzzk);outline-offset:2px}
+.auth-chip__dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:var(--chzzk);
+  box-shadow:0 0 8px rgba(0,220,90,.55)}
+.auth-chip__label{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.auth-chip--on{border-color:rgba(0,220,90,.42);background:rgba(0,220,90,.10);color:var(--text)}
+[data-theme="light"] .auth-chip--on{background:rgba(0,220,90,.12);border-color:rgba(0,184,76,.4)}
 
 /* ---------- hero ---------- */
 .hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:center;
@@ -523,6 +538,10 @@ ul,ol{padding:0;list-style:none}
   .modal__panel{max-height:92svh;border-radius:22px}
   .linkgrid{grid-template-columns:1fr}
   .foot__links{gap:14px}
+  .nav__actions{gap:6px;margin-left:6px}
+  .auth-chip{height:34px;padding:0 10px;font-size:11.5px;max-width:124px}
+  .auth-chip__dot{width:6px;height:6px}
+  .brand__text{font-size:13px}
   .dday__main{padding:22px 18px}
 }
 

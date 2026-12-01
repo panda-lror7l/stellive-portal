@@ -35,6 +35,101 @@
     });
   }
 
+  /* ---------------- chzzk login ---------------- */
+  const AUTH_KEY = "stelnote_chzzk_user";
+  const AUTH_LOGIN = "https://stelnote-auth.stelnote.workers.dev/auth/login";
+  const HASH_KEY = "#chzzk_auth=";
+  let authNode = $("#chzzkAuth");
+
+  function readUser() {
+    try {
+      const u = JSON.parse(localStorage.getItem(AUTH_KEY) || "null");
+      if (u && typeof u === "object" && typeof u.nickname === "string" && u.nickname) return u;
+    } catch (e) {}
+    return null;
+  }
+  function saveUser(u) {
+    try { localStorage.setItem(AUTH_KEY, JSON.stringify(u)); } catch (e) {}
+  }
+  function dropUser() {
+    try { localStorage.removeItem(AUTH_KEY); } catch (e) {}
+  }
+  function loginHref() {
+    return AUTH_LOGIN + "?returnTo=" + encodeURIComponent(location.origin + location.pathname + location.search);
+  }
+
+  function mountAuth(node) {
+    if (authNode && authNode.parentNode) authNode.parentNode.replaceChild(node, authNode);
+    else {
+      const actions = $(".nav__actions");
+      if (!actions) return;
+      actions.insertBefore(node, actions.firstChild);
+    }
+    authNode = node;
+  }
+
+  function authDot() {
+    const dot = document.createElement("span");
+    dot.className = "auth-chip__dot";
+    dot.setAttribute("aria-hidden", "true");
+    return dot;
+  }
+
+  function renderAuth() {
+    if (!authNode) return;
+    const user = readUser();
+    if (!user) {
+      const link = document.createElement("a");
+      link.className = "auth-chip";
+      link.id = "chzzkAuth";
+      link.href = loginHref();
+      link.rel = "nofollow";
+      link.title = "치지직 계정으로 로그인";
+      const label = document.createElement("span");
+      label.className = "auth-chip__label";
+      label.textContent = "치지직 로그인";
+      link.append(authDot(), label);
+      mountAuth(link);
+      return;
+    }
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "auth-chip auth-chip--on";
+    chip.id = "chzzkAuth";
+    chip.title = user.nickname + " 님 · 누르면 로그아웃";
+    chip.setAttribute("aria-label", user.nickname + " 님으로 로그인됨. 누르면 로그아웃");
+    const label = document.createElement("span");
+    label.className = "auth-chip__label";
+    label.textContent = user.nickname + " 님";
+    chip.append(authDot(), label);
+    chip.addEventListener("click", () => {
+      if (!window.confirm(user.nickname + " 님, 치지직 로그아웃할까요?")) return;
+      dropUser();
+      renderAuth();
+    });
+    mountAuth(chip);
+  }
+
+  (function takeHashUser() {
+    const hash = location.hash || "";
+    if (hash.indexOf(HASH_KEY) !== 0) return;
+    const raw = hash.slice(HASH_KEY.length);
+    let parsed = null;
+    try { parsed = JSON.parse(decodeURIComponent(raw)); } catch (e) {
+      try { parsed = JSON.parse(raw); } catch (e2) { parsed = null; }
+    }
+    if (parsed && typeof parsed === "object" && typeof parsed.nickname === "string" && parsed.nickname) {
+      saveUser({
+        channelId: String(parsed.channelId || ""),
+        channelName: String(parsed.channelName || ""),
+        nickname: String(parsed.nickname)
+      });
+    }
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+  })();
+
+  renderAuth();
+
   /* ---------------- nav · progress · section spy ---------------- */
   const nav = $("#nav");
   const progress = $("#progress");
