@@ -11,8 +11,154 @@
 
   /* ---------------- theme ---------------- */
   const THEME_KEY = "stellive-portal-theme";
+  const FAV_KEY = "stellive-portal-fav";
   const root = document.documentElement;
   const themeBtn = $("#themeToggle");
+
+  /* ---------------- 최애 상징색 테마 ----------------
+     멤버 상징색(data.js의 color)을 다크/라이트 각각에 맞는 포인트 컬러로 다듬어
+     --p1 · --p2 · --p3 · --accent 에 넣는다. 선택값은 localStorage에 남는다. */
+  const BG_DARK = [5 / 255, 6 / 255, 15 / 255];
+  const BG_LIGHT = [246 / 255, 247 / 255, 252 / 255];
+  let favPicker = null;
+
+  function hexToRgb(hex) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ""));
+    if (!m) return [1, 1, 1];
+    const n = parseInt(m[1], 16);
+    return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+  }
+  function rgbToHsl(r, g, b) {
+    const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2;
+    if (max === min) return [0, 0, l];
+    const d = max - min;
+    const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    let h;
+    if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+    else if (max === g) h = ((b - r) / d + 2) / 6;
+    else h = ((r - g) / d + 4) / 6;
+    return [h, s, l];
+  }
+  function hslToHex(h, s, l) {
+    const f = (p, q, t) => {
+      if (t < 0) t += 1;
+      if (t > 1) t -= 1;
+      if (t < 1 / 6) return p + (q - p) * 6 * t;
+      if (t < 1 / 2) return q;
+      if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+      return p;
+    };
+    let r, g, b;
+    if (s === 0) { r = g = b = l; }
+    else {
+      const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+      const p = 2 * l - q;
+      r = f(p, q, h + 1 / 3); g = f(p, q, h); b = f(p, q, h - 1 / 3);
+    }
+    return "#" + [r, g, b].map((v) => Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16).padStart(2, "0")).join("");
+  }
+  function relLum(rgb) {
+    const c = rgb.map((v) => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)));
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+  function contrastRatio(a, b) {
+    const x = relLum(a), y = relLum(b);
+    return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+  }
+  function fitContrast(rgb, bg, target) {
+    const hsl = rgbToHsl(rgb[0], rgb[1], rgb[2]);
+    const dark = bg === BG_DARK;
+    const s = Math.max(hsl[1], dark ? 0.55 : 0.52);
+    let l = hsl[2];
+    for (let i = 0; i < 80; i++) {
+      const hex = hslToHex(hsl[0], s, l);
+      if (contrastRatio(hexToRgb(hex), bg) >= target) return hex;
+      l = Math.max(0, Math.min(1, l + (dark ? 0.01 : -0.01)));
+      if (l === 0 || l === 1) break;
+    }
+    return hslToHex(hsl[0], s, l);
+  }
+  function paletteOf(hex, mode) {
+    const dark = mode !== "light";
+    const bg = dark ? BG_DARK : BG_LIGHT;
+    const base = hexToRgb(hex);
+    const hsl = rgbToHsl(base[0], base[1], base[2]);
+    const p2 = fitContrast(base, bg, dark ? 5 : 4.6);
+    const l2 = rgbToHsl.apply(null, hexToRgb(p2))[2];
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
+    const p1 = fitContrast(
+      hexToRgb(hslToHex(hsl[0], Math.max(hsl[1], 0.6), clamp01(l2 + (dark ? 0.12 : -0.1)))),
+      bg, dark ? 5.5 : 5
+    );
+    const p3 = fitContrast(
+      hexToRgb(hslToHex((hsl[0] + (dark ? 20 : -20) / 360 + 1) % 1, Math.max(hsl[1], 0.5), clamp01(l2 + (dark ? 0.03 : -0.03)))),
+      bg, dark ? 4.8 : 4.5
+    );
+    return { p1: p1, p2: p2, p3: p3 };
+  }
+  function favMembers() {
+    const data = window.PORTAL_DATA || {};
+    const list = Array.isArray(data.members) ? data.members.slice() : [];
+    if (data.founder) list.push(data.founder);
+    return list.filter((m) => m && m.id && m.color).map((m) => ({ id: m.id, name: m.name || m.id, color: m.color }));
+  }
+  function readFav() {
+    try {
+      const v = JSON.parse(localStorage.getItem(FAV_KEY) || "null");
+      if (v && v.id && v.dark && v.light) return v;
+    } catch (e) {}
+    return null;
+  }
+  function writeFav(v) {
+    try { if (v) localStorage.setItem(FAV_KEY, JSON.stringify(v)); else localStorage.removeItem(FAV_KEY); } catch (e) {}
+  }
+  function applyFavPalette() {
+    const v = readFav();
+    if (!v) {
+      root.removeAttribute("data-fav");
+      ["--p1", "--p2", "--p3", "--accent"].forEach((k) => root.style.removeProperty(k));
+      paintFavMark(null);
+      return;
+    }
+    const mode = root.getAttribute("data-theme") === "light" ? "light" : "dark";
+    const p = v[mode] || v.dark;
+    root.style.setProperty("--p1", p.p1);
+    root.style.setProperty("--p2", p.p2);
+    root.style.setProperty("--p3", p.p3);
+    root.style.setProperty("--accent", p.p2);
+    root.setAttribute("data-fav", v.id);
+    paintFavMark(v.id);
+  }
+  function setFav(id) {
+    if (!id) { writeFav(null); applyFavPalette(); return; }
+    const m = favMembers().find((x) => x.id === id);
+    if (!m) return;
+    writeFav({ id: m.id, color: m.color, dark: paletteOf(m.color, "dark"), light: paletteOf(m.color, "light") });
+    applyFavPalette();
+  }
+  function paintFavMark(id) {
+    const picker = favPicker;
+    const btn = $("#favBtn");
+    const color = id ? (favMembers().find((x) => x.id === id) || {}).color : "";
+    if (btn) {
+      btn.classList.toggle("is-on", !!id);
+      btn.setAttribute("aria-label", id ? "최애 상징색 테마 · " + ((favMembers().find((x) => x.id === id) || {}).name || id) : "최애 상징색 테마");
+      btn.style.setProperty("--fav-dot", color || "var(--text-3)");
+    }
+    if (!picker) return;
+    Array.from(picker.querySelectorAll("[data-fav]")).forEach((b) => {
+      const on = b.getAttribute("data-fav") === id && id !== "";
+      b.classList.toggle("is-on", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+  }
+  (function syncFavColor() {
+    const v = readFav();
+    if (!v) return;
+    const m = favMembers().find((x) => x.id === v.id);
+    if (!m) { writeFav(null); return; }
+    if (v.color !== m.color) writeFav({ id: m.id, color: m.color, dark: paletteOf(m.color, "dark"), light: paletteOf(m.color, "light") });
+  })();
 
   function applyTheme(mode) {
     root.setAttribute("data-theme", mode);
@@ -20,6 +166,7 @@
     const meta = document.querySelector('meta[name="theme-color"]:not([media])') ||
       document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", mode === "light" ? "#f7f7ff" : "#05060f");
+    applyFavPalette();
   }
   (function initTheme() {
     let saved = null;
@@ -33,6 +180,91 @@
       applyTheme(next);
       try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
     });
+  }
+
+  /* ---------------- 최애 상징색 선택기 ---------------- */
+  (function buildFavPicker() {
+    const actions = $(".nav__actions");
+    if (!actions) return;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "favBtn";
+    btn.className = "icon-btn fav-btn";
+    btn.setAttribute("aria-label", "최애 상징색 테마");
+    btn.setAttribute("aria-haspopup", "dialog");
+    btn.setAttribute("aria-expanded", "false");
+    btn.title = "최애 상징색 테마";
+    btn.innerHTML =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">' +
+        '<circle cx="12" cy="12" r="8.5"/>' +
+        '<circle cx="12" cy="7.6" r="1.5" fill="currentColor" stroke="none"/>' +
+        '<circle cx="8.1" cy="13.4" r="1.5" fill="currentColor" stroke="none"/>' +
+        '<circle cx="15.9" cy="13.4" r="1.5" fill="currentColor" stroke="none"/>' +
+      "</svg><span class=\"fav-btn__dot\" aria-hidden=\"true\"></span>";
+    actions.insertBefore(btn, themeBtn || $("#menuBtn"));
+
+    const pop = document.createElement("div");
+    pop.className = "fav-pop";
+    pop.id = "favPop";
+    pop.hidden = true;
+    pop.setAttribute("role", "dialog");
+    pop.setAttribute("aria-label", "최애 상징색 테마");
+    pop.innerHTML =
+      '<div class="fav-pop__head">' +
+        '<p class="fav-pop__title">최애 상징색 테마</p>' +
+        '<p class="fav-pop__sub">멤버 상징색으로 사이트 포인트 컬러를 바꿔요.</p>' +
+      "</div>" +
+      '<div class="fav-pop__grid"></div>' +
+      '<button class="fav-pop__reset" type="button" data-fav="">기본 테마로 되돌리기</button>';
+    document.body.appendChild(pop);
+
+    const grid = $(".fav-pop__grid", pop);
+    grid.innerHTML = favMembers().map((m) =>
+      '<button class="favpick" type="button" data-fav="' + m.id + '" aria-pressed="false">' +
+        '<span class="favpick__dot" style="--c:' + m.color + '" aria-hidden="true"></span>' +
+        '<span class="favpick__name">' + m.name + "</span>" +
+      "</button>"
+    ).join("");
+    favPicker = pop;
+
+    function open(open) {
+      pop.hidden = !open;
+      btn.setAttribute("aria-expanded", String(open));
+      btn.classList.toggle("is-open", open);
+      if (open) paintFavMark((readFav() || {}).id || null);
+    }
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      open(pop.hidden);
+    });
+    pop.addEventListener("click", (e) => {
+      const pick = e.target.closest("[data-fav]");
+      if (!pick) return;
+      setFav(pick.getAttribute("data-fav") || "");
+      open(false);
+      btn.focus();
+    });
+    document.addEventListener("click", (e) => {
+      if (pop.hidden) return;
+      if (e.target === btn || btn.contains(e.target) || pop.contains(e.target)) return;
+      open(false);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !pop.hidden) { open(false); btn.focus(); }
+    });
+    paintFavMark((readFav() || {}).id || null);
+  })();
+
+  /* ---------------- 페이지 이름 ---------------- */
+  const RECORD_TITLE_FALLBACK = "내 스텔라이브 기록";
+  function recordsTitle() {
+    const site = window.PORTAL_DATA && window.PORTAL_DATA.site;
+    return (site && site.recordsTitle) || RECORD_TITLE_FALLBACK;
+  }
+  $$("[data-records-nav]").forEach((a) => { a.textContent = recordsTitle(); });
+  $$("[data-records-title]").forEach((el) => { el.textContent = recordsTitle(); });
+  if (root.hasAttribute("data-records-page")) {
+    document.title = recordsTitle() + " · StelNote — 스텔라이브 팔로우·구독 기록";
   }
 
   /* ---------------- chzzk login ---------------- */

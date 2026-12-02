@@ -3,6 +3,10 @@
  * 교차 확인해 정리했습니다. (2026-12-01 기준) 비공식 팬 제작 프로젝트입니다. */
 window.PORTAL_DATA = {
  "updated": "2026-12-01",
+ "site": {
+  "name": "스텔 노트",
+  "recordsTitle": "내 스텔라이브 기록"
+ },
  "members": [
   {
    "id": "yuni",
@@ -286,6 +290,16 @@ window.PORTAL_DATA = {
    "profile": "https://stellive.me/mary"
   }
  ],
+ "founder": {
+  "id": "gangji",
+  "name": "강지",
+  "gen": "설립자",
+  "unit": "스텔라이브",
+  "color": "#8182b8",
+  "img": null,
+  "emoji": "🥔",
+  "chzzk": "https://chzzk.naver.com/b5ed5db484d04faf4d150aedd362f34b"
+ },
  "units": [
   {
    "id": "stellive",
