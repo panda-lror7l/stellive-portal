@@ -296,7 +296,7 @@ window.PORTAL_DATA = {
   "gen": "설립자",
   "unit": "스텔라이브",
   "color": "#8182b8",
-  "img": null,
+  "img": "assets/img/members/gangji.webp",
   "emoji": "🥔",
   "chzzk": "https://chzzk.naver.com/b5ed5db484d04faf4d150aedd362f34b"
  },

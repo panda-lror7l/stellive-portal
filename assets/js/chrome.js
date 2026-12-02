@@ -352,11 +352,13 @@
       try { parsed = JSON.parse(raw); } catch (e2) { parsed = null; }
     }
     if (parsed && typeof parsed === "object" && typeof parsed.nickname === "string" && parsed.nickname) {
-      saveUser({
+      const saved = {
         channelId: String(parsed.channelId || ""),
         channelName: String(parsed.channelName || ""),
         nickname: String(parsed.nickname)
-      });
+      };
+      if (typeof parsed.adminToken === "string" && parsed.adminToken) saved.adminToken = parsed.adminToken;
+      saveUser(saved);
     }
     try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
   })();
