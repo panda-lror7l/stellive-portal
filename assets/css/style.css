@@ -1025,3 +1025,75 @@ ul,ol{padding:0;list-style:none}
   .rec-sort > span{display:none}
   .rec-sort select{flex:1;width:100%}
 }
+
+/* ---------- 상단 한 줄 공지 ---------- */
+html.has-notice{--nav-h:106px}
+html.has-notice .nav{top:38px;height:68px}
+.notice{position:fixed;top:0;left:0;right:0;z-index:101;height:38px;
+  display:flex;align-items:center;justify-content:center;gap:8px;padding:0 18px;
+  background:color-mix(in srgb,var(--p2) 16%,var(--bg-2));
+  border-bottom:1px solid var(--line-strong);color:var(--text);font-size:12.5px;font-weight:600;
+  letter-spacing:-.01em;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+[data-theme="light"] .notice{background:color-mix(in srgb,var(--p2) 12%,#fff)}
+.notice__dot{flex:0 0 auto;width:6px;height:6px;border-radius:50%;background:var(--p2);
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--p2) 22%,transparent)}
+.notice__text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:620px){
+  .notice{padding:0 13px;font-size:11.5px;gap:6px}
+}
+
+/* ---------- 관리자 패널 ---------- */
+.admin-btn{color:var(--p2)}
+.admin-btn:hover{color:var(--text)}
+body.admin-open{overflow:hidden}
+.admin-modal{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:18px}
+.admin-modal[hidden]{display:none}
+.admin-modal__backdrop{position:absolute;inset:0;background:rgba(4,5,14,.62);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+[data-theme="light"] .admin-modal__backdrop{background:rgba(24,26,60,.34)}
+.admin-card{position:relative;width:min(452px,100%);max-height:min(86vh,640px);overflow:auto;
+  padding:22px 22px 18px;border-radius:var(--radius);
+  border:1px solid var(--line-strong);background:var(--bg-2);box-shadow:var(--shadow-lg);
+  animation:adminIn .18s ease-out}
+[data-theme="light"] .admin-card{background:#fff}
+@keyframes adminIn{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:none}}
+.admin-card__head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}
+.admin-card__head h2{font-size:17.5px;font-weight:800;letter-spacing:-.02em}
+.admin-card__head p{margin-top:3px;font-size:12px;color:var(--text-3)}
+.admin-card__x{flex:0 0 auto;width:32px;height:32px;display:grid;place-items:center;
+  border-radius:10px;border:1px solid var(--line);background:var(--surface);
+  color:var(--text-2);cursor:pointer;transition:color .2s,border-color .2s,background .2s}
+.admin-card__x:hover{color:var(--text);border-color:var(--line-strong);background:var(--surface-2)}
+.admin-card__x svg{width:14px;height:14px}
+.admin-field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.admin-field > label{font-size:12.5px;font-weight:700;color:var(--text-2)}
+.admin-field input[type="text"],.admin-field textarea{width:100%;padding:11px 12px;
+  border-radius:12px;border:1px solid var(--line);background:var(--surface);
+  color:var(--text);font-family:var(--font);font-size:13.5px;line-height:1.5;
+  transition:border-color .2s,box-shadow .2s,background .2s}
+.admin-field textarea{resize:vertical;min-height:58px}
+.admin-field input[type="text"]:focus,.admin-field textarea:focus{
+  outline:none;border-color:color-mix(in srgb,var(--p2) 62%,transparent);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--p2) 20%,transparent);background:var(--surface-2)}
+.admin-field input:disabled,.admin-field textarea:disabled{opacity:.5;cursor:not-allowed}
+.admin-field small{font-size:11.5px;color:var(--text-3)}
+.admin-count{text-align:right;font-variant-numeric:tabular-nums}
+.admin-check{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--text)}
+.admin-check input[type="checkbox"]{width:16px;height:16px;accent-color:var(--p2);cursor:pointer}
+.admin-msg{min-height:19px;margin:2px 0 10px;font-size:12.5px;color:var(--text-3)}
+.admin-msg.is-ok{color:var(--p5)}
+.admin-msg.is-error{color:var(--p3)}
+.admin-actions{display:flex;gap:8px;flex-wrap:wrap}
+.admin-actions button{height:42px;border-radius:12px;cursor:pointer;font-family:var(--font);
+  font-size:13px;font-weight:700;transition:transform .2s,background .2s,color .2s,border-color .2s}
+.admin-actions button:disabled{opacity:.55;cursor:progress}
+.admin-save{flex:1 1 120px;border:0;background:var(--p2);color:#0a0b17}
+[data-theme="light"] .admin-save{color:#fff}
+.admin-save:hover{transform:translateY(-1px)}
+.admin-reset,.admin-close{flex:0 0 auto;padding:0 14px;border:1px solid var(--line);
+  background:var(--surface);color:var(--text-2)}
+.admin-reset:hover,.admin-close:hover{color:var(--text);border-color:var(--line-strong);background:var(--surface-2)}
+@media (max-width:520px){
+  .admin-card{padding:18px 16px 14px;border-radius:18px}
+  .admin-actions button{height:40px}
+}
