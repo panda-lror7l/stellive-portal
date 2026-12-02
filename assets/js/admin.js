@@ -311,7 +311,7 @@
     if (!modal) return;
     $$("[data-nav]", modal).forEach((input) => {
       const key = input.getAttribute("data-nav");
-      input.value = site.nav[key] === NAV_DEFAULT[key] ? "" : site.nav[key];
+      input.value = site.nav[key] || NAV_DEFAULT[key];
       input.placeholder = NAV_DEFAULT[key];
     });
     $("#adminNoticeOn", modal).checked = !!site.noticeEnabled;
