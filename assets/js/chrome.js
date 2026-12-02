@@ -330,19 +330,41 @@
   const HASH_KEY = "#chzzk_auth=";
   let authNode = $("#chzzkAuth");
 
+  // 브라우저 저장소가 한쪽만 비워지는 경우가 있어 localStorage·sessionStorage에 같이 남긴다.
+  const memory = {};
+  function storeSet(key, value) {
+    memory[key] = value;
+    try { localStorage.setItem(key, value); } catch (e) {}
+    try { sessionStorage.setItem(key, value); } catch (e) {}
+  }
+  function storeGet(key) {
+    try {
+      const v = localStorage.getItem(key);
+      if (v != null) return v;
+    } catch (e) {}
+    try {
+      const v = sessionStorage.getItem(key);
+      if (v != null) return v;
+    } catch (e) {}
+    return Object.prototype.hasOwnProperty.call(memory, key) ? memory[key] : null;
+  }
+  function storeDel(key) {
+    delete memory[key];
+    try { localStorage.removeItem(key); } catch (e) {}
+    try { sessionStorage.removeItem(key); } catch (e) {}
+  }
+
   function readToken() {
-    try { return localStorage.getItem(TOKEN_KEY) || ""; } catch (e) { return ""; }
+    return storeGet(TOKEN_KEY) || "";
   }
   function saveToken(token) {
-    try {
-      if (token) localStorage.setItem(TOKEN_KEY, token);
-      else localStorage.removeItem(TOKEN_KEY);
-    } catch (e) {}
+    if (token) storeSet(TOKEN_KEY, token);
+    else storeDel(TOKEN_KEY);
   }
 
   function readUser() {
     try {
-      const u = JSON.parse(localStorage.getItem(AUTH_KEY) || "null");
+      const u = JSON.parse(storeGet(AUTH_KEY) || "null");
       if (u && typeof u === "object" && typeof u.nickname === "string" && u.nickname) {
         // 관리자 토큰은 따로도 보관해 둔다. 사용자 정보가 다시 저장되며 토큰만 빠져도 관리자 상태가 유지되도록.
         const saved = readToken();
@@ -354,10 +376,10 @@
     return null;
   }
   function saveUser(u) {
-    try { localStorage.setItem(AUTH_KEY, JSON.stringify(u)); } catch (e) {}
+    storeSet(AUTH_KEY, JSON.stringify(u));
   }
   function dropUser() {
-    try { localStorage.removeItem(AUTH_KEY); } catch (e) {}
+    storeDel(AUTH_KEY);
     saveToken("");
   }
   function loginHref() {
@@ -488,6 +510,7 @@
   window.STELNOTE.getUser = readUser;
   window.STELNOTE.getToken = readToken;
   window.STELNOTE.setToken = saveToken;
+  window.STELNOTE.store = { get: storeGet, set: storeSet, del: storeDel };
   window.STELNOTE.applySiteConfig = applySiteConfig;
   window.STELNOTE.NAV_DEFAULT = NAV_DEFAULT;
   window.STELNOTE.loginHref = loginHref;

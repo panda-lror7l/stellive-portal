@@ -125,9 +125,13 @@
 
   // 서버가 확인해 준 결과를 잠시 남겨 둔다. 새로고침 직후 확인 요청이 늦거나 잠깐 실패해도
   // 왕관 버튼이 사라지지 않게 하는 장치이고, 실제 권한 확인은 저장할 때 서버가 다시 한다.
-  function readVerified() {
+  const store = () => (window.STELNOTE && window.STELNOTE.store) || null;
+
+  function cacheGet() {
     try {
-      const c = JSON.parse(localStorage.getItem(STATE_KEY) || "null");
+      const s = store();
+      const raw = s ? s.get(STATE_KEY) : localStorage.getItem(STATE_KEY);
+      const c = JSON.parse(raw || "null");
       if (c && typeof c.token === "string" && c.token && typeof c.expiresAt === "string") {
         const until = Date.parse(c.expiresAt);
         if (!isNaN(until) && until > Date.now()) return c;
@@ -135,14 +139,24 @@
     } catch (e) {}
     return null;
   }
+  function readVerified() {
+    return cacheGet();
+  }
   function writeVerified(token, expiresAt) {
     try {
       const fallback = new Date(Date.now() + 60 * 60 * 1000).toISOString();
-      localStorage.setItem(STATE_KEY, JSON.stringify({ token: token, expiresAt: expiresAt || fallback }));
+      const raw = JSON.stringify({ token: token, expiresAt: expiresAt || fallback });
+      const s = store();
+      if (s) s.set(STATE_KEY, raw);
+      else localStorage.setItem(STATE_KEY, raw);
     } catch (e) {}
   }
   function clearVerified() {
-    try { localStorage.removeItem(STATE_KEY); } catch (e) {}
+    try {
+      const s = store();
+      if (s) s.del(STATE_KEY);
+      else localStorage.removeItem(STATE_KEY);
+    } catch (e) {}
   }
 
   function mountAdminBtn() {
