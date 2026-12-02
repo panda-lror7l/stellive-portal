@@ -301,6 +301,7 @@
       }
       el.textContent = label;
     });
+    if (lastLive) paintNavLive(lastLive);
   }
 
   // 사이트 설정(메뉴 이름 · 기록 페이지 제목)을 한 번에 반영한다. admin.js 가 서버 값을 읽은 뒤 부른다.
@@ -467,8 +468,10 @@
   // 모든 페이지가 한 번만 불러 쓰는 생방송 상태. 결과는 stelnote:live 이벤트로 알린다.
   const LIVE_API = "https://stelnote-auth.stelnote.workers.dev/live";
   let livePromise = null;
+  let lastLive = null;
 
   function paintNavLive(data) {
+    lastLive = data || null;
     const n = data && data.live ? data.live.length : 0;
     $$("[data-live-nav]").forEach((a) => {
       const badge = $(".live-badge", a);
