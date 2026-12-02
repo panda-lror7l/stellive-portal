@@ -439,6 +439,34 @@
     });    mountAuth(chip);
   }
 
+  /* ---------------- 접속 수 세기 (익명 숫자만) ----------------
+     서버에는 방문·로그인 횟수만 넘긴다. 누가 왔는지(닉네임·채널 ID)는 보내지 않는다. */
+  const STATS_HIT = "https://stelnote-auth.stelnote.workers.dev/api/stats/hit";
+  const VISIT_KEY = "stelnote_visit_counted";
+
+  function countHit(type) {
+    try {
+      fetch(STATS_HIT, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ type: type }),
+        mode: "cors",
+        cache: "no-store",
+        credentials: "omit",
+        keepalive: true,
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
+  // 한 세션에 한 번만 '방문'으로 센다(새로고침·페이지 이동은 세지 않음).
+  (function countVisit() {
+    let seen = false;
+    try { seen = !!sessionStorage.getItem(VISIT_KEY); } catch (e) { seen = false; }
+    if (seen) return;
+    try { sessionStorage.setItem(VISIT_KEY, "1"); } catch (e) {}
+    countHit("visit");
+  })();
+
   (function takeHashUser() {
     const hash = location.hash || "";
     if (hash.indexOf(HASH_KEY) !== 0) return;
@@ -458,6 +486,7 @@
         saveToken(parsed.adminToken);
       }
       saveUser(saved);
+      countHit("login");
     }
     try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
   })();

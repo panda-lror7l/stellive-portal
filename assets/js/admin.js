@@ -260,6 +260,19 @@
           "</button>" +
         "</header>" +
         '<form id="adminForm" novalidate>' +
+          '<fieldset class="admin-set admin-set--stats">' +
+            '<legend>접속 통계</legend>' +
+            '<div class="astat-grid">' +
+              '<div class="astat"><span class="astat__label">오늘 접속</span><b class="astat__num" data-stat="todayVisits">–</b></div>' +
+              '<div class="astat"><span class="astat__label">누적 접속</span><b class="astat__num" data-stat="totalVisits">–</b></div>' +
+              '<div class="astat"><span class="astat__label">오늘 로그인</span><b class="astat__num" data-stat="todayLogins">–</b></div>' +
+              '<div class="astat"><span class="astat__label">누적 로그인</span><b class="astat__num" data-stat="totalLogins">–</b></div>' +
+            "</div>" +
+            '<div class="astat-foot">' +
+              '<small class="admin-note" id="statNote">숫자만 익명으로 세요. 누가·어디서 왔는지는 저장하지 않아요.</small>' +
+              '<button class="astat-refresh" type="button" id="statRefresh">새로고침</button>' +
+            "</div>" +
+          "</fieldset>" +
           '<fieldset class="admin-set"><legend>상단 메뉴 이름</legend>' +
             '<div class="admin-grid">' + NAV_ORDER.map(fieldHtml).join("") + "</div>" +
             '<small class="admin-note">비우고 저장하면 그 칸은 기본 이름으로 돌아가요.</small>' +
@@ -299,6 +312,7 @@
       });
     });
     $("#adminReset", wrap).addEventListener("click", () => saveConfig({ reset: true }));
+    $("#statRefresh", wrap).addEventListener("click", loadStats);
     $("#adminNoticeText", wrap).addEventListener("input", (e) => {
       $("#adminNoticeCount", wrap).textContent = String(e.target.value.length);
     });
@@ -306,6 +320,62 @@
       $("#adminNoticeText", wrap).disabled = !e.target.checked;
     });
     modal = wrap;
+  }
+
+  /* ---------------- 접속 통계 ---------------- */
+
+  function fmtCount(n) {
+    const v = Number(n);
+    return Number.isFinite(v) && v > 0 ? v.toLocaleString("ko-KR") : "0";
+  }
+
+  function setStatNote(text, kind) {
+    if (!modal) return;
+    const el = $("#statNote", modal);
+    if (!el) return;
+    el.textContent = text || "";
+    el.className = "admin-note" + (kind ? " is-" + kind : "");
+  }
+
+  // 패널을 열 때마다 서버에서 오늘·누적 숫자를 다시 받아 온다.
+  function loadStats() {
+    if (!modal) return;
+    const btn = $("#statRefresh", modal);
+    const token = adminToken();
+    if (!token) {
+      $$("[data-stat]", modal).forEach((el) => { el.textContent = "–"; });
+      setStatNote("치지직 로그인이 필요해요.", "error");
+      return;
+    }
+    if (btn) btn.disabled = true;
+    setStatNote("불러오는 중…");
+    fetch(API + "/api/admin/stats", {
+      headers: { Authorization: "Bearer " + token },
+      cache: "no-store",
+    })
+      .then((res) => res.json().then((data) => ({ res: res, data: data })).catch(() => ({ res: res, data: null })))
+      .then((out) => {
+        if (out.res.status === 401) {
+          setStatNote("관리자 로그인이 만료됐어요. 치지직으로 다시 로그인해 주세요.", "error");
+          return;
+        }
+        if (!out.res.ok || !out.data || !out.data.ok) {
+          setStatNote("통계를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.", "error");
+          return;
+        }
+        const d = out.data;
+        ["todayVisits", "totalVisits", "todayLogins", "totalLogins"].forEach((key) => {
+          const el = $('[data-stat="' + key + '"]', modal);
+          if (el) el.textContent = fmtCount(d[key]);
+        });
+        setStatNote((d.date ? d.date + " 기준 · " : "") + "누가 왔는지는 저장하지 않아요.");
+      })
+      .catch(() => {
+        setStatNote("연결이 불안정해요. 새로고침을 눌러 주세요.", "error");
+      })
+      .then(() => {
+        if (btn) btn.disabled = false;
+      });
   }
 
   function fillForm() {
@@ -342,6 +412,7 @@
   function openPanel() {
     if (!modal) buildPanel();
     fillForm();
+    loadStats();
     modal.hidden = false;
     document.body.classList.add("admin-open");
     if (adminBtn) adminBtn.setAttribute("aria-expanded", "true");
