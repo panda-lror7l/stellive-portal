@@ -83,6 +83,7 @@ assets/js/app.js              카운트다운 · 필터 · 모달 · 플레이�
 assets/js/chrome.js           모든 페이지 공통 — 테마 · 내비게이션 · 별 배경 · 생방송 상태
 assets/js/live.js             라이브 페이지 렌더링 (ON AIR 카드 · 일정)
 assets/js/records.js          내 스텔라이브 기록 렌더링 (팔로우·구독 카드 · 정렬)
+assets/js/admin.js            관리자 설정 패널 (로그인한 운영자에게만 보임)
 assets/img/members/*.webp     멤버 프로필 사진 14장 (480×480)
 assets/img/og.png             공유 카드 이미지 (tools/make_og.py로 생성)
 tools/make_og.py              공유 카드 생성 스크립트
