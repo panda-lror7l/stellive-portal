@@ -78,6 +78,7 @@
   function renderAuth() {
     if (!authNode) return;
     const user = readUser();
+    document.dispatchEvent(new CustomEvent("stelnote:auth", { detail: user }));
     if (!user) {
       const link = document.createElement("a");
       link.className = "auth-chip";
@@ -174,6 +175,8 @@
   window.STELNOTE = window.STELNOTE || {};
   window.STELNOTE.loadLive = loadLive;
   window.STELNOTE.LIVE_API = LIVE_API;
+  window.STELNOTE.getUser = readUser;
+  window.STELNOTE.loginHref = loginHref;
 
   document.addEventListener("stelnote:live", (e) => paintNavLive(e.detail));
   loadLive();

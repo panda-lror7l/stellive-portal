@@ -358,6 +358,7 @@
     panel.scrollTop = 0;
     panel.focus();
     renderModalLive(id);
+    loadFan(id);
   }
 
   function closeModal() {
@@ -428,6 +429,122 @@
   if (window.STELNOTE && window.STELNOTE.loadLive) {
     window.STELNOTE.loadLive().then(applyLiveData);
   }
+
+  /* ---------------- 내 팔로우 · 구독 기록 (치지직 로그인) ---------------- */
+  const FOLLOW_API = "https://stelnote-auth.stelnote.workers.dev/api/follow-status";
+  const fanCache = new Map(); // memberId -> { loading } | { data } | { error }
+  const fanBox = $("#modalFan");
+
+  function currentChzzkUser() {
+    const api = window.STELNOTE;
+    if (!api || typeof api.getUser !== "function") return null;
+    try { return api.getUser(); } catch (e) { return null; }
+  }
+  function chzzkLoginHref() {
+    const api = window.STELNOTE;
+    const href = api && typeof api.loginHref === "function" ? api.loginHref() : "";
+    return href || "https://stelnote-auth.stelnote.workers.dev/auth/login?returnTo=" +
+      encodeURIComponent(location.origin + location.pathname);
+  }
+  function memberChannelId(m) {
+    const raw = String(m.chzzk || "").split("?")[0].replace(/\/+$/, "");
+    const tail = raw.slice(raw.lastIndexOf("/") + 1);
+    return /^[0-9a-f]{32}$/.test(tail) ? tail : "";
+  }
+  const fanDate = (d) => String(d || "").replace(/-/g, ".");
+
+  function paintFan(m, state) {
+    if (!fanBox) return;
+    fanBox.hidden = false;
+    const user = currentChzzkUser();
+
+    if (!user || !user.channelId) {
+      fanBox.className = "modal__fan is-guest";
+      fanBox.innerHTML =
+        '<p class="fanbox__head"><span class="fanbox__dot" aria-hidden="true"></span>내 치지직 기록</p>' +
+        '<p class="fanbox__desc">치지직으로 로그인하면 <b>' + escapeHtml(m.name) + '</b>를 팔로우한 날과 구독 개월 수를 여기서 볼 수 있어요.</p>' +
+        '<a class="btn btn--ghost btn--sm fanbox__btn" href="' + escapeHtml(chzzkLoginHref()) + '" rel="nofollow">치지직 로그인</a>';
+      return;
+    }
+
+    fanBox.className = "modal__fan";
+    const head =
+      '<p class="fanbox__head"><span class="fanbox__dot" aria-hidden="true"></span>내 치지직 기록' +
+        '<span class="fanbox__nick">' + escapeHtml(user.nickname) + ' 님</span></p>';
+
+    if (!state || state.loading) {
+      fanBox.innerHTML = head + '<p class="fanbox__desc fanbox__desc--loading">팔로우 · 구독 기록을 불러오는 중…</p>';
+      return;
+    }
+
+    if (state.error) {
+      fanBox.innerHTML = head +
+        '<p class="fanbox__desc">지금은 기록을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</p>' +
+        '<button class="btn btn--ghost btn--sm fanbox__btn" type="button" data-fan-retry>다시 시도</button>';
+      return;
+    }
+
+    const d = state.data || {};
+    const followCell = d.following
+      ? '<b>' + fanDate(d.following.date) + '</b>부터' +
+        (typeof d.following.days === "number"
+          ? ' <span class="fanbox__dday">D+' + d.following.days.toLocaleString("ko-KR") + '</span>'
+          : "")
+      : '아직 팔로우하지 않았어요';
+    const sub = d.subscription;
+    const subCell = sub
+      ? '<b>' + Number(sub.months || 0) + '개월</b>' +
+        (sub.tierName ? ' · ' + escapeHtml(sub.tierName) : sub.tier ? ' · 티어 ' + sub.tier : "")
+      : '구독 중이 아니에요';
+
+    fanBox.innerHTML = head +
+      '<dl class="fanbox__rows">' +
+        '<div class="fanbox__row"><dt>팔로우</dt><dd' + (d.following ? ' class="fanbox__on"' : '') + '>' + followCell + '</dd></div>' +
+        '<div class="fanbox__row"><dt>구독</dt><dd' + (sub ? ' class="fanbox__on"' : '') + '>' + subCell + '</dd></div>' +
+      '</dl>' +
+      (d.following ? "" : '<a class="fanbox__go" href="' + escapeHtml(m.chzzk || "https://chzzk.naver.com/") + '" target="_blank" rel="noopener">치지직에서 팔로우하러 가기 ↗</a>');
+  }
+
+  function loadFan(id, refresh) {
+    if (!fanBox) return;
+    const m = DATA.members.find((x) => x.id === id);
+    if (!m) { fanBox.hidden = true; return; }
+    const user = currentChzzkUser();
+    if (!user || !user.channelId) { paintFan(m, null); return; }
+
+    const cached = fanCache.get(id);
+    if (cached && !refresh) { paintFan(m, cached); return; }
+
+    const cid = memberChannelId(m);
+    if (!cid) { paintFan(m, { error: true }); return; }
+
+    paintFan(m, { loading: true });
+    const url = FOLLOW_API + "?channelId=" + encodeURIComponent(cid) + "&userId=" + encodeURIComponent(user.channelId);
+    fetch(url, { cache: "no-store" })
+      .then((res) => res.json().then((body) => ({ ok: res.ok, body: body })).catch(() => ({ ok: false, body: null })))
+      .then((r) => {
+        const state = r.ok && r.body && r.body.ok ? { data: r.body } : { error: true };
+        fanCache.set(id, state);
+        if (openMemberId === id) paintFan(m, state);
+      })
+      .catch(() => {
+        fanCache.set(id, { error: true });
+        if (openMemberId === id) paintFan(m, { error: true });
+      });
+  }
+
+  if (fanBox) {
+    fanBox.addEventListener("click", (e) => {
+      const retry = e.target.closest("[data-fan-retry]");
+      if (!retry || !openMemberId) return;
+      fanCache.delete(openMemberId);
+      loadFan(openMemberId, true);
+    });
+  }
+  document.addEventListener("stelnote:auth", () => {
+    fanCache.clear();
+    if (openMemberId) loadFan(openMemberId, true);
+  });
 
   modal.addEventListener("click", (e) => {
     if (e.target.closest("[data-close]")) closeModal();
