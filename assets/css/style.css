@@ -845,3 +845,30 @@ ul,ol{padding:0;list-style:none}
   .modal__live{margin:4px 18px 12px;padding:12px 14px}
   .nav__links a[data-live-nav]{gap:6px}
 }
+
+/* ---------- 내 치지직 기록 (멤버 프로필) ---------- */
+.modal__fan{margin:12px 26px 0;padding:14px 16px;border-radius:16px;border:1px solid var(--line);
+  background:linear-gradient(120deg,rgba(169,229,255,.10),rgba(255,255,255,.03) 55%,transparent)}
+[data-theme="light"] .modal__fan{background:linear-gradient(120deg,rgba(169,229,255,.25),#fff 62%)}
+.modal__fan[hidden]{display:none}
+.fanbox__head{display:flex;align-items:center;gap:8px;font-size:10.5px;font-weight:700;letter-spacing:.06em;color:var(--text-3)}
+.fanbox__dot{width:6px;height:6px;border-radius:50%;background:var(--c,#a9e5ff);box-shadow:0 0 8px var(--c,#a9e5ff);flex:none}
+.fanbox__nick{margin-left:auto;font-family:var(--mono);font-size:10.5px;letter-spacing:0;color:var(--text-2);
+  max-width:52%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fanbox__desc{margin-top:7px;font-size:12.5px;line-height:1.6;color:var(--text-2)}
+.fanbox__desc b{color:var(--text)}
+.fanbox__desc--loading{color:var(--text-3)}
+.fanbox__rows{margin-top:2px}
+.fanbox__row{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:baseline;margin-top:7px}
+.fanbox__row dt{font-size:10.5px;color:var(--text-3)}
+.fanbox__row dd{font-size:12.5px;line-height:1.5;color:var(--text-2)}
+.fanbox__row dd.fanbox__on{color:var(--text)}
+.fanbox__row dd b{font-weight:800}
+.fanbox__dday{margin-left:2px;font-family:var(--mono);font-size:11px;font-weight:800;color:var(--c,#a9e5ff)}
+[data-theme="light"] .fanbox__dday{color:color-mix(in srgb,var(--c,#1888b0) 78%,#000)}
+.fanbox__btn{margin-top:11px}
+.fanbox__go{display:inline-block;margin-top:9px;font-size:12px;color:var(--p1);text-decoration:underline;text-underline-offset:3px}
+@media (max-width:620px){
+  .modal__fan{margin:10px 18px 0;padding:13px 14px}
+  .fanbox__row{grid-template-columns:46px minmax(0,1fr);gap:8px}
+}
