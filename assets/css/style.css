@@ -1051,7 +1051,7 @@ body.admin-open{overflow:hidden}
 .admin-modal__backdrop{position:absolute;inset:0;background:rgba(4,5,14,.62);
   backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 [data-theme="light"] .admin-modal__backdrop{background:rgba(24,26,60,.34)}
-.admin-card{position:relative;width:min(452px,100%);max-height:min(86vh,640px);overflow:auto;
+.admin-card{position:relative;width:min(560px,100%);max-height:min(88vh,720px);overflow:auto;
   padding:22px 22px 18px;border-radius:var(--radius);
   border:1px solid var(--line-strong);background:var(--bg-2);box-shadow:var(--shadow-lg);
   animation:adminIn .18s ease-out}
@@ -1066,6 +1066,12 @@ body.admin-open{overflow:hidden}
 .admin-card__x:hover{color:var(--text);border-color:var(--line-strong);background:var(--surface-2)}
 .admin-card__x svg{width:14px;height:14px}
 .admin-field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.admin-set{border:1px solid var(--line);border-radius:14px;padding:12px 13px 4px;margin:0 0 14px}
+.admin-set legend{padding:0 6px;font-size:11.5px;font-weight:800;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--text-3)}
+.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.admin-grid .admin-field{margin-bottom:10px}
+.admin-note{display:block;margin:0 0 8px;font-size:11.5px;color:var(--text-3)}
 .admin-field > label{font-size:12.5px;font-weight:700;color:var(--text-2)}
 .admin-field input[type="text"],.admin-field textarea{width:100%;padding:11px 12px;
   border-radius:12px;border:1px solid var(--line);background:var(--surface);
@@ -1096,4 +1102,6 @@ body.admin-open{overflow:hidden}
 @media (max-width:520px){
   .admin-card{padding:18px 16px 14px;border-radius:18px}
   .admin-actions button{height:40px}
+  .admin-grid{grid-template-columns:1fr}
+  .admin-set{padding:11px 11px 2px}
 }
