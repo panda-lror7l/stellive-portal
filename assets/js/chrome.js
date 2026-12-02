@@ -255,12 +255,68 @@
     paintFavMark((readFav() || {}).id || null);
   })();
 
-  /* ---------------- 페이지 이름 ---------------- */
-  const RECORD_TITLE_FALLBACK = "내 스텔라이브 기록";
+  /* ---------------- 페이지 · 메뉴 이름 ---------------- */
+  const NAV_DEFAULT = {
+    dday: "D-DAY",
+    links: "링크",
+    members: "멤버",
+    timeline: "연혁",
+    live: "라이브",
+    records: "내 스텔라이브 기록",
+    song: "추천곡",
+    updates: "업데이트"
+  };
+  const RECORD_TITLE_FALLBACK = NAV_DEFAULT.records;
+
+  function navLabels(custom) {
+    const out = Object.assign({}, NAV_DEFAULT);
+    if (custom && typeof custom === "object") {
+      Object.keys(NAV_DEFAULT).forEach((k) => {
+        const v = custom[k];
+        if (typeof v === "string" && v.trim()) out[k] = v.trim();
+      });
+    }
+    return out;
+  }
+
   function recordsTitle() {
     const site = window.PORTAL_DATA && window.PORTAL_DATA.site;
     return (site && site.recordsTitle) || RECORD_TITLE_FALLBACK;
   }
+
+  // 상단 내비게이션 8개 이름을 서버 설정값으로 갈아 끼운다. 라이브 칸의 ON AIR 배지는 그대로 둔다.
+  function applyNavLabels(custom) {
+    const labels = navLabels(custom);
+    $$("[data-nav-key]").forEach((el) => {
+      const key = el.getAttribute("data-nav-key");
+      const label = labels[key];
+      if (!label) return;
+      if (key === "live") {
+        const badge = $(".live-badge", el);
+        Array.from(el.childNodes).forEach((n) => { if (n.nodeType === 3) el.removeChild(n); });
+        el.insertBefore(document.createTextNode(label), el.firstChild);
+        if (badge && badge.parentNode !== el) el.appendChild(badge);
+        el.setAttribute("data-live-nav", label);
+        return;
+      }
+      el.textContent = label;
+    });
+  }
+
+  // 사이트 설정(메뉴 이름 · 기록 페이지 제목)을 한 번에 반영한다. admin.js 가 서버 값을 읽은 뒤 부른다.
+  function applySiteConfig(config) {
+    const cfg = config && typeof config === "object" ? config : {};
+    const labels = navLabels(cfg.nav);
+    const title = (typeof cfg.recordsTitle === "string" && cfg.recordsTitle.trim()) || labels.records;
+    labels.records = title;
+    applyNavLabels(labels);
+    $$("[data-records-title]").forEach((el) => { el.textContent = title; });
+    $$("[data-records-nav]").forEach((a) => { a.textContent = title; });
+    if (root.hasAttribute("data-records-page")) {
+      document.title = title + " · StelNote — 스텔라이브 팔로우·구독 기록";
+    }
+  }
+
   $$("[data-records-nav]").forEach((a) => { a.textContent = recordsTitle(); });
   $$("[data-records-title]").forEach((el) => { el.textContent = recordsTitle(); });
   if (root.hasAttribute("data-records-page")) {
@@ -269,14 +325,31 @@
 
   /* ---------------- chzzk login ---------------- */
   const AUTH_KEY = "stelnote_chzzk_user";
+  const TOKEN_KEY = "stelnote_admin_token";
   const AUTH_LOGIN = "https://stelnote-auth.stelnote.workers.dev/auth/login";
   const HASH_KEY = "#chzzk_auth=";
   let authNode = $("#chzzkAuth");
 
+  function readToken() {
+    try { return localStorage.getItem(TOKEN_KEY) || ""; } catch (e) { return ""; }
+  }
+  function saveToken(token) {
+    try {
+      if (token) localStorage.setItem(TOKEN_KEY, token);
+      else localStorage.removeItem(TOKEN_KEY);
+    } catch (e) {}
+  }
+
   function readUser() {
     try {
       const u = JSON.parse(localStorage.getItem(AUTH_KEY) || "null");
-      if (u && typeof u === "object" && typeof u.nickname === "string" && u.nickname) return u;
+      if (u && typeof u === "object" && typeof u.nickname === "string" && u.nickname) {
+        // 관리자 토큰은 따로도 보관해 둔다. 사용자 정보가 다시 저장되며 토큰만 빠져도 관리자 상태가 유지되도록.
+        const saved = readToken();
+        if (!u.adminToken && saved) u.adminToken = saved;
+        else if (u.adminToken && u.adminToken !== saved) saveToken(u.adminToken);
+        return u;
+      }
     } catch (e) {}
     return null;
   }
@@ -285,6 +358,7 @@
   }
   function dropUser() {
     try { localStorage.removeItem(AUTH_KEY); } catch (e) {}
+    saveToken("");
   }
   function loginHref() {
     return AUTH_LOGIN + "?returnTo=" + encodeURIComponent(location.origin + location.pathname + location.search);
@@ -339,8 +413,7 @@
       if (!window.confirm(user.nickname + " 님, 치지직 로그아웃할까요?")) return;
       dropUser();
       renderAuth();
-    });
-    mountAuth(chip);
+    });    mountAuth(chip);
   }
 
   (function takeHashUser() {
@@ -357,7 +430,10 @@
         channelName: String(parsed.channelName || ""),
         nickname: String(parsed.nickname)
       };
-      if (typeof parsed.adminToken === "string" && parsed.adminToken) saved.adminToken = parsed.adminToken;
+      if (typeof parsed.adminToken === "string" && parsed.adminToken) {
+        saved.adminToken = parsed.adminToken;
+        saveToken(parsed.adminToken);
+      }
       saveUser(saved);
     }
     try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
@@ -410,6 +486,10 @@
   window.STELNOTE.loadLive = loadLive;
   window.STELNOTE.LIVE_API = LIVE_API;
   window.STELNOTE.getUser = readUser;
+  window.STELNOTE.getToken = readToken;
+  window.STELNOTE.setToken = saveToken;
+  window.STELNOTE.applySiteConfig = applySiteConfig;
+  window.STELNOTE.NAV_DEFAULT = NAV_DEFAULT;
   window.STELNOTE.loginHref = loginHref;
 
   document.addEventListener("stelnote:live", (e) => paintNavLive(e.detail));

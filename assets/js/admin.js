@@ -1,6 +1,6 @@
 /* =========================================================
    STELNOTE (스텔 노트) — admin.js
-   사이트 설정(기록 이름·상단 공지) 불러오기와 관리자 패널
+   사이트 설정(상단 메뉴 이름 8개 · 한 줄 공지) 불러오기와 관리자 패널
    설정은 stelnote-auth Worker(/api/site-config)에서 읽고,
    저장은 서버가 관리자 토큰을 확인한 뒤에만 받는다.
    ========================================================= */
@@ -8,30 +8,65 @@
   "use strict";
 
   const API = "https://stelnote-auth.stelnote.workers.dev";
-  const DEFAULT_TITLE = "내 스텔라이브 기록";
-  const MAX_TITLE = 40;
+  const NAV_ORDER = ["dday", "links", "members", "timeline", "live", "records", "song", "updates"];
+  const NAV_DEFAULT = {
+    dday: "D-DAY",
+    links: "링크",
+    members: "멤버",
+    timeline: "연혁",
+    live: "라이브",
+    records: "내 스텔라이브 기록",
+    song: "추천곡",
+    updates: "업데이트"
+  };
+  const NAV_FIELD = {
+    dday: { label: "D-DAY 칸", hint: "" },
+    links: { label: "링크 칸", hint: "" },
+    members: { label: "멤버 칸", hint: "" },
+    timeline: { label: "연혁 칸", hint: "" },
+    live: { label: "라이브 칸", hint: "ON AIR 숫자 배지는 그대로 붙어요." },
+    records: { label: "기록 칸", hint: "이 이름은 기록 페이지 큰 제목과 탭 제목에도 함께 쓰여요." },
+    song: { label: "추천곡 칸", hint: "" },
+    updates: { label: "업데이트 칸", hint: "" }
+  };
+  const MAX_NAV = 20;
   const MAX_NOTICE = 160;
+  const STATE_KEY = "stelnote_admin_state";
 
   const $ = (sel, root) => (root || document).querySelector(sel);
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
 
-  let site = { recordsTitle: DEFAULT_TITLE, noticeEnabled: false, noticeText: "" };
+  const emptyNav = () => Object.assign({}, NAV_DEFAULT);
+  let site = { nav: emptyNav(), recordsTitle: NAV_DEFAULT.records, noticeEnabled: false, noticeText: "" };
   let adminBtn = null;
   let modal = null;
   let verifying = false;
 
   /* ---------------- 사이트 설정 반영 ---------------- */
 
-  function recordTitle() {
-    return site.recordsTitle || DEFAULT_TITLE;
+  function navOf(cfg) {
+    const out = emptyNav();
+    const src = (cfg && cfg.nav) || {};
+    NAV_ORDER.forEach((k) => {
+      const v = src[k];
+      if (typeof v === "string" && v.trim()) out[k] = v.trim();
+    });
+    if (typeof (cfg && cfg.recordsTitle) === "string" && cfg.recordsTitle.trim()) out.records = cfg.recordsTitle.trim();
+    return out;
   }
 
-  function applyTitles() {
-    $$("[data-records-nav]").forEach((a) => { a.textContent = recordTitle(); });
-    $$("[data-records-title]").forEach((el) => { el.textContent = recordTitle(); });
-    if (document.documentElement.hasAttribute("data-records-page")) {
-      document.title = recordTitle() + " · StelNote — 스텔라이브 팔로우·구독 기록";
+  function applySite(next) {
+    if (next && typeof next === "object") {
+      site.nav = navOf(next);
+      site.recordsTitle = site.nav.records;
+      if (typeof next.noticeEnabled === "boolean") site.noticeEnabled = next.noticeEnabled;
+      if (typeof next.noticeText === "string") site.noticeText = next.noticeText;
     }
+    const api = window.STELNOTE;
+    if (api && typeof api.applySiteConfig === "function") {
+      api.applySiteConfig({ nav: site.nav, recordsTitle: site.recordsTitle });
+    }
+    applyNotice();
   }
 
   function applyNotice() {
@@ -59,16 +94,6 @@
     docEl.classList.add("has-notice");
   }
 
-  function applySite(next) {
-    if (next && typeof next === "object") {
-      if (typeof next.recordsTitle === "string" && next.recordsTitle.trim()) site.recordsTitle = next.recordsTitle.trim();
-      if (typeof next.noticeEnabled === "boolean") site.noticeEnabled = next.noticeEnabled;
-      if (typeof next.noticeText === "string") site.noticeText = next.noticeText;
-    }
-    applyTitles();
-    applyNotice();
-  }
-
   function loadSite() {
     return fetch(API + "/api/site-config", { cache: "default" })
       .then((res) => (res.ok ? res.json() : null))
@@ -90,7 +115,34 @@
 
   function adminToken() {
     const u = user();
-    return (u && u.adminToken) || "";
+    if (u && u.adminToken) return u.adminToken;
+    try {
+      return (window.STELNOTE && window.STELNOTE.getToken ? window.STELNOTE.getToken() : "") || "";
+    } catch (e) {
+      return "";
+    }
+  }
+
+  // 서버가 확인해 준 결과를 잠시 남겨 둔다. 새로고침 직후 확인 요청이 늦거나 잠깐 실패해도
+  // 왕관 버튼이 사라지지 않게 하는 장치이고, 실제 권한 확인은 저장할 때 서버가 다시 한다.
+  function readVerified() {
+    try {
+      const c = JSON.parse(localStorage.getItem(STATE_KEY) || "null");
+      if (c && typeof c.token === "string" && c.token && typeof c.expiresAt === "string") {
+        const until = Date.parse(c.expiresAt);
+        if (!isNaN(until) && until > Date.now()) return c;
+      }
+    } catch (e) {}
+    return null;
+  }
+  function writeVerified(token, expiresAt) {
+    try {
+      const fallback = new Date(Date.now() + 60 * 60 * 1000).toISOString();
+      localStorage.setItem(STATE_KEY, JSON.stringify({ token: token, expiresAt: expiresAt || fallback }));
+    } catch (e) {}
+  }
+  function clearVerified() {
+    try { localStorage.removeItem(STATE_KEY); } catch (e) {}
   }
 
   function mountAdminBtn() {
@@ -130,20 +182,52 @@
 
   function checkAdmin() {
     const token = adminToken();
-    if (!token) { setAdmin(false); return; }
+    if (!token) { clearVerified(); setAdmin(false); return; }
+    const cached = readVerified();
+    const trusted = !!(cached && cached.token === token);
+    // 확인된 적이 있는 토큰이면 먼저 보여 주고, 서버 확인은 뒤에서 다시 한다.
+    if (trusted) setAdmin(true);
     if (verifying) return;
     verifying = true;
     fetch(API + "/api/admin/me", {
       headers: { Authorization: "Bearer " + token },
       cache: "no-store",
     })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => setAdmin(!!(data && data.admin === true)))
-      .catch(() => setAdmin(false))
+      .then((res) => {
+        if (res.ok) return res.json().then((data) => ({ ok: !!(data && data.admin === true), data: data, status: res.status }));
+        return { ok: false, status: res.status };
+      })
+      .then((out) => {
+        if (out.ok) {
+          writeVerified(token, out.data && out.data.expiresAt);
+          setAdmin(true);
+        } else if (out.status === 401) {
+          clearVerified();
+          setAdmin(false);
+        } else if (!trusted) {
+          setAdmin(false);
+        }
+      })
+      .catch(() => {
+        // 연결이 잠깐 끊긴 것만으로 관리자 버튼을 지우지는 않는다.
+        if (!trusted) setAdmin(false);
+      })
       .then(() => { verifying = false; });
   }
 
   /* ---------------- 관리자 패널 ---------------- */
+
+  function fieldHtml(key) {
+    const meta = NAV_FIELD[key] || { label: key, hint: "" };
+    return (
+      '<div class="admin-field">' +
+        '<label for="adminNav-' + key + '">' + meta.label + "</label>" +
+        '<input id="adminNav-' + key + '" data-nav="' + key + '" type="text" maxlength="' + MAX_NAV + '"' +
+          ' autocomplete="off" spellcheck="false" placeholder="' + NAV_DEFAULT[key] + '">' +
+        (meta.hint ? "<small>" + meta.hint + "</small>" : "") +
+      "</div>"
+    );
+  }
 
   function buildPanel() {
     const wrap = document.createElement("div");
@@ -155,26 +239,27 @@
       '<div class="admin-card" role="dialog" aria-modal="true" aria-labelledby="adminPanelTitle">' +
         '<header class="admin-card__head">' +
           '<div><h2 id="adminPanelTitle">관리자 설정</h2>' +
-          '<p>사이트에 바로 반영돼요.</p></div>' +
+          '<p>상단 메뉴 이름과 한 줄 공지예요. 저장하면 사이트에 바로 반영돼요.</p></div>' +
           '<button class="admin-card__x" type="button" data-admin-close aria-label="닫기">' +
             '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"/></svg>' +
           "</button>" +
         "</header>" +
         '<form id="adminForm" novalidate>' +
-          '<div class="admin-field">' +
-            '<label for="adminTitleInput">메뉴 · 페이지 이름</label>' +
-            '<input id="adminTitleInput" type="text" maxlength="' + MAX_TITLE + '" autocomplete="off" spellcheck="false" placeholder="' + DEFAULT_TITLE + '">' +
-            "<small>내비게이션과 기록 페이지 제목이 함께 바뀌어요.</small>" +
-          "</div>" +
-          '<div class="admin-field">' +
-            '<label class="admin-check"><input id="adminNoticeOn" type="checkbox"><span>상단에 한 줄 공지 보여 주기</span></label>' +
-            '<textarea id="adminNoticeText" rows="2" maxlength="' + MAX_NOTICE + '" placeholder="예) 12월 5일 생일 카운트다운 업데이트 예정!"></textarea>' +
-            '<small class="admin-count"><b id="adminNoticeCount">0</b> / ' + MAX_NOTICE + "자</small>" +
-          "</div>" +
+          '<fieldset class="admin-set"><legend>상단 메뉴 이름</legend>' +
+            '<div class="admin-grid">' + NAV_ORDER.map(fieldHtml).join("") + "</div>" +
+            '<small class="admin-note">비우고 저장하면 그 칸은 기본 이름으로 돌아가요.</small>' +
+          "</fieldset>" +
+          '<fieldset class="admin-set"><legend>한 줄 공지</legend>' +
+            '<div class="admin-field">' +
+              '<label class="admin-check"><input id="adminNoticeOn" type="checkbox"><span>상단에 한 줄 공지 보여 주기</span></label>' +
+              '<textarea id="adminNoticeText" rows="2" maxlength="' + MAX_NOTICE + '" placeholder="예) 12월 5일 생일 카운트다운 업데이트 예정!"></textarea>' +
+              '<small class="admin-count"><b id="adminNoticeCount">0</b> / ' + MAX_NOTICE + "자</small>" +
+            "</div>" +
+          "</fieldset>" +
           '<p class="admin-msg" id="adminMsg" role="status" aria-live="polite"></p>' +
           '<div class="admin-actions">' +
             '<button class="admin-save" type="submit">저장</button>' +
-            '<button class="admin-reset" type="button" id="adminReset">기본값으로</button>' +
+            '<button class="admin-reset" type="button" id="adminReset">전체 기본값으로</button>' +
             '<button class="admin-close" type="button" data-admin-close>닫기</button>' +
           "</div>" +
         "</form>" +
@@ -186,8 +271,14 @@
     });
     $("#adminForm", wrap).addEventListener("submit", (e) => {
       e.preventDefault();
+      const nav = {};
+      $$("[data-nav]", wrap).forEach((input) => {
+        const key = input.getAttribute("data-nav");
+        const value = input.value.trim();
+        nav[key] = value || NAV_DEFAULT[key];
+      });
       saveConfig({
-        recordsTitle: $("#adminTitleInput", wrap).value,
+        nav: nav,
         noticeEnabled: $("#adminNoticeOn", wrap).checked,
         noticeText: $("#adminNoticeText", wrap).value,
       });
@@ -204,7 +295,11 @@
 
   function fillForm() {
     if (!modal) return;
-    $("#adminTitleInput", modal).value = recordTitle();
+    $$("[data-nav]", modal).forEach((input) => {
+      const key = input.getAttribute("data-nav");
+      input.value = site.nav[key] === NAV_DEFAULT[key] ? "" : site.nav[key];
+      input.placeholder = NAV_DEFAULT[key];
+    });
     $("#adminNoticeOn", modal).checked = !!site.noticeEnabled;
     $("#adminNoticeText", modal).value = site.noticeText || "";
     $("#adminNoticeText", modal).disabled = !site.noticeEnabled;
@@ -221,7 +316,9 @@
 
   function setBusy(busy) {
     if (!modal) return;
-    $$("button, input, textarea", modal).forEach((el) => { el.disabled = busy || (el.id === "adminNoticeText" && !site.noticeEnabled); });
+    $$("button, input, textarea", modal).forEach((el) => {
+      el.disabled = busy || (el.id === "adminNoticeText" && !site.noticeEnabled);
+    });
     if (!busy) {
       $("#adminNoticeText", modal).disabled = !site.noticeEnabled;
     }
@@ -233,7 +330,7 @@
     modal.hidden = false;
     document.body.classList.add("admin-open");
     if (adminBtn) adminBtn.setAttribute("aria-expanded", "true");
-    const first = $("#adminTitleInput", modal);
+    const first = $("[data-nav]", modal);
     setTimeout(() => { try { first.focus(); first.select(); } catch (e) {} }, 30);
   }
 
@@ -261,6 +358,7 @@
       .then((out) => {
         if (out.res.status === 401) {
           setMsg("관리자 로그인이 만료됐어요. 치지직으로 다시 로그인해 주세요.", "error");
+          clearVerified();
           setBusy(false);
           setAdmin(false);
           return;
@@ -273,7 +371,7 @@
         applySite(out.data.config);
         fillForm();
         setBusy(false);
-        setMsg(body && body.reset === true ? "기본값으로 되돌렸어요." : "저장했어요.", "ok");
+        setMsg(body && body.reset === true ? "전체 기본값으로 되돌렸어요." : "저장했어요.", "ok");
       })
       .catch(() => {
         setBusy(false);
@@ -289,8 +387,13 @@
 
   loadSite();
   document.addEventListener("stelnote:auth", checkAdmin);
+  // 뒤로 가기·탭 복귀·다른 탭에서의 로그인 변경에도 관리자 상태를 다시 맞춘다.
+  window.addEventListener("pageshow", checkAdmin);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) checkAdmin(); });
+  window.addEventListener("storage", (e) => { if (e.key === "stelnote_admin_token") checkAdmin(); });
   checkAdmin();
 
   window.STELNOTE = window.STELNOTE || {};
   window.STELNOTE.reloadSiteConfig = loadSite;
+  window.STELNOTE.refreshAdmin = checkAdmin;
 })();
