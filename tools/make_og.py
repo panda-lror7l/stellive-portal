@@ -121,7 +121,7 @@ def build():
     # divider
     d.line((x, 410, x + 700, 410), fill=(255, 255, 255, 40), width=1)
 
-    d.text((x, 436), "생일 D-DAY  ·  멤버 도감 14명  ·  입덕 연대기", font=f_sub, fill=(214, 216, 235, 235))
+    d.text((x, 436), "생일 D-DAY  ·  멤버 도감 14명  ·  스텔라이브 연혁", font=f_sub, fill=(214, 216, 235, 235))
     d.text((x, 478), "공식 채널·팬 도구 링크  ·  오늘의 추천곡", font=f_sub, fill=(214, 216, 235, 235))
 
     # badge

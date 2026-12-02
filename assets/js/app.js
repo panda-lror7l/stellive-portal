@@ -534,7 +534,7 @@
     return String(str).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
 
-  // 연대기 개수 표시
+  // 연혁 개수 표시
   const evEl = $("#statEvents");
   if (evEl) evEl.textContent = String(DATA.timeline.length);
 })();
