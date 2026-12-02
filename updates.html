@@ -34,7 +34,7 @@
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="assets/css/style.css?v=20261203c">
+<link rel="stylesheet" href="assets/css/style.css?v=20261203d">
 </head>
 <body>
 <div class="sky" aria-hidden="true">
@@ -56,14 +56,14 @@
       <span class="brand__text">Stel<span class="brand__note">Note</span></span>
     </a>
     <nav class="nav__links" aria-label="주요 섹션">
-      <a href="index.html#dday">D-DAY</a>
-      <a href="index.html#links">링크</a>
-      <a href="index.html#members">멤버</a>
-      <a href="index.html#timeline">연혁</a>
-      <a href="live.html" data-live-nav="라이브">라이브<span class="live-badge" aria-hidden="true"></span></a>
-      <a href="records.html" data-records-nav>내 스텔라이브 기록</a>
-      <a href="index.html#song">추천곡</a>
-      <a href="updates.html" class="is-active" aria-current="page">업데이트</a>
+      <a href="index.html#dday" data-nav-key="dday">D-DAY</a>
+      <a href="index.html#links" data-nav-key="links">링크</a>
+      <a href="index.html#members" data-nav-key="members">멤버</a>
+      <a href="index.html#timeline" data-nav-key="timeline">연혁</a>
+      <a href="live.html" data-live-nav="라이브" data-nav-key="live">라이브<span class="live-badge" aria-hidden="true"></span></a>
+      <a href="records.html" data-records-nav data-nav-key="records">내 스텔라이브 기록</a>
+      <a href="index.html#song" data-nav-key="song">추천곡</a>
+      <a href="updates.html" class="is-active" aria-current="page" data-nav-key="updates">업데이트</a>
     </nav>
     <div class="nav__actions">
       <a class="icon-btn nav__repo" href="https://github.com/panda-lror7l/stellive-portal" target="_blank" rel="noopener" aria-label="GitHub 저장소" title="GitHub 저장소">
@@ -130,24 +130,48 @@
         <p class="head__eyebrow">RELEASE NOTES</p>
         <h2 class="head__title">버전별 업데이트</h2>
         <p class="head__desc">
-          릴리스 <strong>12</strong>회 · 최신 <strong class="mono">v1.6.2</strong> (2026.12.03).
+          릴리스 <strong>13</strong>회 · 최신 <strong class="mono">v1.6.3</strong> (2026.12.03).
           날짜는 사이트 기준 날짜이고, 각 항목의 커밋 링크에서 실제 커밋과 시각을 확인할 수 있어요.
         </p>
       </header>
 
       <ol class="releases">
 
+        <!-- v1.6.3 -->
+        <li class="rel reveal">
+          <div class="rel__rail">
+            <span class="rel__dot" aria-hidden="true"></span>
+            <span class="rel__version rel__version--latest">v1.6.3</span>
+            <span class="rel__when mono">2026.12.03</span>
+          </div>
+          <article class="rel__card">
+            <header class="rel__head">
+              <h3 class="rel__title">상단 메뉴 이름을 전부 바꾸는 관리자 설정</h3>
+              <span class="rel__tag">최신</span>
+            </header>
+            <p class="rel__sum">관리자로 로그인하면 헤더 위쪽 메뉴 여덟 칸의 이름과 한 줄 공지를 한 화면에서 고칠 수 있어요. 새로고침하거나 다른 페이지로 옮겨 다녀도 관리자 버튼이 그대로 남아요.</p>
+            <ul class="rel__items">
+              <li class="upd"><span class="upd__kind" data-kind="fix">수정</span><p><strong>새로고침하면 관리자 버튼이 사라지던 문제</strong> — 관리자 토큰을 따로 보관하고, 서버가 한 번 확인해 준 결과를 남겨 두어 새로고침·페이지 이동 뒤에도 버튼이 유지돼요. 연결이 잠깐 끊긴 것만으로는 버튼을 지우지 않아요</p></li>
+              <li class="upd"><span class="upd__kind" data-kind="new">신규</span><p>관리자 설정에서 <strong>상단 메뉴 8칸</strong>(<span class="mono">D-DAY</span>·링크·멤버·연혁·라이브·기록·추천곡·업데이트)의 이름을 각각 바꿀 수 있어요. 비우고 저장한 칸은 기본 이름으로 돌아가요</p></li>
+              <li class="upd"><span class="upd__kind" data-kind="improve">개선</span><p>기록 칸 이름은 지금처럼 기록 페이지 큰 제목과 탭 제목까지 함께 바뀌고, 라이브 칸의 <span class="mono">ON AIR</span> 숫자 배지는 이름을 바꿔도 그대로 붙어요</p></li>
+              <li class="upd"><span class="upd__kind" data-kind="improve">개선</span><p>한 줄 공지와 <strong>전체 기본값으로</strong> 되돌리기를 한 패널에 모았어요</p></li>
+            </ul>
+            <p class="rel__commits">
+              <a href="https://github.com/panda-lror7l/stellive-portal/commits/main" target="_blank" rel="noopener">커밋 기록</a>
+            </p>
+          </article>
+        </li>
+
         <!-- v1.6.2 -->
         <li class="rel reveal">
           <div class="rel__rail">
             <span class="rel__dot" aria-hidden="true"></span>
-            <span class="rel__version rel__version--latest">v1.6.2</span>
+            <span class="rel__version">v1.6.2</span>
             <span class="rel__when mono">2026.12.03</span>
           </div>
           <article class="rel__card">
             <header class="rel__head">
               <h3 class="rel__title">이름과 상단 공지를 직접 바꾸는 관리자 모드</h3>
-              <span class="rel__tag">최신</span>
             </header>
             <p class="rel__sum">운영자 계정으로 치지직 로그인을 하면 헤더에 관리자 버튼이 생기고, 기록 이름과 한 줄 공지를 사이트에서 바로 고칠 수 있어요. 다른 방문자에게는 보이지 않아요.</p>
             <ul class="rel__items">
@@ -450,7 +474,7 @@
       <dl class="facts reveal">
         <div class="fact"><dt>계획일</dt><dd class="mono">2026.11.17</dd></div>
         <div class="fact"><dt>만든 날짜</dt><dd class="mono">2026.11.30</dd></div>
-        <div class="fact"><dt>최근 업데이트</dt><dd>v1.6.2 · <span class="mono">2026.12.03</span></dd></div>
+        <div class="fact"><dt>최근 업데이트</dt><dd>v1.6.3 · <span class="mono">2026.12.03</span></dd></div>
         <div class="fact"><dt>만든 사람</dt><dd>panda-lror7l</dd></div>
         <div class="fact"><dt>공개 방식</dt><dd>GitHub Pages · 커스텀 라이선스</dd></div>
       </dl>
@@ -497,7 +521,7 @@
 </footer>
 
 <script src="assets/js/data.js?v=20261203c"></script>
-<script src="assets/js/chrome.js?v=20261203c"></script>
-<script src="assets/js/admin.js?v=20261203c"></script>
+<script src="assets/js/chrome.js?v=20261203d"></script>
+<script src="assets/js/admin.js?v=20261203d"></script>
 </body>
 </html>
