@@ -81,7 +81,7 @@
     grid.hidden = false;
     grid.innerHTML = live.map((row) => {
       const color = /^#[0-9a-f]{3,8}$/i.test(row.color || "") ? row.color : "#ad97f3";
-      const who = row.name + (row.gen ? " · " + row.gen + (row.unit ? " " + row.unit : "") : "");
+      const who = row.name + (row.gen ? " · " + row.gen + (row.unit && row.gen !== "설립자" ? " " + row.unit : "") : "");
       return (
         '<article class="livecard" style="--c:' + color + '">' +
           '<div class="livecard__thumb">' +

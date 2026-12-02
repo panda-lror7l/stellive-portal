@@ -258,7 +258,7 @@
             '<span class="mcard__gen">' + m.gen + " · " + escapeHtml(m.unit) + "</span>" +
             '<span class="mcard__dday">' + (dd === 0 ? "TODAY" : "D-" + dd) + "</span>" +
           "</span>" +
-          '<span class="mcard__avatar" aria-hidden="true">' + avatarInner(m) + "</span>" +
+          '<span class="mcard__avatarwrap"><span class="mcard__avatar" aria-hidden="true">' + avatarInner(m) + "</span></span>" +
           '<span class="mcard__name">' + escapeHtml(m.name) + "</span>" +
           '<span class="mcard__en">' + escapeHtml(m.nameEn) + "</span>" +
           '<span class="mcard__meta">' + svg("cake") + " " + Number(m.birthday.slice(0, 2)) + "월 " + Number(m.birthday.slice(3)) + "일</span>" +
@@ -375,7 +375,7 @@
       const id = btn.dataset.member;
       const info = liveMap[id];
       const m = DATA.members.find((x) => x.id === id);
-      const avatar = $(".mcard__avatar", btn);
+      const avatar = $(".mcard__avatarwrap", btn) || $(".mcard__avatar", btn);
       const old = $(".mcard__live", btn);
       btn.classList.toggle("is-live", !!info);
       if (info && avatar && !old) {

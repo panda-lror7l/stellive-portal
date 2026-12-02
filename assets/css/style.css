@@ -324,6 +324,7 @@ ul,ol{padding:0;list-style:none}
   border:1px solid var(--line);border-radius:999px;padding:3px 9px;white-space:nowrap}
 .mcard__dday{font-family:var(--mono);font-size:11px;font-weight:800;color:var(--cd);
   background:color-mix(in srgb,var(--c) 16%,transparent);border-radius:999px;padding:3px 8px;white-space:nowrap}
+.mcard__avatarwrap{position:relative;display:block;width:max-content;flex:none}
 .mcard__avatar{position:relative;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;overflow:hidden;
   font-family:var(--mono);font-weight:800;font-size:19px;letter-spacing:.02em;
   color:#fff;background:
@@ -533,6 +534,7 @@ ul,ol{padding:0;list-style:none}
   .membergrid{grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
   .mcard{padding:14px 13px;gap:9px}
   .mcard__avatar{width:52px;height:52px;font-size:16px}
+  .mcard__avatarwrap .mcard__live{left:72%}
   .mcard__name{font-size:14px}
   .mcard__meta{font-size:10.5px}
   .modal__grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -708,9 +710,9 @@ ul,ol{padding:0;list-style:none}
 /* 메인 멤버 카드 */
 .mcard.is-live{border-color:rgba(255,59,82,.42)}
 .mcard.is-live::before{opacity:.4}
-.mcard__live{position:absolute;right:-2px;bottom:-2px;z-index:2;display:inline-flex;align-items:center;gap:4px;
+.mcard__live{position:absolute;left:70%;bottom:0;z-index:2;display:inline-flex;align-items:center;gap:4px;
   padding:3px 7px;border-radius:999px;background:linear-gradient(100deg,#ff3b52,#ff6a3d);color:#fff;
-  font-family:var(--mono);font-size:9px;font-weight:800;letter-spacing:.04em;line-height:1.1;
+  font-family:var(--mono);font-size:9.5px;font-weight:800;letter-spacing:.04em;line-height:1.1;
   box-shadow:0 0 0 2px var(--bg),0 8px 18px -8px rgba(255,59,82,.9);white-space:nowrap}
 .mcard__live .dot{width:5px;height:5px;border-radius:50%;background:#fff;animation:pulse 1.4s ease-in-out infinite}
 [data-theme="light"] .mcard__live{box-shadow:0 0 0 2px #fff,0 8px 18px -8px rgba(255,59,82,.75)}
@@ -752,7 +754,7 @@ ul,ol{padding:0;list-style:none}
 #liveRefresh.is-busy svg{animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 
-.livegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.livegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,360px));gap:16px;justify-content:start}
 .livegrid[hidden],.liveempty[hidden],.liveerror[hidden]{display:none}
 .livecard{position:relative;display:flex;flex-direction:column;overflow:hidden;border-radius:22px;
   border:1px solid rgba(255,59,82,.3);background:linear-gradient(165deg,var(--surface-2),var(--surface));
