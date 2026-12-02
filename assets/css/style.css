@@ -502,6 +502,12 @@ ul,ol{padding:0;list-style:none}
   .player__frame{min-height:0}
   .foot__inner{grid-template-columns:1fr}
 }
+@media (min-width:861px) and (max-width:1080px){
+  .nav__links a{padding:8px 9px;font-size:13px}
+  .nav__inner{gap:10px}
+  .nav__actions{gap:6px;margin-left:4px}
+  .auth-chip{max-width:120px;font-size:12px;padding:0 10px}
+}
 @media (max-width:860px){
   .nav__links{display:none}
   .nav__menu{display:grid}
