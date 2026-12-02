@@ -95,7 +95,8 @@
   }
 
   function loadSite() {
-    return fetch(API + "/api/site-config", { cache: "default" })
+    // 방금 저장한 이름이 다른 페이지에서도 바로 보이도록 사이트 설정은 캐시를 건너뛰고 받는다.
+    return fetch(API + "/api/site-config?t=" + Date.now(), { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (data && data.config) applySite(data.config);
