@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark" data-records-page>
+<head>
+<meta charset="utf-8">
+<script>try{var t=localStorage.getItem("stellive-portal-theme")||((window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches)?"light":"");if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+<script>try{var f=JSON.parse(localStorage.getItem("stellive-portal-fav")||"null");var d=document.documentElement.getAttribute("data-theme")==="light"?"light":"dark";if(f&&f[d]){var s=document.documentElement.style;s.setProperty("--p1",f[d].p1);s.setProperty("--p2",f[d].p2);s.setProperty("--p3",f[d].p3);s.setProperty("--accent",f[d].p2);}}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>내 스텔라이브 기록 · StelNote</title>
+<meta name="description" content="치지직으로 로그인하면 스텔라이브 15명(활동 멤버 14명 + 설립자 강지)을 팔로우한 날과 D+일수, 구독 개월 수·티어를 한 페이지에서 모아 볼 수 있어요.">
+<meta name="author" content="panda-lror7l">
+<meta name="theme-color" content="#05060f" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f7ff" media="(prefers-color-scheme: light)">
+<link rel="canonical" href="https://panda-lror7l.github.io/stellive-portal/records.html">
+
+<!-- Open Graph -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="스텔 노트 (StelNote)">
+<meta property="og:title" content="내 스텔라이브 기록 · StelNote">
+<meta property="og:description" content="내가 스텔라이브 멤버들을 팔로우한 날부터 며칠째인지, 구독은 몇 개월인지 한 페이지에서.">
+<meta property="og:url" content="https://panda-lror7l.github.io/stellive-portal/records.html">
+<meta property="og:image" content="https://panda-lror7l.github.io/stellive-portal/assets/img/og.png?v=20261202d">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="별이 빛나는 밤하늘 위에 놓인 StelNote 타이틀">
+<meta property="og:locale" content="ko_KR">
+
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="내 스텔라이브 기록 · StelNote">
+<meta name="twitter:description" content="내가 스텔라이브 멤버들을 팔로우한 날부터 며칠째인지, 구독은 몇 개월인지 한 페이지에서.">
+<meta name="twitter:image" content="https://panda-lror7l.github.io/stellive-portal/assets/img/og.png?v=20261202d">
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23a9e5ff'/%3E%3Cstop offset='0.5' stop-color='%23ad97f3'/%3E%3Cstop offset='1' stop-color='%23f4a5c2'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23070a18'/%3E%3Cpath d='M32 10l5.2 14.8L52 30l-14.8 5.2L32 50l-5.2-14.8L12 30l14.8-5.2z' fill='url(%23g)'/%3E%3C/svg%3E">
+
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="assets/css/style.css?v=20261203b">
+</head>
+<body>
+<div class="sky" aria-hidden="true">
+  <canvas id="starfield"></canvas>
+  <div class="sky__nebula sky__nebula--1"></div>
+  <div class="sky__nebula sky__nebula--2"></div>
+  <div class="sky__nebula sky__nebula--3"></div>
+  <div class="sky__grid"></div>
+</div>
+
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<header class="nav" id="nav">
+  <div class="nav__inner">
+    <a class="brand" href="index.html" aria-label="스텔 노트 메인으로">
+      <span class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 2.6l2.3 6.6 6.6 2.3-6.6 2.3L12 20.4l-2.3-6.6L3.1 11.5l6.6-2.3z" fill="currentColor"/></svg>
+      </span>
+      <span class="brand__text">Stel<span class="brand__note">Note</span></span>
+    </a>
+    <nav class="nav__links" aria-label="주요 섹션">
+      <a href="index.html#dday">D-DAY</a>
+      <a href="index.html#links">링크</a>
+      <a href="index.html#members">멤버</a>
+      <a href="index.html#timeline">연혁</a>
+      <a href="live.html" data-live-nav="라이브">라이브<span class="live-badge" aria-hidden="true"></span></a>
+      <a href="records.html" data-records-nav class="is-active" aria-current="page">내 스텔라이브 기록</a>
+      <a href="index.html#song">추천곡</a>
+      <a href="updates.html">업데이트</a>
+    </nav>
+    <div class="nav__actions">
+      <a class="icon-btn nav__repo" href="https://github.com/panda-lror7l/stellive-portal" target="_blank" rel="noopener" aria-label="GitHub 저장소" title="GitHub 저장소">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+      </a>
+      <a class="auth-chip" id="chzzkAuth" href="https://stelnote-auth.stelnote.workers.dev/auth/login?returnTo=https%3A%2F%2Fpanda-lror7l.github.io%2Fstellive-portal%2Frecords.html" rel="nofollow" title="치지직 계정으로 로그인"><span class="auth-chip__dot" aria-hidden="true"></span><span class="auth-chip__label">치지직 로그인</span></a>
+      <button class="icon-btn theme-toggle" id="themeToggle" type="button" aria-label="테마 바꾸기" aria-pressed="false" title="다크 / 라이트 테마">
+        <svg class="ico-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="ico-sun" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0-13.5a1 1 0 0 1 1 1V6a1 1 0 0 1-2 0V4.5a1 1 0 0 1 1-1zm0 15a1 1 0 0 1 1 1V21a1 1 0 0 1-2 0v-1.5a1 1 0 0 1 1-1zM3.5 12a1 1 0 0 1 1-1H6a1 1 0 0 1 0 2H4.5a1 1 0 0 1-1-1zm15 0a1 1 0 0 1 1-1H21a1 1 0 0 1 0 2h-1.5a1 1 0 0 1-1-1zM5.6 5.6a1 1 0 0 1 1.4 0l1 1A1 1 0 1 1 6.7 8l-1-1a1 1 0 0 1 0-1.4zm11.4 11.4a1 1 0 0 1 1.4 0l1 1a1 1 0 0 1-1.4 1.4l-1-1a1 1 0 0 1 0-1.4zm2.4-11.4a1 1 0 0 1 0 1.4l-1 1A1 1 0 0 1 17 6.7l1-1a1 1 0 0 1 1.4-.1zM7 18l-1 1a1 1 0 0 1-1.4-1.4l1-1A1 1 0 0 1 7 18z"/></svg>
+      </button>
+      <button class="icon-btn nav__menu" id="menuBtn" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="navLinksMobile">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ============ HERO ============ -->
+  <section class="rechero">
+    <div class="wrap">
+      <p class="rechero__eyebrow reveal"><span class="dot" aria-hidden="true"></span>MY STELLIVE · 내 기록</p>
+      <h1 class="rechero__title reveal"><span data-records-title>내 스텔라이브 기록</span></h1>
+      <p class="rechero__sub reveal">
+        내 치지직 계정으로 스텔라이브 15명(활동 멤버 14명 + 설립자 강지)을
+        언제부터 팔로우했는지, 구독은 몇 개월째인지 한 페이지에 모았어요.
+        오래 좋아한 순서대로 줄을 세워 볼 수도 있어요.
+      </p>
+      <div class="rechero__bar reveal" id="recBar" hidden>
+        <span class="rec-user"><span class="rec-dot" aria-hidden="true"></span><b id="recNick">치지직 사용자</b> 님의 기록</span>
+        <button class="btn btn--ghost btn--sm" id="recRefresh" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg>
+          <span>새로고침</span>
+        </button>
+        <span class="rec-stamp" id="recStamp"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RECORDS ============ -->
+  <section class="section" id="records" style="padding-top:clamp(26px,3vw,40px)">
+    <div class="wrap">
+
+      <div class="rec-summary" id="recSummary" hidden>
+        <div class="rec-stat">
+          <p class="rec-stat__label">FOLLOWING</p>
+          <p class="rec-stat__num" id="recFollowNum">0<small>명</small></p>
+          <p class="rec-stat__name">팔로우 중인 멤버</p>
+        </div>
+        <div class="rec-stat">
+          <p class="rec-stat__label">SUBSCRIPTION</p>
+          <p class="rec-stat__num" id="recSubNum">0<small>명</small></p>
+          <p class="rec-stat__name">구독 중인 멤버</p>
+        </div>
+        <div class="rec-stat rec-stat--long">
+          <p class="rec-stat__label">LONGEST</p>
+          <p class="rec-stat__num rec-stat__num--long" id="recLongNum">-</p>
+          <p class="rec-stat__name" id="recLongName">가장 오래 팔로우한 멤버</p>
+        </div>
+      </div>
+
+      <div class="rec-toolbar" id="recToolbar" hidden>
+        <p class="rec-count" id="recCount"></p>
+        <label class="rec-sort">
+          <span>정렬</span>
+          <select id="recSort" aria-label="정렬 순서">
+            <option value="longest">오래 팔로우한 순</option>
+            <option value="recent">최근 팔로우한 순</option>
+            <option value="sub">구독 많은 순</option>
+            <option value="default">기본 순서</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="rec-grid" id="recGrid" hidden></div>
+
+      <div class="rec-loading" id="recLoading">
+        <p class="rec-loading__text">치지직에서 내 기록을 불러오는 중…</p>
+        <div class="rec-grid rec-grid--skel" aria-hidden="true">
+          <div class="rec-card rec-card--skel"></div>
+          <div class="rec-card rec-card--skel"></div>
+          <div class="rec-card rec-card--skel"></div>
+          <div class="rec-card rec-card--skel"></div>
+          <div class="rec-card rec-card--skel"></div>
+          <div class="rec-card rec-card--skel"></div>
+        </div>
+      </div>
+
+      <div class="rec-guest" id="recGuest" hidden>
+        <p class="rec-guest__icon" aria-hidden="true">🔭</p>
+        <p class="rec-guest__title">치지직으로 로그인하면 내 기록이 보여요</p>
+        <p class="rec-guest__desc">
+          로그인한 계정으로 스텔라이브 15명을 팔로우한 날과 <b>D+</b>일수,
+          구독 개월 수와 티어를 한 번에 모아 보여 드려요.
+          기록은 내 브라우저에서만 쓰고 어디에도 저장하지 않아요.
+        </p>
+        <a class="btn btn--primary rec-guest__btn" id="recLogin" href="https://stelnote-auth.stelnote.workers.dev/auth/login?returnTo=https%3A%2F%2Fpanda-lror7l.github.io%2Fstellive-portal%2Frecords.html" rel="nofollow">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>
+          치지직 로그인
+        </a>
+        <p class="rec-guest__note">팔로우·구독 기록은 치지직 공개 프로필에서 읽어 와요.</p>
+      </div>
+
+      <div class="rec-error" id="recError" hidden>
+        <p class="rec-error__title">기록을 불러오지 못했어요</p>
+        <p class="rec-error__desc">치지직이 잠시 응답하지 않았어요. 잠시 뒤 다시 시도해 주세요.</p>
+        <button class="btn btn--ghost btn--sm" id="recRetry" type="button">다시 시도</button>
+      </div>
+
+      <p class="rec-note">
+        팔로우 시작일과 구독 정보는 치지직 프로필 카드에 표시되는 값이에요.
+        팔로우·구독을 시작하거나 끊는 건 <a href="https://chzzk.naver.com/" target="_blank" rel="noopener">치지직</a>에서 직접 할 수 있어요.
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__inner">
+    <div class="foot__brand">
+      <span class="brand__mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2.6l2.3 6.6 6.6 2.3-6.6 2.3L12 20.4l-2.3-6.6L3.1 11.5l6.6-2.3z" fill="currentColor"/></svg></span>
+      <div>
+        <p class="foot__title">STELNOTE</p>
+        <p class="foot__sub">비공식 팬 제작 노트 · 만든 날짜 <strong class="mono">2026.11.30</strong></p>
+      </div>
+    </div>
+    <p class="foot__disc">
+      <strong>비공식 프로젝트입니다.</strong> 스텔라이브 및 각 원저작자와 제휴 관계가 없습니다.
+      멤버 프로필 사진은 스텔라이브 공식 프로필 이미지를 비영리 팬 목적으로 인용한 것으로, 멤버 정보·사진·일정·곡의 모든 권리는 스텔라이브(STELLIVE)와 원저작자에게 있습니다.
+      정보의 원문은 항상 <a href="https://stellive.me/" target="_blank" rel="noopener">stellive.me</a> 공지에서 확인해 주세요.
+    </p>
+    <div class="foot__links">
+      <a href="index.html">스텔 노트 메인</a>
+      <a href="live.html">라이브</a>
+      <a href="records.html">내 스텔라이브 기록</a>
+      <a href="updates.html">업데이트 기록</a>
+      <a href="https://github.com/panda-lror7l/stellive-portal" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://stellive.me/guideline" target="_blank" rel="noopener">2차 창작 가이드라인</a>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/data.js?v=20261203b"></script>
+<script src="assets/js/chrome.js?v=20261203b"></script>
+<script src="assets/js/records.js?v=20261203b"></script>
+</body>
+</html>

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>try{var t=localStorage.getItem("stellive-portal-theme")||((window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches)?"light":"");if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+<script>try{var f=JSON.parse(localStorage.getItem("stellive-portal-fav")||"null");var d=document.documentElement.getAttribute("data-theme")==="light"?"light":"dark";if(f&&f[d]){var s=document.documentElement.style;s.setProperty("--p1",f[d].p1);s.setProperty("--p2",f[d].p2);s.setProperty("--p3",f[d].p3);s.setProperty("--accent",f[d].p2);}}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>스텔 노트 · StelNote — 스텔라이브 팬 노트</title>
 <meta name="description" content="스텔라이브 팬이 혼자 만든 팬 노트. 생일·기념일 실시간 D-DAY 카운터, 14명 멤버 도감, 2022~2026 스텔라이브 연혁, 공식 채널·웹사이트 제작자가 만든 도구 링크, 오늘의 추천곡까지 한 페이지에.">
@@ -33,7 +34,7 @@
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="assets/css/style.css?v=20261203a">
+<link rel="stylesheet" href="assets/css/style.css?v=20261203b">
 </head>
 <body>
 <div class="sky" aria-hidden="true">
@@ -60,6 +61,7 @@
       <a href="#members" data-spy>멤버</a>
       <a href="#timeline" data-spy>연혁</a>
       <a href="live.html" data-live-nav="라이브">라이브<span class="live-badge" aria-hidden="true"></span></a>
+      <a href="records.html" data-records-nav>내 스텔라이브 기록</a>
       <a href="#song" data-spy>추천곡</a>
       <a href="updates.html">업데이트</a>
     </nav>
@@ -341,8 +343,8 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/js/data.js?v=20261202d"></script>
-<script src="assets/js/chrome.js?v=20261203a"></script>
-<script src="assets/js/app.js?v=20261203a"></script>
+<script src="assets/js/data.js?v=20261203b"></script>
+<script src="assets/js/chrome.js?v=20261203b"></script>
+<script src="assets/js/app.js?v=20261203b"></script>
 </body>
 </html>

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>try{var t=localStorage.getItem("stellive-portal-theme")||((window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches)?"light":"");if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+<script>try{var f=JSON.parse(localStorage.getItem("stellive-portal-fav")||"null");var d=document.documentElement.getAttribute("data-theme")==="light"?"light":"dark";if(f&&f[d]){var s=document.documentElement.style;s.setProperty("--p1",f[d].p1);s.setProperty("--p2",f[d].p2);s.setProperty("--p3",f[d].p3);s.setProperty("--accent",f[d].p2);}}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>라이브 · StelNote — 지금 스텔라이브 생방송</title>
 <meta name="description" content="스텔라이브 14명과 설립자 강지의 치지직 생방송 상태를 실시간으로 모아 보여 주는 스텔 노트 라이브 페이지. 방제·시청자 수·확정 방송 일정까지 한눈에.">
@@ -33,7 +34,7 @@
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="assets/css/style.css?v=20261203a">
+<link rel="stylesheet" href="assets/css/style.css?v=20261203b">
 </head>
 <body>
 <div class="sky" aria-hidden="true">
@@ -60,6 +61,7 @@
       <a href="index.html#members">멤버</a>
       <a href="index.html#timeline">연혁</a>
       <a href="live.html" data-live-nav="라이브" class="is-active" aria-current="page">라이브<span class="live-badge" aria-hidden="true"></span></a>
+      <a href="records.html" data-records-nav>내 스텔라이브 기록</a>
       <a href="index.html#song">추천곡</a>
       <a href="updates.html">업데이트</a>
     </nav>
@@ -164,7 +166,8 @@
   </div>
 </footer>
 
-<script src="assets/js/chrome.js?v=20261203a"></script>
-<script src="assets/js/live.js?v=20261202b"></script>
+<script src="assets/js/data.js?v=20261203b"></script>
+<script src="assets/js/chrome.js?v=20261203b"></script>
+<script src="assets/js/live.js?v=20261203b"></script>
 </body>
 </html>
