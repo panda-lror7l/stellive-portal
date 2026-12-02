@@ -5,7 +5,7 @@
 <script>try{var t=localStorage.getItem("stellive-portal-theme")||((window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches)?"light":"");if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>업데이트 기록 · StelNote — 스텔 노트가 자라온 기록</title>
-<meta name="description" content="스텔 노트(StelNote)의 업데이트 기록. 2026년 11월 30일 처음 만든 날부터 12월 2일의 개선·수정 내역까지 버전과 시간 순서로 정리했어요.">
+<meta name="description" content="스텔 노트(StelNote)의 업데이트 기록. 2026년 11월 30일 처음 만든 날부터 12월 3일의 개선·수정 내역까지 버전과 시간 순서로 정리했어요.">
 <meta name="author" content="panda-lror7l">
 <meta name="theme-color" content="#05060f" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f7f7ff" media="(prefers-color-scheme: light)">
@@ -33,7 +33,7 @@
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="assets/css/style.css?v=20261202e">
+<link rel="stylesheet" href="assets/css/style.css?v=20261203a">
 </head>
 <body>
 <div class="sky" aria-hidden="true">
@@ -128,24 +128,48 @@
         <p class="head__eyebrow">RELEASE NOTES</p>
         <h2 class="head__title">버전별 업데이트</h2>
         <p class="head__desc">
-          릴리스 <strong>9</strong>회 · 최신 <strong class="mono">v1.5.0</strong> (2026.12.02).
+          릴리스 <strong>10</strong>회 · 최신 <strong class="mono">v1.6.0</strong> (2026.12.03).
           날짜는 사이트 기준 날짜이고, 각 항목의 커밋 링크에서 실제 커밋과 시각을 확인할 수 있어요.
         </p>
       </header>
 
       <ol class="releases">
 
+        <!-- v1.6.0 -->
+        <li class="rel reveal">
+          <div class="rel__rail">
+            <span class="rel__dot" aria-hidden="true"></span>
+            <span class="rel__version rel__version--latest">v1.6.0</span>
+            <span class="rel__when mono">2026.12.03</span>
+          </div>
+          <article class="rel__card">
+            <header class="rel__head">
+              <h3 class="rel__title">멤버 프로필에서 내 팔로우·구독 기간 보기</h3>
+              <span class="rel__tag">최신</span>
+            </header>
+            <p class="rel__sum">치지직으로 로그인하고 멤버 프로필을 열면, 그 멤버를 팔로우한 날부터 며칠째인지와 구독 개월 수·티어가 보여요.</p>
+            <ul class="rel__items">
+              <li class="upd"><span class="upd__kind" data-kind="new">신규</span><p>멤버 프로필 창에 <strong>내 치지직 기록</strong> 박스 — 팔로우 시작일과 <span class="mono">D+</span>일수(KST 기준), 구독 개월 수와 티어 이름을 표시</p></li>
+              <li class="upd"><span class="upd__kind" data-kind="new">신규</span><p><span class="mono">stelnote-auth</span> Worker에 <span class="mono">/api/follow-status</span> 추가 — 로그인한 내 채널 ID로 해당 멤버 채널의 팔로우·구독 정보만 조회</p></li>
+              <li class="upd"><span class="upd__kind" data-kind="improve">개선</span><p>로그인하지 않았을 때는 프로필 창에 <strong>치지직 로그인</strong> 안내를, 팔로우하지 않은 멤버에는 <strong>치지직에서 팔로우하러 가기</strong> 링크를 보여 줌</p></li>
+              <li class="upd"><span class="upd__kind" data-kind="improve">개선</span><p>한 번 열어 본 멤버는 다시 열 때 바로 표시되고, 불러오기에 실패하면 <strong>다시 시도</strong> 버튼 제공</p></li>
+            </ul>
+            <p class="rel__commits">
+              <a href="https://github.com/panda-lror7l/stellive-portal/commits/main" target="_blank" rel="noopener">커밋 기록</a>
+            </p>
+          </article>
+        </li>
+
         <!-- v1.5.0 -->
         <li class="rel reveal">
           <div class="rel__rail">
             <span class="rel__dot" aria-hidden="true"></span>
-            <span class="rel__version rel__version--latest">v1.5.0</span>
+            <span class="rel__version">v1.5.0</span>
             <span class="rel__when mono">2026.12.02</span>
           </div>
           <article class="rel__card">
             <header class="rel__head">
               <h3 class="rel__title">라이브 페이지와 멤버 ON AIR 표시</h3>
-              <span class="rel__tag">최신</span>
             </header>
             <p class="rel__sum">지금 누가 방송 중인지 한눈에 보고, 확정 방송 일정까지 한 페이지에서 확인해요.</p>
             <ul class="rel__items">
@@ -374,7 +398,7 @@
       <dl class="facts reveal">
         <div class="fact"><dt>계획일</dt><dd class="mono">2026.11.17</dd></div>
         <div class="fact"><dt>만든 날짜</dt><dd class="mono">2026.11.30</dd></div>
-        <div class="fact"><dt>최근 업데이트</dt><dd>v1.5.0 · <span class="mono">2026.12.02</span></dd></div>
+        <div class="fact"><dt>최근 업데이트</dt><dd>v1.6.0 · <span class="mono">2026.12.03</span></dd></div>
         <div class="fact"><dt>만든 사람</dt><dd>panda-lror7l</dd></div>
         <div class="fact"><dt>공개 방식</dt><dd>GitHub Pages · 커스텀 라이선스</dd></div>
       </dl>
@@ -420,6 +444,6 @@
   </div>
 </footer>
 
-<script src="assets/js/chrome.js?v=20261202b"></script>
+<script src="assets/js/chrome.js?v=20261203a"></script>
 </body>
 </html>
