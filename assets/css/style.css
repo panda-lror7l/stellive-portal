@@ -1101,6 +1101,23 @@ body.admin-open{overflow:hidden}
 .admin-reset,.admin-close{flex:0 0 auto;padding:0 14px;border:1px solid var(--line);
   background:var(--surface);color:var(--text-2)}
 .admin-reset:hover,.admin-close:hover{color:var(--text);border-color:var(--line-strong);background:var(--surface-2)}
+/* 접속 통계 */
+.admin-set--stats{padding-bottom:10px}
+.astat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.astat{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;
+  border:1px solid var(--line);background:var(--surface)}
+.astat__label{font-size:11.5px;color:var(--text-3);letter-spacing:.02em}
+.astat__num{font-family:var(--mono);font-size:20px;font-weight:800;line-height:1.15;
+  color:var(--text);font-variant-numeric:tabular-nums;letter-spacing:-.01em;word-break:break-all}
+.astat-foot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.astat-foot .admin-note{margin:0;flex:1 1 auto}
+.admin-note.is-error{color:var(--p3)}
+.astat-refresh{flex:0 0 auto;height:30px;padding:0 12px;border-radius:9px;
+  border:1px solid var(--line);background:var(--surface);color:var(--text-2);
+  font-family:var(--font);font-size:12px;font-weight:700;cursor:pointer;
+  transition:color .2s,border-color .2s,background .2s}
+.astat-refresh:hover{color:var(--text);border-color:var(--line-strong);background:var(--surface-2)}
+.astat-refresh:disabled{opacity:.55;cursor:progress}
 @media (max-width:520px){
   .admin-card{padding:18px 16px 14px;border-radius:18px}
   .admin-actions button{height:40px}
