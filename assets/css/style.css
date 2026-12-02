@@ -128,7 +128,7 @@ ul,ol{padding:0;list-style:none}
 .brand__text .brand__note{color:var(--p1);font-weight:800;margin-left:0}
 .nav__links{display:flex;gap:4px;margin-left:auto}
 .nav__links a{position:relative;padding:8px 12px;border-radius:999px;font-size:13.5px;font-weight:600;
-  color:var(--text-2);transition:color .2s,background .2s}
+  color:var(--text-2);white-space:nowrap;transition:color .2s,background .2s}
 .nav__links a:hover{color:var(--text);background:var(--surface)}
 .nav__links a.is-active{color:var(--text)}
 .nav__links a.is-active::after{content:"";position:absolute;left:12px;right:12px;bottom:2px;height:2px;
@@ -1022,5 +1022,6 @@ ul,ol{padding:0;list-style:none}
   .rec-grid{grid-template-columns:1fr}
   .rec-toolbar{margin:22px 0 12px}
   .rec-sort{width:100%;justify-content:space-between}
-  .rec-sort select{flex:1}
+  .rec-sort > span{display:none}
+  .rec-sort select{flex:1;width:100%}
 }
