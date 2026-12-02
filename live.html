@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<script>try{var t=localStorage.getItem("stellive-portal-theme")||((window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches)?"light":"");if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>라이브 · StelNote — 지금 스텔라이브 생방송</title>
+<meta name="description" content="스텔라이브 14명과 설립자 강지의 치지직 생방송 상태를 실시간으로 모아 보여 주는 스텔 노트 라이브 페이지. 방제·시청자 수·확정 방송 일정까지 한눈에.">
+<meta name="author" content="panda-lror7l">
+<meta name="theme-color" content="#05060f" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f7ff" media="(prefers-color-scheme: light)">
+<link rel="canonical" href="https://panda-lror7l.github.io/stellive-portal/live.html">
+
+<!-- Open Graph -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="스텔 노트 (StelNote)">
+<meta property="og:title" content="라이브 · StelNote — 지금 스텔라이브 생방송">
+<meta property="og:description" content="지금 방송 중인 스텔라이브 멤버와 확정 방송 일정을 한 페이지에서. 치지직 생방송 상태 실시간 표시.">
+<meta property="og:url" content="https://panda-lror7l.github.io/stellive-portal/live.html">
+<meta property="og:image" content="https://panda-lror7l.github.io/stellive-portal/assets/img/og.png?v=20261202d">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="별이 빛나는 밤하늘 위에 놓인 StelNote 타이틀">
+<meta property="og:locale" content="ko_KR">
+
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="라이브 · StelNote">
+<meta name="twitter:description" content="지금 방송 중인 스텔라이브 멤버와 확정 방송 일정을 한 페이지에서.">
+<meta name="twitter:image" content="https://panda-lror7l.github.io/stellive-portal/assets/img/og.png?v=20261202d">
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23a9e5ff'/%3E%3Cstop offset='0.5' stop-color='%23ad97f3'/%3E%3Cstop offset='1' stop-color='%23f4a5c2'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23070a18'/%3E%3Cpath d='M32 10l5.2 14.8L52 30l-14.8 5.2L32 50l-5.2-14.8L12 30l14.8-5.2z' fill='url(%23g)'/%3E%3C/svg%3E">
+
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="assets/css/style.css?v=20261202d">
+</head>
+<body>
+<div class="sky" aria-hidden="true">
+  <canvas id="starfield"></canvas>
+  <div class="sky__nebula sky__nebula--1"></div>
+  <div class="sky__nebula sky__nebula--2"></div>
+  <div class="sky__nebula sky__nebula--3"></div>
+  <div class="sky__grid"></div>
+</div>
+
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<header class="nav" id="nav">
+  <div class="nav__inner">
+    <a class="brand" href="index.html" aria-label="스텔 노트 메인으로">
+      <span class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 2.6l2.3 6.6 6.6 2.3-6.6 2.3L12 20.4l-2.3-6.6L3.1 11.5l6.6-2.3z" fill="currentColor"/></svg>
+      </span>
+      <span class="brand__text">Stel<span class="brand__note">Note</span></span>
+    </a>
+    <nav class="nav__links" aria-label="주요 섹션">
+      <a href="index.html#dday">D-DAY</a>
+      <a href="index.html#links">링크</a>
+      <a href="index.html#members">멤버</a>
+      <a href="index.html#timeline">연혁</a>
+      <a href="live.html" data-live-nav="라이브" class="is-active" aria-current="page">라이브<span class="live-badge" aria-hidden="true"></span></a>
+      <a href="index.html#song">추천곡</a>
+      <a href="updates.html">업데이트</a>
+    </nav>
+    <div class="nav__actions">
+      <a class="icon-btn nav__repo" href="https://github.com/panda-lror7l/stellive-portal" target="_blank" rel="noopener" aria-label="GitHub 저장소" title="GitHub 저장소">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+      </a>
+      <a class="auth-chip" id="chzzkAuth" href="https://stelnote-auth.stelnote.workers.dev/auth/login?returnTo=https%3A%2F%2Fpanda-lror7l.github.io%2Fstellive-portal%2Flive.html" rel="nofollow" title="치지직 계정으로 로그인"><span class="auth-chip__dot" aria-hidden="true"></span><span class="auth-chip__label">치지직 로그인</span></a>
+      <button class="icon-btn theme-toggle" id="themeToggle" type="button" aria-label="테마 바꾸기" aria-pressed="false" title="다크 / 라이트 테마">
+        <svg class="ico-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="ico-sun" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0-13.5a1 1 0 0 1 1 1V6a1 1 0 0 1-2 0V4.5a1 1 0 0 1 1-1zm0 15a1 1 0 0 1 1 1V21a1 1 0 0 1-2 0v-1.5a1 1 0 0 1 1-1zM3.5 12a1 1 0 0 1 1-1H6a1 1 0 0 1 0 2H4.5a1 1 0 0 1-1-1zm15 0a1 1 0 0 1 1-1H21a1 1 0 0 1 0 2h-1.5a1 1 0 0 1-1-1zM5.6 5.6a1 1 0 0 1 1.4 0l1 1A1 1 0 1 1 6.7 8l-1-1a1 1 0 0 1 0-1.4zm11.4 11.4a1 1 0 0 1 1.4 0l1 1a1 1 0 0 1-1.4 1.4l-1-1a1 1 0 0 1 0-1.4zm2.4-11.4a1 1 0 0 1 0 1.4l-1 1A1 1 0 0 1 17 6.7l1-1a1 1 0 0 1 1.4-.1zM7 18l-1 1a1 1 0 0 1-1.4-1.4l1-1A1 1 0 0 1 7 18z"/></svg>
+      </button>
+      <button class="icon-btn nav__menu" id="menuBtn" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="navLinksMobile">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ============ HERO ============ -->
+  <section class="livehero">
+    <div class="wrap">
+      <p class="livehero__eyebrow reveal"><span class="live-dot" aria-hidden="true"></span>LIVE NOW · 실시간 생방송</p>
+      <h1 class="livehero__title reveal">지금, <em>스텔라이브</em></h1>
+      <p class="livehero__sub reveal">
+        활동 멤버 14명과 설립자 강지의 치지직 채널을 30초마다 살펴보고,
+        지금 켜져 있는 방송과 확정된 방송 일정을 한 페이지에 모았어요.
+        보고 싶은 방송은 눌러서 바로 치지직으로.
+      </p>
+      <div class="livehero__bar reveal">
+        <span class="onair-count" id="onAirCount" data-onair="0"><span class="live-dot" aria-hidden="true"></span>ON AIR <strong>0</strong>명</span>
+        <button class="btn btn--ghost btn--sm" id="liveRefresh" type="button" aria-label="생방송 상태 새로고침"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg><span>새로고침</span></button>
+        <span class="livehero__stamp" id="liveStamp"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ON AIR ============ -->
+  <section class="section" id="onair" style="padding-top:clamp(30px,4vw,52px)">
+    <div class="wrap">
+      <header class="head reveal">
+        <p class="head__eyebrow">ON AIR</p>
+        <h2 class="head__title">지금 생방송</h2>
+        <p class="head__desc">치지직 채널 상태를 직접 확인한 결과예요. 새로고침을 누르면 바로 다시 확인해요.</p>
+      </header>
+
+      <p class="liveerror" id="liveError" hidden>생방송 상태를 불러오지 못했어요. 잠시 뒤 <strong>새로고침</strong>을 눌러 주세요.</p>
+      <div class="livegrid" id="liveGrid" hidden></div>
+
+      <div class="liveempty" id="liveEmpty">
+        <span class="liveempty__moon" aria-hidden="true">🌙</span>
+        <p class="liveempty__title">지금은 쉬는 시간</p>
+        <p class="liveempty__desc">켜져 있는 방송이 없어요. 방송이 시작되면 이 자리에 바로 올라와요.<br>아래 확정 일정도 확인해 보세요.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCHEDULE ============ -->
+  <section class="section section--alt" id="schedule">
+    <div class="wrap">
+      <header class="head reveal">
+        <p class="head__eyebrow">FIXED SCHEDULE</p>
+        <h2 class="head__title">확정 방송 일정</h2>
+        <p class="head__desc">오늘부터 2주 안에 확정된 방송만 모았어요. 휴방·졸업자 일정은 빼고 최대 12건.</p>
+      </header>
+      <div class="sched" id="schedWrap">
+        <p class="sched__none">확정된 일정을 불러오는 중…</p>
+      </div>
+      <p class="timeline__note reveal">
+        ※ 생방송 상태는 치지직 공개 API, 일정은 <a href="https://stellight.fans/" target="_blank" rel="noopener">stellight.fans</a>에 올라온 확정 일정을 30초 캐시로 받아 옵니다.
+        방송 시간은 사정에 따라 바뀔 수 있으니 공식 공지를 함께 확인해 주세요. 이 페이지는 스텔라이브와 제휴하지 않은 비공식 팬 페이지입니다.
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__inner">
+    <div class="foot__brand">
+      <span class="brand__mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2.6l2.3 6.6 6.6 2.3-6.6 2.3L12 20.4l-2.3-6.6L3.1 11.5l6.6-2.3z" fill="currentColor"/></svg></span>
+      <div>
+        <p class="foot__title">STELNOTE</p>
+        <p class="foot__sub">비공식 팬 제작 노트 · 만든 날짜 <strong class="mono">2026.11.30</strong></p>
+      </div>
+    </div>
+    <p class="foot__disc">
+      <strong>비공식 프로젝트입니다.</strong> 스텔라이브 및 각 원저작자와 제휴 관계가 없습니다.
+      멤버 프로필 사진은 스텔라이브 공식 프로필 이미지를 비영리 팬 목적으로 인용한 것으로, 멤버 정보·사진·일정·곡의 모든 권리는 스텔라이브(STELLIVE)와 원저작자에게 있습니다.
+      정보의 원문은 항상 <a href="https://stellive.me/" target="_blank" rel="noopener">stellive.me</a> 공지에서 확인해 주세요.
+    </p>
+    <div class="foot__links">
+      <a href="index.html">스텔 노트 메인</a>
+      <a href="live.html">라이브</a>
+      <a href="updates.html">업데이트 기록</a>
+      <a href="https://github.com/panda-lror7l/stellive-portal" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/panda-lror7l/stellive-portal/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
+      <a href="https://stellive.me/guideline" target="_blank" rel="noopener">2차 창작 가이드라인</a>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/chrome.js?v=20261202b"></script>
+<script src="assets/js/live.js?v=20261202a"></script>
+</body>
+</html>

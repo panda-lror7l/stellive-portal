@@ -130,6 +130,54 @@
 
   renderAuth();
 
+  /* ---------------- live status (ON AIR) ---------------- */
+  // 모든 페이지가 한 번만 불러 쓰는 생방송 상태. 결과는 stelnote:live 이벤트로 알린다.
+  const LIVE_API = "https://stelnote-auth.stelnote.workers.dev/live";
+  let livePromise = null;
+
+  function paintNavLive(data) {
+    const n = data && data.live ? data.live.length : 0;
+    $$("[data-live-nav]").forEach((a) => {
+      const badge = $(".live-badge", a);
+      if (badge) {
+        badge.textContent = n > 0 ? String(n) : "";
+        badge.classList.toggle("is-on", n > 0);
+      }
+      const base = a.getAttribute("data-live-nav") || "라이브";
+      a.setAttribute("aria-label", n > 0 ? base + " · 지금 " + n + "명 방송 중" : base);
+    });
+  }
+
+  function loadLive(force) {
+    if (!livePromise || force) {
+      livePromise = fetch(LIVE_API, { cache: force ? "no-store" : "default" })
+        .then((res) => {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.json();
+        })
+        .then((data) => {
+          const payload = data && typeof data === "object" ? data : {};
+          payload.live = Array.isArray(payload.live) ? payload.live : [];
+          payload.schedules = Array.isArray(payload.schedules) ? payload.schedules : [];
+          document.dispatchEvent(new CustomEvent("stelnote:live", { detail: payload }));
+          return payload;
+        })
+        .catch(() => {
+          const payload = { ok: false, live: [], schedules: [] };
+          document.dispatchEvent(new CustomEvent("stelnote:live", { detail: payload }));
+          return payload;
+        });
+    }
+    return livePromise;
+  }
+
+  window.STELNOTE = window.STELNOTE || {};
+  window.STELNOTE.loadLive = loadLive;
+  window.STELNOTE.LIVE_API = LIVE_API;
+
+  document.addEventListener("stelnote:live", (e) => paintNavLive(e.detail));
+  loadLive();
+
   /* ---------------- nav · progress · section spy ---------------- */
   const nav = $("#nav");
   const progress = $("#progress");

@@ -11,6 +11,10 @@
   const pad = (n) => String(n).padStart(2, "0");
   const DAY = 86400000;
 
+  // 생방송 상태(ON AIR) — chrome.js 가 불러온 결과를 여기에 담아 쓴다.
+  let liveMap = {};
+  let openMemberId = null;
+
   /* ---------------- icons ---------------- */
   const ICON = {
     home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5"/>',
@@ -264,6 +268,7 @@
     $("#memberEmpty").hidden = list.length > 0;
     bindAvatarFallback($("#memberGrid"));
     $$(".mcard").forEach((btn) => btn.addEventListener("click", () => openMember(btn.dataset.member)));
+    applyLiveCards();
   }
   renderMembers("all");
 
@@ -288,6 +293,7 @@
     const m = DATA.members.find((x) => x.id === id);
     if (!m) return;
     lastFocused = document.activeElement;
+    openMemberId = id;
 
     panel.style.setProperty("--c", m.color);
     $("#modalHero").style.setProperty("--c", m.color);
@@ -351,12 +357,76 @@
     document.body.style.overflow = "hidden";
     panel.scrollTop = 0;
     panel.focus();
+    renderModalLive(id);
   }
 
   function closeModal() {
     modal.hidden = true;
     document.body.style.overflow = "";
+    openMemberId = null;
     if (lastFocused && lastFocused.focus) lastFocused.focus();
+  }
+
+  /* ---------------- live (ON AIR) ---------------- */
+  const fmtViewers = (n) => (Number(n) || 0).toLocaleString("ko-KR");
+
+  function applyLiveCards() {
+    $$(".mcard").forEach((btn) => {
+      const id = btn.dataset.member;
+      const info = liveMap[id];
+      const m = DATA.members.find((x) => x.id === id);
+      const avatar = $(".mcard__avatar", btn);
+      const old = $(".mcard__live", btn);
+      btn.classList.toggle("is-live", !!info);
+      if (info && avatar && !old) {
+        const tag = document.createElement("span");
+        tag.className = "mcard__live";
+        tag.innerHTML = '<span class="dot" aria-hidden="true"></span>ON AIR';
+        tag.title = "지금 생방송 중 · 시청자 " + fmtViewers(info.viewers) + "명";
+        avatar.appendChild(tag);
+      } else if (!info && old) {
+        old.remove();
+      }
+      if (m) {
+        btn.setAttribute("aria-label", m.name + " 상세 보기" + (info ? " · 지금 생방송 중" : ""));
+      }
+    });
+  }
+
+  function renderModalLive(id) {
+    const box = $("#modalLive");
+    if (!box) return;
+    const info = liveMap[id];
+    if (!info) {
+      box.hidden = true;
+      box.innerHTML = "";
+      return;
+    }
+    box.hidden = false;
+    box.innerHTML =
+      '<p class="modal__live-top"><span class="live-dot" aria-hidden="true"></span>ON AIR · 시청자 ' +
+        fmtViewers(info.viewers) + "명</p>" +
+      '<p class="modal__live-title">' + escapeHtml(info.title) + "</p>" +
+      (info.category ? '<p class="modal__live-cat">' + escapeHtml(info.category) + "</p>" : "") +
+      '<a class="btn btn--primary btn--sm modal__live-btn" href="' + escapeHtml(info.url || "https://chzzk.naver.com/") +
+        '" target="_blank" rel="noopener">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v9.5a2.5 2.5 0 0 1-2.5 2.5H9l-4 3v-3H4z"/><path d="M9.5 10.5h5"/></svg>' +
+        "치지직 바로보기</a>";
+  }
+
+  function applyLiveData(data) {
+    const next = {};
+    ((data && data.live) || []).forEach((x) => {
+      if (x && x.id) next[x.id] = x;
+    });
+    liveMap = next;
+    applyLiveCards();
+    if (openMemberId) renderModalLive(openMemberId);
+  }
+
+  document.addEventListener("stelnote:live", (e) => applyLiveData(e.detail));
+  if (window.STELNOTE && window.STELNOTE.loadLive) {
+    window.STELNOTE.loadLive().then(applyLiveData);
   }
 
   modal.addEventListener("click", (e) => {
