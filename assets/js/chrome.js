@@ -984,16 +984,20 @@
     if (ms == null) return "";
     const min = Math.floor(ms / 60000);
     const lang = (window.STELNOTE && window.STELNOTE.i18n && window.STELNOTE.i18n.lang()) || "ko";
-    let text;
     if (min < 1) {
-      text = lang === "ja" ? "たった今" : lang === "en" ? "just started" : "방금 시작";
-    } else {
-      const h = Math.floor(min / 60);
-      const m = min % 60;
-      if (lang === "ja") text = h ? h + "時間" + (m ? m + "分" : "") + "経過" : m + "分経過";
-      else if (lang === "en") text = h ? h + "h " + (m ? m + "m " : "") + "in" : m + "m in";
-      else text = h ? h + "시간 " + (m ? m + "분 " : "") + "째" : m + "분째";
+      if (long) {
+        if (lang === "ja") return "配信中 · たった今スタート";
+        if (lang === "en") return "live · just started";
+        return "방금 시작했어요";
+      }
+      return lang === "ja" ? "たった今" : lang === "en" ? "just started" : "방금 시작";
     }
+    const h = Math.floor(min / 60);
+    const m = min % 60;
+    let text;
+    if (lang === "ja") text = h ? h + "時間" + (m ? m + "分" : "") + "経過" : m + "分経過";
+    else if (lang === "en") text = h ? h + "h " + (m ? m + "m " : "") + "in" : m + "m in";
+    else text = h ? h + "시간 " + (m ? m + "분" : "") + "째" : m + "분째";
     if (!long) return text;
     if (lang === "ja") return "配信中 " + text;
     if (lang === "en") return "live for " + text;
