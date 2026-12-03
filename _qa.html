@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>QA</title>
+<style>body{margin:0;font:12px/1.5 monospace;background:#111;color:#9f9}pre{white-space:pre-wrap;padding:10px}iframe{width:390px;height:844px;border:1px solid #444;margin:6px}</style>
+</head>
+<body>
+<pre id="out">loading…</pre>
+<div id="frames"></div>
+<script>
+  const BASE = "https://panda-lror7l.github.io/stellive-portal/";
+  const PAGES = ["index.html", "live.html", "records.html", "updates.html"];
+  const HOOK = '<base href="' + BASE + '"><script>window.__qaErrs=[];' +
+    'window.addEventListener("error",function(e){window.__qaErrs.push("error: "+(e.message||"")+(e.filename?" @ "+String(e.filename).split("/").pop()+":"+e.lineno:""))},true);' +
+    'window.addEventListener("unhandledrejection",function(e){var r=e.reason;window.__qaErrs.push("reject: "+((r&&r.message)||r))});' +
+    'var _ce=console.error;console.error=function(){window.__qaErrs.push("console.error: "+Array.prototype.join.call(arguments," "));return _ce.apply(console,arguments)};' +
+    'var _cw=console.warn;console.warn=function(){window.__qaErrs.push("console.warn: "+Array.prototype.join.call(arguments," "));return _cw.apply(console,arguments)};' +
+    '<\/script>';
+  const out = [];
+  const frames = document.getElementById("frames");
+
+  function run(page) {
+    return new Promise((resolve) => {
+      fetch("./" + page + "?q=" + Date.now(), { cache: "no-store" })
+        .then((r) => r.text())
+        .then((html) => {
+          const doc = html.replace(/<head>/i, "<head>" + HOOK);
+          const url = URL.createObjectURL(new Blob([doc], { type: "text/html" }));
+          const f = document.createElement("iframe");
+          f.src = url;
+          frames.appendChild(f);
+          setTimeout(() => {
+            const res = { page };
+            try {
+              const w = f.contentWindow, d = f.contentDocument;
+              res.errors = (w.__qaErrs || []).slice(0, 6);
+              res.errCount = (w.__qaErrs || []).length;
+              res.scrollWidth = d.documentElement.scrollWidth;
+              res.viewport = w.innerWidth;
+              res.qs = d.querySelectorAll(".qs__item").length;
+              res.current = d.querySelectorAll(".qs__item.is-current").length;
+              res.noticeTop = d.querySelector(".notice") ? w.getComputedStyle(d.querySelector(".notice")).top : "-";
+              res.navTop = d.getElementById("nav") ? w.getComputedStyle(d.getElementById("nav")).top : "-";
+              res.maint = d.getElementById("maintGate") ? (d.getElementById("maintGate").hidden ? "hidden" : "shown") : "none";
+              res.steln = Object.keys(w.STELNOTE || {}).length;
+              res.calLinks = d.querySelectorAll(".sched__cal").length;
+              res.relCards = d.querySelectorAll("li.rel").length;
+              res.faq = d.querySelectorAll(".faq__item").length;
+              res.so = { w: res.scrollWidth, vw: res.viewport };
+            } catch (e) {
+              res.error = String(e);
+            }
+            resolve(res);
+          }, 9000);
+        })
+        .catch((e) => resolve({ page, error: String(e) }));
+    });
+  }
+
+  Promise.all(PAGES.map(run)).then((all) => {
+    document.getElementById("out").textContent = all.map((r) =>
+      "[" + r.page + "] errs=" + r.errCount + " sw=" + r.scrollWidth + "/" + r.viewport +
+      " qs=" + r.qs + "/" + r.current + " notice=" + r.noticeTop + " nav=" + r.navTop +
+      " maint=" + r.maint + " steln=" + r.steln + " cal=" + r.calLinks + " rel=" + r.relCards + " faq=" + r.faq +
+      (r.errors && r.errors.length ? "\n   " + r.errors.join("\n   ") : "")
+    ).join("\n");
+    document.title = "QA done";
+  });
+</script>
+</body>
+</html>
