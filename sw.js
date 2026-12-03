@@ -3,7 +3,7 @@
    같은 사이트의 정적 파일만 캐시하고, 로그인·기록 API(stelnote-auth · /api/*)는
    캐시하지 않고 항상 네트워크로 보낸다. */
 
-const VERSION = "1.7.1b";
+const VERSION = "1.7.1c";
 const CACHE = "stelnote-static-" + VERSION;
 const PRECACHE = [
   "./",
@@ -96,6 +96,11 @@ self.addEventListener("fetch", (event) => {
   if (url.pathname.indexOf("/api/") !== -1) return;
 
   if (req.mode === "navigate") {
+    event.respondWith(networkFirst(req));
+    return;
+  }
+  // 캐시 버전(?v=)이 붙은 주소는 배포 때마다 새 파일이라, 예전 화면이 한 번 더 보이지 않게 네트워크를 먼저 본다.
+  if (url.searchParams.get("v")) {
     event.respondWith(networkFirst(req));
     return;
   }
