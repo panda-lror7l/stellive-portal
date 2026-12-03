@@ -232,8 +232,8 @@ ul,ol{padding:0;list-style:none}
 .celebrate__title{margin:0;font-size:clamp(1.1rem,2.8vw,1.45rem);font-weight:800;letter-spacing:-.02em;line-height:1.35}
 .celebrate__desc{margin:6px 0 0;font-size:13px;color:var(--text-2)}
 @media (prefers-reduced-motion:reduce){.celebrate::after{animation:none}}
-.dday{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;align-items:stretch}
-.dday__main{position:relative;display:flex;flex-direction:column;justify-content:center;overflow:hidden;padding:clamp(26px,4vw,44px);border-radius:calc(var(--radius) + 6px);
+.dday{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;align-items:start}
+.dday__main{position:relative;overflow:hidden;padding:clamp(26px,4vw,44px);border-radius:calc(var(--radius) + 6px);
   border:1px solid var(--line-strong);background:linear-gradient(160deg,var(--surface-2),var(--surface));
   box-shadow:var(--shadow-lg)}
 .dday__main::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;
