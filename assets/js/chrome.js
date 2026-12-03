@@ -948,6 +948,58 @@
     });
   }
 
+  /* ---------------- 생방송 경과 시간 ----------------
+     치지직 openDate 는 "2026-12-03 21:30:28"(KST, 오프셋 없음) 형식이라
+     Safari 의 new Date() 가 읽지 못한다. 직접 계산하고, 기기 시계 오차를 피하려고
+     서버가 확인한 시각(checkedAt)과의 차이로 한 번만 구한 뒤로는 흐른 시간만 더한다. */
+  const LIVE_OPEN = new Map();
+  let liveStampAt = 0;
+
+  function parseOpen(stamp) {
+    const m = /^([0-9]{4})-([0-9]{2})-([0-9]{2})[ T]([0-9]{2}):([0-9]{2})(?::([0-9]{2}))?/.exec(String(stamp || ""));
+    if (!m) return NaN;
+    return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]) - 9, Number(m[5]), Number(m[6] || 0));
+  }
+
+  function stampUptime(live, checkedAt) {
+    LIVE_OPEN.clear();
+    liveStampAt = Date.now();
+    const checked = Date.parse(String(checkedAt || ""));
+    (live || []).forEach((row) => {
+      if (!row || !row.id) return;
+      const open = parseOpen(row.openDate);
+      if (!isFinite(open)) return;
+      const base = (isFinite(checked) ? checked : Date.now()) - open;
+      if (base >= 0) LIVE_OPEN.set(row.id, base);
+    });
+  }
+
+  function liveElapsed(id) {
+    const base = LIVE_OPEN.get(id);
+    if (base == null) return null;
+    return base + Math.max(0, Date.now() - liveStampAt);
+  }
+
+  function uptimeLabel(ms, long) {
+    if (ms == null) return "";
+    const min = Math.floor(ms / 60000);
+    const lang = (window.STELNOTE && window.STELNOTE.i18n && window.STELNOTE.i18n.lang()) || "ko";
+    let text;
+    if (min < 1) {
+      text = lang === "ja" ? "たった今" : lang === "en" ? "just started" : "방금 시작";
+    } else {
+      const h = Math.floor(min / 60);
+      const m = min % 60;
+      if (lang === "ja") text = h ? h + "時間" + (m ? m + "分" : "") + "経過" : m + "分経過";
+      else if (lang === "en") text = h ? h + "h " + (m ? m + "m " : "") + "in" : m + "m in";
+      else text = h ? h + "시간 " + (m ? m + "분 " : "") + "째" : m + "분째";
+    }
+    if (!long) return text;
+    if (lang === "ja") return "配信中 " + text;
+    if (lang === "en") return "live for " + text;
+    return text + " 방송 중";
+  }
+
   function loadLive(force) {
     if (!livePromise || force) {
       livePromise = fetch(LIVE_API, { cache: force ? "no-store" : "default" })
@@ -959,6 +1011,7 @@
           const payload = data && typeof data === "object" ? data : {};
           payload.live = Array.isArray(payload.live) ? payload.live : [];
           payload.schedules = Array.isArray(payload.schedules) ? payload.schedules : [];
+          stampUptime(payload.live, payload.checkedAt);
           document.dispatchEvent(new CustomEvent("stelnote:live", { detail: payload }));
           return payload;
         })
@@ -974,6 +1027,7 @@
   window.STELNOTE = window.STELNOTE || {};
   window.STELNOTE.loadLive = loadLive;
   window.STELNOTE.LIVE_API = LIVE_API;
+  window.STELNOTE.liveUptime = { of: liveElapsed, label: uptimeLabel, stamp: stampUptime };
   window.STELNOTE.getUser = readUser;
   window.STELNOTE.getToken = readToken;
   window.STELNOTE.setToken = saveToken;

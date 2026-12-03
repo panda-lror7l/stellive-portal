@@ -16,6 +16,13 @@
   const errBox = $("#liveError");
   const btn = $("#liveRefresh");
   const schedWrap = $("#schedWrap");
+  const schedView = $("#schedView");
+  const weekView = $("#weekView");
+  const weekInner = $("#weekInner");
+  const weekRange = $("#weekRange");
+  const weekStat = $("#weekStat");
+  const weekLegend = $("#weekLegend");
+  const liveViews = $("#liveViews");
 
   const STAR =
     '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.6l2.3 6.6 6.6 2.3-6.6 2.3L12 20.4l-2.3-6.6L3.1 11.5l6.6-2.3z"/></svg>';
@@ -34,6 +41,31 @@
   const esc = (v) =>
     String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const fmtViewers = (n) => (Number(n) || 0).toLocaleString("ko-KR");
+
+  const langOf = () => {
+    const i18n = window.STELNOTE && window.STELNOTE.i18n;
+    return i18n && typeof i18n.lang === "function" ? i18n.lang() : "ko";
+  };
+
+  /* ---------------- 생방송 경과 시간 ---------------- */
+  const uptime = () => (window.STELNOTE && window.STELNOTE.liveUptime) || null;
+  const upText = (id, long) => {
+    const u = uptime();
+    if (!u) return "";
+    const ms = u.of(id);
+    return ms == null ? "" : u.label(ms, long);
+  };
+
+  function paintUptimes() {
+    $$("[data-up]").forEach((el) => {
+      const id = el.getAttribute("data-up");
+      const long = el.getAttribute("data-up-long") === "1";
+      const text = upText(id, long);
+      if (text && el.textContent !== text) el.textContent = text;
+      if (text) el.hidden = false;
+    });
+  }
+  setInterval(paintUptimes, 20000);
 
   /* ---------------- KST 날짜 도우미 ---------------- */
   function kstToday(offsetDays) {
@@ -86,6 +118,7 @@
     grid.innerHTML = live.map((row) => {
       const color = /^#[0-9a-f]{3,8}$/i.test(row.color || "") ? row.color : "#ad97f3";
       const who = row.name + (row.gen ? " · " + row.gen + (row.unit && row.gen !== "설립자" ? " " + row.unit : "") : "");
+      const up = upText(row.id, false);
       return (
         '<article class="livecard" style="--c:' + color + '">' +
           '<div class="livecard__thumb">' +
@@ -93,6 +126,7 @@
               ? '<img src="' + esc(row.img) + '" alt="" width="480" height="480" loading="lazy" decoding="async">'
               : '<span class="livecard__star">' + STAR + "</span>") +
             '<span class="livecard__tag"><span class="dot" aria-hidden="true"></span>ON AIR</span>' +
+            (up ? '<span class="livecard__up" data-up="' + esc(row.id) + '" title="' + esc(T("방송 시작 후")) + '">' + esc(up) + "</span>" : "") +
             '<span class="livecard__viewers" title="시청자 수">' + EYE + fmtViewers(row.viewers) + "</span>" +
           "</div>" +
           '<div class="livecard__body">' +
@@ -108,6 +142,7 @@
       );
     }).join("");
     bindThumbs();
+    paintUptimes();
   }
 
   // 사진이 안 뜨면 별 아이콘으로 대체
@@ -172,6 +207,252 @@
     }).join("");
   }
 
+  /* ---------------- 이번 주 주간 시간표 ----------------
+     /api/week 이번 주 월 00:00 ~ 다음 월 00:00 확정 일정을 받아 7열 시간축으로 그린다.
+     StelLight 에 종료 시각이 없어 한 방송을 1시간으로 그리고, 겹치면 칸을 가로로 나눈다. */
+  const WEEK_API = "https://stelnote-auth.stelnote.workers.dev/api/week";
+  const WEEK_KEY = "stellnote-live-view";
+  const DAY_NAMES = {
+    ko: ["월", "화", "수", "목", "금", "토", "일"],
+    en: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    ja: ["月", "火", "水", "木", "金", "土", "日"]
+  };
+  const dayNames = () => DAY_NAMES[langOf()] || DAY_NAMES.ko;
+  const DAWN_FROM = 6;      // 0~5시는 자정 이후 띠로 처리
+  const PX_HOUR = 40;
+
+  let weekCache = null;
+  let weekPromise = null;
+
+  const minutesOf = (start) => {
+    const h = Number(String(start).slice(11, 13));
+    const m = Number(String(start).slice(14, 16));
+    return (isFinite(h) ? h : 0) * 60 + (isFinite(m) ? m : 0);
+  };
+  // 달력 시각을 시간축 위 좌표로. 0~5시는 24~29 로 이어 붙인다.
+  const axisMinutes = (start) => {
+    const raw = minutesOf(start);
+    return raw < DAWN_FROM * 60 ? raw + 24 * 60 : raw;
+  };
+
+  function addDays(dateStr, n) {
+    const [y, m, d] = dateStr.split("-").map(Number);
+    const t = new Date(Date.UTC(y, m - 1, d) + n * 86400000);
+    return t.getUTCFullYear() + "-" + pad(t.getUTCMonth() + 1) + "-" + pad(t.getUTCDate());
+  }
+
+  function weekWindows(items) {
+    let mainMin = 24, mainMax = 0, dawnMax = 0, hasDawn = false;
+    items.forEach((it) => {
+      const mins = minutesOf(it.start);
+      const h = Math.floor(mins / 60);
+      if (h < DAWN_FROM) { hasDawn = true; dawnMax = Math.max(dawnMax, h + 1); }      else { mainMin = Math.min(mainMin, h); mainMax = Math.max(mainMax, h + 1); }
+    });
+    if (mainMin > mainMax) { mainMin = 18; mainMax = 23; }
+    const startH = Math.max(DAWN_FROM, Math.min(mainMin, 22) - 1);
+    const endH = Math.min(24, Math.max(mainMax, startH + 4) + 1);
+    const dawnRows = hasDawn ? Math.min(6, Math.max(1, dawnMax)) : 0;
+    return { startH: startH, endH: endH, dawnRows: dawnRows };
+  }
+
+  // 하루치 일정을 서로 겹치는 무리로 나누고, 무리 안에서 칸(lane)을 배정한다.
+  function layoutDay(items) {
+    const list = items.slice().sort((a, b) => a.axis - b.axis || a.id - b.id);
+    const out = [];
+    let cluster = [];
+    let clusterEnd = -1;
+    const flush = () => {
+      if (!cluster.length) return;
+      const lanes = [];
+      cluster.forEach((it) => {
+        let lane = lanes.findIndex((end) => end <= it.axis);
+        if (lane === -1) { lane = lanes.length; lanes.push(0); }
+        lanes[lane] = it.axis + 60;
+        it.lane = lane;
+      });
+      cluster.forEach((it) => { it.lanes = lanes.length; out.push(it); });
+      cluster = [];
+      clusterEnd = -1;
+    };
+    list.forEach((it) => {
+      if (cluster.length && it.axis >= clusterEnd) flush();
+      cluster.push(it);
+      clusterEnd = Math.max(clusterEnd, it.axis + 60);
+    });
+    flush();
+    return out;
+  }
+
+  function blockHtml(it, win) {
+    const topMin = it.axis - win.startH * 60;
+    const total = (win.endH - win.startH + win.dawnRows) * 60;
+    if (topMin < 0 || topMin >= total) return "";
+    const height = Math.min(60, total - topMin);
+    const share = 100 / it.lanes;
+    const color = /^#[0-9a-f]{3,8}$/i.test(it.color || "") ? it.color : "#ad97f3";
+    const hhmm = String(it.start).slice(11, 16);
+    const label = (it.member || it.name || "") + " · " + hhmm + " · " + (it.title || "");
+    const past = it.start < kstNowStamp() ? " is-past" : "";
+    return '<a class="wk__blk' + past + '" href="' + esc(it.url || "https://chzzk.naver.com/") + '" target="_blank" rel="noopener" ' +
+      'style="--c:' + color + ";top:" + (topMin / 60) * PX_HOUR + "px;height:" + Math.max(22, (height / 60) * PX_HOUR - 3) + "px;" +
+      "left:calc(" + (it.lane * share).toFixed(3) + "% + 2px);width:calc(" + share.toFixed(3) + "% - 4px)" + '" ' +
+      'title="' + esc(label) + '" aria-label="' + esc(label) + '">' +
+      "<b>" + esc(it.member || it.name || "") + "</b>" +
+      "<span>" + esc(hhmm) + "</span>" +
+      "<em>" + esc(it.title || "") + "</em>" +
+      "</a>";
+  }
+
+  // 지금 시각(KST)을 "YYYY-MM-DDTHH:MM:SS" 모양으로. 문자열 비교로 지난 일정을 가른다.
+  function kstNowStamp() {
+    try {
+      const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
+      }).formatToParts(new Date());
+      const g = (t) => (parts.find((p) => p.type === t) || {}).value;
+      return g("year") + "-" + g("month") + "-" + g("day") + "T" + (g("hour") === "24" ? "00" : g("hour")) + ":" + g("minute") + ":" + g("second");
+    } catch (e) {
+      const k = new Date(Date.now() + 9 * 3600000);
+      return k.getUTCFullYear() + "-" + pad(k.getUTCMonth() + 1) + "-" + pad(k.getUTCDate()) +
+        "T" + pad(k.getUTCHours()) + ":" + pad(k.getUTCMinutes()) + ":" + pad(k.getUTCSeconds());
+    }
+  }
+
+  function renderWeek(data) {
+    if (!weekInner) return;
+    const items = ((data && data.items) || []).filter((it) => it && it.start).map((it) => Object.assign({}, it, {
+      axis: axisMinutes(it.start)
+    }));
+
+    const today = kstToday(0);
+    let weekStart = data && data.weekStart ? String(data.weekStart).slice(0, 10) : "";
+    if (!weekStart) {
+      const back = (new Date(today + "T00:00:00Z").getUTCDay() + 6) % 7;
+      weekStart = addDays(today, -back);
+    }
+    const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
+
+    if (weekRange) {
+      const a = days[0].split("-").map(Number);
+      const b = days[6].split("-").map(Number);
+      weekRange.innerHTML = T("이번 주") + " <small>" + (a[1] + "." + pad(a[2]) + " – " + b[1] + "." + pad(b[2])) + "</small>";
+    }
+    if (weekStat) {
+      const todayCount = items.filter((it) => String(it.start).slice(0, 10) === today).length;
+      weekStat.textContent = T("확정") + " " + items.length + T("건") + " · " + T("오늘") + " " + todayCount + T("건");
+    }
+
+    if (!items.length) {
+      weekInner.innerHTML = '<p class="wk__loading">' + T("이번 주에는 아직 확정된 일정이 없어요.") + "</p>";
+      if (weekLegend) weekLegend.innerHTML = "";
+      return;
+    }
+
+    const win = weekWindows(items);
+    const rows = [];
+    for (let h = win.startH; h < win.endH + win.dawnRows; h++) {
+      let label;
+      if (h < 24) label = pad(h) + ":00";
+      else label = pad(h - 24) + ":00";
+      rows.push({ h: h, label: label, dawn: h >= 24, mid: h === 12 });
+    }
+
+    const byDay = {};
+    days.forEach((d) => { byDay[d] = []; });
+    items.forEach((it) => {
+      const day = String(it.start).slice(0, 10);
+      if (byDay[day]) byDay[day].push(it);
+    });
+
+    const nowStamp = kstNowStamp();
+    const nowMin = minutesOf(nowStamp);
+    const nowTop = ((nowMin < DAWN_FROM * 60 ? nowMin + 1440 : nowMin) - win.startH * 60) / 60 * PX_HOUR;
+
+    const head =
+      '<div class="wk__head"><div class="wk__pad"></div>' +
+      days.map((d, i) => {
+        const isToday = d === today;
+        const [, mm, dd] = d.split("-");
+        return '<div class="wk__day' + (isToday ? " is-today" : "") + '"><b>' + dayNames()[i] + "</b><span>" + mm + "." + dd + "</span></div>";
+      }).join("") +
+      "</div>";
+
+    const axis = '<div class="wk__axis">' + rows.map((r) =>
+      '<div class="wk__cell' + (r.dawn ? " wk__cell--dawn" : "") + (r.mid ? " wk__cell--mid" : "") + '"><i>' + r.label + "</i></div>"
+    ).join("") + "</div>";
+
+    const cols = days.map((d, i) => {
+      const list = layoutDay(byDay[d] || []);
+      const blocks = list.map((it) => blockHtml(it, win)).join("");
+      const free = !list.length ? '<span class="wk__free">' + T("일정 없음") + "</span>" : "";
+      const now = d === today && nowTop >= 0 && nowTop <= rows.length * PX_HOUR
+        ? '<span class="wk__now" style="top:' + nowTop.toFixed(1) + 'px"></span>' : "";
+      return '<div class="wk__col' + (d === today ? " is-today" : "") + (i >= 5 ? " is-weekend" : "") + '">' + free + blocks + now + "</div>";
+    }).join("");
+
+    weekInner.innerHTML = head + '<div class="wk__body">' + axis + cols + "</div>";
+
+    if (weekLegend) {
+      const seen = [];
+      items.forEach((it) => {
+        const hit = seen.find((s) => s.id === it.memberId);
+        if (hit) { hit.n += 1; return; }
+        seen.push({ id: it.memberId, name: it.member || it.name, color: it.color, n: 1 });
+      });
+      weekLegend.innerHTML = seen.sort((a, b) => b.n - a.n).map((s) =>
+        '<span class="wk__chip" style="--c:' + (/^#[0-9a-f]{3,8}$/i.test(s.color || "") ? s.color : "#ad97f3") + '"><i></i>' +
+        esc(s.name || "") + " " + s.n + "</span>"
+      ).join("");
+    }
+  }
+
+  function loadWeek(force) {
+    if (weekCache && !force && Date.now() - weekCache.at < 5 * 60000) {
+      renderWeek(weekCache.data);
+      return Promise.resolve(weekCache.data);
+    }
+    if (weekPromise) return weekPromise;
+    weekPromise = fetch(WEEK_API, { cache: "no-store" })
+      .then((res) => { if (!res.ok) throw new Error("HTTP " + res.status); return res.json(); })
+      .then((data) => {
+        if (!data || data.ok === false || !Array.isArray(data.items)) throw new Error("bad-week");
+        weekCache = { at: Date.now(), data: data };
+        return data;
+      })
+      .catch(() => null)
+      .then((data) => {
+        weekPromise = null;
+        if (data) renderWeek(data);
+        else if (weekInner) weekInner.innerHTML = '<p class="wk__loading">' + T("이번 주 시간표를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.") + "</p>";
+        return data;
+      });
+    return weekPromise;
+  }
+
+  function setView(view, remember) {
+    const week = view === "week";
+    if (schedView) schedView.hidden = week;
+    if (weekView) weekView.hidden = !week;
+    if (liveViews) {
+      $$("[data-sview]", liveViews).forEach((b) => {
+        const on = b.getAttribute("data-sview") === (week ? "week" : "list");
+        b.classList.toggle("is-on", on);
+        b.setAttribute("aria-selected", String(on));
+      });
+    }
+    if (remember) { try { localStorage.setItem(WEEK_KEY, week ? "week" : "list"); } catch (e) {} }
+    if (week) loadWeek(false);
+  }
+
+  if (liveViews) {
+    liveViews.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-sview]");
+      if (!btn) return;
+      setView(btn.getAttribute("data-sview"), true);
+    });
+  }
+
   /* ---------------- 그리기 ---------------- */
   function render(data) {
     const live = (data && data.live) || [];
@@ -185,6 +466,7 @@
         : "";
     }
     document.title = (live.length ? "🔴 " + live.length + "명 방송 중 · " : "") + "라이브 · StelNote";
+    paintUptimes();
   }
 
   function setBusy(on) {
@@ -218,13 +500,25 @@
     btn.removeAttribute("aria-busy");
   }
 
-  // 탭으로 돌아왔을 때 6분 넘게 지났으면 한 번 새로 받는다.
+  // 탭으로 돌아왔을 때, 또는 보이는 동안 1분이 지났으면 새로 받는다(숨긴 탭에서는 쉼).
   let last = Date.now();
   document.addEventListener("stelnote:live", () => { last = Date.now(); });
+  setInterval(() => {
+    if (document.hidden) return;
+    if (Date.now() - last < 45000) return;
+    refresh();
+  }, 15000);
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) return;
-    if (Date.now() - last > 6 * 60000) refresh();
+    if (Date.now() - last > 60000) refresh();
   });
+
+  // 지난번에 고른 보기 방식으로 시작한다.
+  (function startView() {
+    let saved = "list";
+    try { saved = localStorage.getItem(WEEK_KEY) === "week" ? "week" : "list"; } catch (e) {}
+    if (saved === "week") setView("week", false);
+  })();
 
   /* ---------------- 방송 알림 설정 ----------------
      chrome.js 가 알림 판단을 맡고, 이 화면은 켜고 끄기·멤버 고르기만 한다. */
@@ -303,6 +597,10 @@
   }
 
   document.addEventListener("stelnote:alert", (e) => paintAlert(e.detail));
-  document.addEventListener("stelnote:lang", () => paintAlert());
+  document.addEventListener("stelnote:lang", () => {
+    paintAlert();
+    if (weekCache) renderWeek(weekCache.data);
+    paintUptimes();
+  });
   paintAlert();
 })();

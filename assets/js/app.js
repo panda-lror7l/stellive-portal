@@ -424,6 +424,7 @@
     $("#modalHero").style.setProperty("--c", m.color);
     $("#modalAvatar").innerHTML = avatarInner(m);
     bindAvatarFallback($("#modalAvatar"));
+    renderVisuals(m);
     $("#modalBadge").textContent = T(m.gen) + " · " + T(m.unit);
     $("#modalName").textContent = nameOf(m);
     $("#modalEn").textContent = langOf() === "ko" ? m.nameEn : m.name;
@@ -511,6 +512,67 @@
     return mm + "월 " + dd + "일";
   }
 
+  /* ---------------- 멤버 비주얼 뷰어 ----------------
+     공식 프로필의 전신 일러스트(가로 480px 이하 WebP)와 흉상, 3·4기 타이틀 로고를
+     한 자리에서 바꿔 본다. 파일은 저장소에 함께 두고 내려받을 때만 불러온다. */
+  const VISUAL_DIR = "assets/img/visuals/";
+  const FULL_IDS = ["yuni", "huya", "hina", "mashiro", "lize", "tabi", "shibuki", "rin", "nana", "riko", "toa", "rang", "hiyori", "mary"];
+  const TITLE_IDS = ["shibuki", "rin", "nana", "riko", "toa", "rang", "hiyori", "mary"];
+  let lastVisual = "full";
+
+  function visualViews(m) {
+    const list = [];
+    if (FULL_IDS.indexOf(m.id) !== -1) {
+      list.push({ key: "full", label: "공식 전신", src: VISUAL_DIR + m.id + ".webp", kind: "full" });
+    }
+    if (m.img) list.push({ key: "bust", label: "흉상 프로필", src: m.img, kind: "bust" });
+    if (TITLE_IDS.indexOf(m.id) !== -1) {
+      list.push({ key: "title", label: "타이틀 로고", src: VISUAL_DIR + "titles/" + m.id + ".webp", kind: "title" });
+    }
+    return list;
+  }
+
+  function visualImg(view, m) {
+    const cls = view.kind === "full" ? "" : view.kind === "bust" ? " is-bust" : " is-title";
+    return '<img class="' + cls.trim() + '" src="' + escapeHtml(view.src) + '" alt="' +
+      escapeHtml(nameOf(m) + " " + T(view.label)) + '" loading="eager" decoding="async">';
+  }
+
+  function renderVisuals(m) {
+    const box = $("#modalViewer");
+    if (!box) return;
+    const views = visualViews(m);
+    if (!views.length) { box.hidden = true; box.innerHTML = ""; return; }
+    const pick = views.some((v) => v.key === lastVisual) ? lastVisual : views[0].key;
+    lastVisual = pick;
+    const view = views.find((v) => v.key === pick) || views[0];
+    box.hidden = false;
+    box.style.setProperty("--c", m.color);
+    box.innerHTML =
+      '<div class="mview__stage">' + visualImg(view, m) + "</div>" +
+      (views.length > 1
+        ? '<div class="mview__tabs" role="tablist" aria-label="' + T("비주얼 보기") + '">' +
+            views.map((v) =>
+              '<button class="mview__tab' + (v.key === view.key ? " is-on" : "") + '" type="button" role="tab" aria-selected="' +
+                (v.key === view.key) + '" data-mview="' + v.key + '">' + T(v.label) + "</button>"
+            ).join("") +
+          "</div>"
+        : "") +
+      '<p class="mview__src">' + T("스텔라이브 공식 프로필 이미지를 비영리 팬 목적으로 인용했어요.") + "</p>";
+  }
+
+  const viewerBox = $("#modalViewer");
+  if (viewerBox) {
+    viewerBox.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-mview]");
+      if (!btn || !openMemberId) return;
+      const m = DATA.members.find((x) => x.id === openMemberId);
+      if (!m) return;
+      lastVisual = btn.getAttribute("data-mview");
+      renderVisuals(m);
+    });
+  }
+
   /* ---------------- live (ON AIR) ---------------- */
   const fmtViewers = (n) => (Number(n) || 0).toLocaleString("ko-KR");
 
@@ -546,10 +608,14 @@
       box.innerHTML = "";
       return;
     }
+    const liveApi = (window.STELNOTE && window.STELNOTE.liveUptime) || null;
+    const up = liveApi ? liveApi.of(id) : null;
     box.hidden = false;
     box.innerHTML =
       '<p class="modal__live-top"><span class="live-dot" aria-hidden="true"></span>ON AIR · 시청자 ' +
-        fmtViewers(info.viewers) + "명</p>" +
+        fmtViewers(info.viewers) + "명" +
+        (up != null ? ' · <span class="modal__live-up" data-up="' + escapeHtml(id) + '" data-up-long="1">' + escapeHtml(liveApi.label(up, true)) + "</span>" : "") +
+        "</p>" +
       '<p class="modal__live-title">' + escapeHtml(info.title) + "</p>" +
       (info.category ? '<p class="modal__live-cat">' + escapeHtml(info.category) + "</p>" : "") +
       '<a class="btn btn--primary btn--sm modal__live-btn" href="' + escapeHtml(info.url || "https://chzzk.naver.com/") +
@@ -567,6 +633,16 @@
     applyLiveCards();
     if (openMemberId) renderModalLive(openMemberId);
   }
+
+  // 열어 둔 프로필 창의 경과 시간도 20초마다 다시 적는다.
+  setInterval(() => {
+    if (!openMemberId) return;
+    const el = $("#modalLive [data-up]");
+    const api = window.STELNOTE && window.STELNOTE.liveUptime;
+    if (!el || !api) return;
+    const ms = api.of(el.getAttribute("data-up"));
+    if (ms != null) el.textContent = api.label(ms, true);
+  }, 20000);
 
   document.addEventListener("stelnote:live", (e) => applyLiveData(e.detail));
   if (window.STELNOTE && window.STELNOTE.loadLive) {
@@ -820,6 +896,7 @@
   /* ---------------- song widget ---------------- */
   const songs = DATA.songs;
   let currentSong = -1;
+  let pickToday = true;
 
   function seedIndex() {
     const now = new Date();
@@ -830,6 +907,7 @@
   }
   function renderSong(idx, isToday) {
     currentSong = idx;
+    pickToday = isToday !== false;
     const s = songs[idx];
     $("#songTitle").textContent = s.title;
     $("#songArtist").textContent = s.artist;
@@ -839,7 +917,13 @@
       '<span class="theme-tag">' + (THEME_LABEL[t] || t) + "</span>"
     ).join("");
     $("#songLink").href = "https://www.youtube.com/watch?v=" + s.id;
-    $("#videoBox").innerHTML = "";
+    renderPoster(s);
+  }
+
+  function renderPoster(s) {
+    nowId = "";
+    const box = $("#videoBox");
+    box.innerHTML = "";
     const poster = document.createElement("button");
     poster.type = "button";
     poster.className = "player__poster";
@@ -849,16 +933,102 @@
       '<span class="poster__rings" aria-hidden="true"></span>' +
       '<svg class="poster__play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.55.9l10.6-6.86a1.06 1.06 0 0 0 0-1.8L9.55 4.24A1.06 1.06 0 0 0 8 5.14z"/></svg>' +
       '<span class="poster__hint">눌러서 재생</span>';
-    poster.addEventListener("click", () => playSong(s.id));
-    $("#videoBox").appendChild(poster);
+    poster.addEventListener("click", () => playSong(s));
+    box.appendChild(poster);
   }
 
-  function playSong(videoId) {
-    const box = $("#videoBox");
-    box.innerHTML =
-      '<iframe src="https://www.youtube-nocookie.com/embed/' + videoId +
-      '?autoplay=1&rel=0&modestbranding=1" title="스텔라이브 공식 영상" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
+  /* 추천곡 재생은 미니 플레이어(player.js)가 맡는다.
+     이 칸이 화면에 보이는 동안은 미니 바가 숨고, 여기서 재생 상태를 보여 준다. */
+  const PLAYER_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.55.9l10.6-6.86a1.06 1.06 0 0 0 0-1.8L9.55 4.24A1.06 1.06 0 0 0 8 5.14z"/></svg>';
+  const PLAYER_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/></svg>';
+  let nowId = "";
+  let nowTick = 0;
+
+  function playerApi() {
+    return (window.STELNOTE && window.STELNOTE.player) || null;
   }
+  function clockText(sec) {
+    const s = Math.max(0, Math.floor(Number(sec) || 0));
+    return Math.floor(s / 60) + ":" + pad(s % 60);
+  }
+  function songMember(s) {
+    const name = String(s.artist || "").split("·")[0].trim();
+    return DATA.members.find((m) => m.name === name || m.short === name) || null;
+  }
+
+  function playSong(s) {
+    const api = playerApi();
+    if (!api) {
+      const box = $("#videoBox");
+      box.innerHTML =
+        '<iframe src="https://www.youtube-nocookie.com/embed/' + s.id +
+        '?autoplay=1&rel=0&modestbranding=1" title="스텔라이브 공식 영상" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
+      return;
+    }
+    api.play(s.id);
+    buildNow(s);
+  }
+
+  function buildNow(s) {
+    const box = $("#videoBox");
+    const m = songMember(s);
+    nowId = s.id;
+    if (m) box.style.setProperty("--c", m.color);
+    box.innerHTML =
+      '<div class="player__now">' +
+        '<p class="player__now-badge">NOW PLAYING</p>' +
+        (m && m.img ? '<span class="player__now-art"><img src="' + escapeHtml(m.img) + '" alt="" width="152" height="152" loading="lazy" decoding="async"></span>' : "") +
+        '<p class="player__now-title">' + escapeHtml(s.title) + "</p>" +
+        '<p class="player__now-time mono">—</p>' +
+        '<div class="player__now-bar"><i></i></div>' +
+        '<div class="player__now-actions">' +
+          '<button class="player__now-btn player__now-btn--main" type="button" data-now="toggle"></button>' +
+          '<button class="player__now-btn" type="button" data-now="stop">' + T("멈추기") + "</button>" +
+        "</div>" +
+        '<p class="player__now-hint">' + T("다른 페이지로 넘어가도 미니 플레이어에서 같은 자리로 이어져요. 소리는 유튜브 공식 플레이어로 재생해요.") + "</p>" +
+      "</div>";
+    const board = $(".player__now", box);
+    $("[data-now=\"toggle\"]", board).addEventListener("click", () => {
+      const api = playerApi();
+      if (api) api.toggle();
+    });
+    $("[data-now=\"stop\"]", board).addEventListener("click", () => {
+      const api = playerApi();
+      if (api) api.stop();
+      renderPoster(s);
+    });
+    paintNow();
+    clearInterval(nowTick);
+    nowTick = setInterval(() => { if (!nowId) return clearInterval(nowTick); paintNow(); }, 1000);
+  }
+
+  function paintNow() {
+    const board = $("#videoBox .player__now");
+    const api = playerApi();
+    if (!board || !api) return;
+    const st = api.state ? api.state() : {};
+    if (st.id && st.id !== nowId) { renderSong(currentSong, pickToday); return; }
+    const dur = Number(st.dur) || 0;
+    const pos = Number(st.pos) || 0;
+    const blocked = !!st.blocked;
+    const playing = !!st.playing && !blocked;
+    const btn = $("[data-now=\"toggle\"]", board);
+    if (btn) {
+      btn.innerHTML = (blocked ? "" : playing ? PLAYER_PAUSE : PLAYER_PLAY) +
+        (blocked ? T("이어서 재생") : playing ? T("일시정지") : T("재생"));
+    }
+    const time = $(".player__now-time", board);
+    if (time) time.textContent = clockText(pos) + " / " + (dur ? clockText(dur) : "--:--");
+    const bar = $(".player__now-bar i", board);
+    if (bar) bar.style.width = (dur ? Math.min(100, (pos / dur) * 100) : 0).toFixed(2) + "%";
+  }
+
+  document.addEventListener("stelnote:player", (e) => {
+    const st = (e && e.detail) || {};
+    if (!st.id) { if (nowId) renderSong(currentSong, pickToday); return; }
+    if (st.id === nowId) paintNow();
+    else if (nowId) renderSong(currentSong, pickToday);
+  });
 
   renderSong(seedIndex(), true);
 
@@ -921,6 +1091,7 @@
     renderMembers(currentGen);
     renderUnits();
     if (openMemberId) openMember(openMemberId);
+    if (nowId) paintNow();
   });
 
   openFromUrl();

@@ -320,7 +320,56 @@
     "최근 업데이트": ["Recent updates", "最近の更新"],
     "멤버 도감에서 열기": ["Open in member archive", "メンバー図鑑で開く"],
     "이동": ["Go", "移動"],
-    "닫기": ["Close", "閉じる"]
+    "닫기": ["Close", "閉じる"],
+
+    /* 미니 플레이어 */
+    "미니 플레이어": ["Mini player", "ミニプレーヤー"],
+    "미니 플레이어 닫기": ["Close the mini player", "ミニプレーヤーを閉じる"],
+    "뮤직 플레이어에서 열기": ["Open in the music player", "ミュージックプレーヤーで開く"],
+    "이전 곡": ["Previous track", "前の曲"],
+    "다음 곡": ["Next track", "次の曲"],
+    "재생": ["Play", "再生"],
+    "일시정지": ["Pause", "一時停止"],
+    "이어서 재생": ["Resume", "続きから再生"],
+    "재생 위치": ["Playback position", "再生位置"],
+    "멈추기": ["Stop", "停止"],
+    "다른 페이지로 넘어가도 미니 플레이어에서 같은 자리로 이어져요. 소리는 유튜브 공식 플레이어로 재생해요.": [
+      "Keep listening in the mini player from the same spot on another page. Sound plays through the official YouTube player.",
+      "ほかのページに移っても、ミニプレーヤーが同じ位置から続けます。音はYouTube公式プレーヤーで再生されます。"
+    ],
+    "방송 시작 후": ["since going live", "配信開始から"],
+
+    /* 멤버 비주얼 */
+    "공식 전신": ["Official full art", "公式全身イラスト"],
+    "흉상 프로필": ["Bust profile", "バストプロフィール"],
+    "타이틀 로고": ["Title logo", "タイトルロゴ"],
+    "비주얼 보기": ["View visuals", "ビジュアルを見る"],
+    "스텔라이브 공식 프로필 이미지를 비영리 팬 목적으로 인용했어요.": [
+      "Official STELLIVE profile image, quoted for a non-profit fan purpose.",
+      "STELLIVE公式プロフィール画像を非営利のファン目的で引用しています。"
+    ],
+    "멤버 전신 비주얼과 3·4기 타이틀 로고도 스텔라이브 공식 프로필 이미지를 그대로 인용했어요.": [
+      "The members' full-body visuals and Gen 3/4 title logos also quote the official STELLIVE profile images as they are.",
+      "メンバーの全身ビジュアルと3・4期のタイトルロゴも、STELLIVE公式プロフィール画像をそのまま引用しています。"
+    ],
+
+    /* 주간 시간표 */
+    "목록 보기": ["List", "リスト"],
+    "주간 시간표": ["Weekly timetable", "週間タイムテーブル"],
+    "이번 주": ["This week", "今週"],
+    "이번 주 시간표를 불러오는 중…": ["Loading this week's timetable…", "今週のタイムテーブルを読み込み中…"],
+    "이번 주에는 아직 확정된 일정이 없어요.": ["No confirmed shows this week yet.", "今週はまだ確定した予定がありません。"],
+    "이번 주 시간표를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.": [
+      "Couldn't load this week's timetable. Please open it again in a moment.",
+      "今週のタイムテーブルを読み込めませんでした。しばらくしてから開き直してください。"
+    ],
+    "옆으로 밀어서 다른 요일도 볼 수 있어요.": ["Swipe sideways to see the other days.", "横にスワイプすると他の曜日も見られます。"],
+    "일정 없음": ["No shows", "予定なし"],
+    "확정": ["Confirmed", "確定"],
+    "※ 이번 주(월~일)에 확정된 일정을 모두 담았어요. StelLight에는 종료 시각이 없어서 한 칸을 1시간으로 그렸고, 같은 시간에 겹치면 칸을 옆으로 나눠요.": [
+      "※ Every confirmed show this week (Mon–Sun). StelLight has no end time, so each show is drawn as one hour, and overlapping shows split the column.",
+      "※ 今週（月〜日）に確定した予定をすべて掲載。StelLightには終了時刻がないため、1番組を1時間として描き、重なる場合は列を横に分けています。"
+    ]
   };
 
   const normLang = (v) => {
