@@ -584,7 +584,7 @@
         }
         rows.push(link(w.githubHook, "GitHub 웹훅 비밀"));
         if (grid) grid.innerHTML = rows.join("");
-        if (note) note.textContent = "Worker v" + (w.version || "?") + " · " + (d.cached ? "2분 캐시" : "방금 확인") + (d.checkedAt ? " · " + String(d.checkedAt).slice(11, 16) + " KST" : "");
+        if (note) note.textContent = "Worker v" + (w.version || "?") + " · " + (d.cached ? "2분 캐시" : "방금 확인") + " · DBG " + Object.keys(d).join(",") + (d.checkedAt ? " · " + String(d.checkedAt).slice(11, 16) + " KST" : "");
       })
       .catch(() => { if (note) note.textContent = "연결이 불안정해요. 새로고침을 눌러 주세요."; })
       .then(() => { if (btn) btn.disabled = false; });

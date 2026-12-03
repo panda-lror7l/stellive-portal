@@ -360,5 +360,15 @@
   window.STELNOTE = window.STELNOTE || {};
   window.STELNOTE.openSearch = open;
 
+  // 언어를 바꾸면 버튼 설명과 모달 문구도 그 언어로 맞춘다.
+  document.addEventListener("stelnote:lang", () => {
+    const btn = document.getElementById("searchBtn");
+    if (btn) {
+      btn.title = T("통합 검색") + " (Ctrl+K)";
+      btn.setAttribute("aria-label", T("통합 검색"));
+    }
+    if (modal && !modal.hidden) paint(input.value);
+  });
+
   mountButton();
 })();
