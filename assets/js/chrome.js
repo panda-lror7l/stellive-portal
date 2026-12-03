@@ -144,6 +144,11 @@
   function notifyFav(id) {
     document.dispatchEvent(new CustomEvent("stelnote:fav", { detail: { id: id || "" } }));
   }
+  function favLabel(name) {
+    const i18n = window.STELNOTE && window.STELNOTE.i18n;
+    if (i18n && typeof i18n.favLabel === "function") return i18n.favLabel(name || "");
+    return name ? "꾸미기 — 최애 상징색 " + name + " · 배경 효과" : "꾸미기 — 배경 효과 · 최애 상징색";
+  }
   function paintFavMark(id) {
     const picker = favPicker;
     const btn = $("#favBtn");
@@ -151,8 +156,8 @@
     if (btn) {
       const name = id ? ((favMembers().find((x) => x.id === id) || {}).name || id) : "";
       btn.classList.toggle("is-on", !!id);
-      btn.setAttribute("aria-label", id ? "꾸미기 — 최애 상징색 " + name + " · 배경 효과" : "꾸미기 — 배경 효과 · 최애 상징색");
-      btn.title = "꾸미기 — 배경 효과 · 최애 상징색";
+      btn.setAttribute("aria-label", favLabel(name));
+      btn.title = favLabel("");
       btn.style.setProperty("--fav-dot", color || "var(--text-3)");
     }
     if (!picker) return;

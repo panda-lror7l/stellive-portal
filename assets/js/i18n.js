@@ -625,6 +625,7 @@
     lang: () => lang,
     set: set,
     t: tr,
+    favLabel: (name) => (name ? (FAV_LABEL[lang] || FAV_LABEL.ko).one(name) : (FAV_LABEL[lang] || FAV_LABEL.ko).base),
     list: LANGS.slice()
   };
 
