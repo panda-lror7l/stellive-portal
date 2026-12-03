@@ -359,40 +359,40 @@
     fx.ctx.setTransform(fx.dpr, 0, 0, fx.dpr, 0, 0);
   }
 
-  function fxCount(share, min, max) {
-    return Math.max(min, Math.min(max, Math.round((fx.w * fx.h) / 15000 * share)));
+  function fxCount(per, min, max) {
+    return Math.max(min, Math.min(max, Math.round((fx.w * fx.h) / per)));
   }
 
   function fxSeed() {
     if (!fx.ctx || !fx.w) return;
     fx.items = [];
     if (fx.mode === "snow") {
-      const n = fxCount(1, 22, 84);
+      const n = fxCount(9000, 26, 200);
       for (let i = 0; i < n; i++) {
-        const r = 0.7 + Math.random() * 1.9;
+        const r = 1.1 + Math.random() * 2.3;
         fx.items.push({
           x: Math.random() * fx.w, y: Math.random() * fx.h, r: r,
-          vy: 14 + Math.random() * 30, sway: 4 + Math.random() * 14,
+          vy: 16 + Math.random() * 34, sway: 5 + Math.random() * 16,
           spin: 0.4 + Math.random() * 1.1, ph: Math.random() * Math.PI * 2,
-          a: 0.3 + Math.random() * 0.5
+          a: 0.35 + Math.random() * 0.55
         });
       }
     } else if (fx.mode === "stars") {
-      const n = fxCount(0.5, 12, 42);
+      const n = fxCount(24000, 14, 62);
       for (let i = 0; i < n; i++) {
         fx.items.push({
           x: Math.random() * fx.w, y: Math.random() * fx.h,
-          r: 1.6 + Math.random() * 3.2, rise: 3 + Math.random() * 8,
+          r: 2 + Math.random() * 3.4, rise: 3 + Math.random() * 9,
           tw: 0.6 + Math.random() * 1.6, ph: Math.random() * Math.PI * 2,
           alpha: 0.5
         });
       }
     } else if (fx.mode === "fav") {
-      const n = fxCount(0.6, 14, 50);
+      const n = fxCount(20000, 16, 70);
       for (let i = 0; i < n; i++) {
         fx.items.push({
           x: Math.random() * fx.w, y: Math.random() * fx.h,
-          r: 2 + Math.random() * 4.2, vy: -(5 + Math.random() * 14),
+          r: 2.2 + Math.random() * 4.4, vy: -(6 + Math.random() * 16),
           sway: 5 + Math.random() * 16, spin: 0.3 + Math.random() * 0.9,
           ph: Math.random() * Math.PI * 2, a: 0.35 + Math.random() * 0.45,
           ci: Math.floor(Math.random() * 3)
@@ -405,7 +405,6 @@
     const c = fx.ctx;
     if (!c || fx.mode === "off") return;
     c.clearRect(0, 0, fx.w, fx.h);
-    const flake = fx.light ? "104,124,178" : "233,240,255";
     const spark = fx.light ? "116,104,196" : "236,240,255";
 
     fx.items.forEach((p) => {
@@ -418,10 +417,13 @@
           if (p.x < -12) p.x = fx.w + 12;
           else if (p.x > fx.w + 12) p.x = -12;
         }
-        c.beginPath();
-        c.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        c.fillStyle = "rgba(" + flake + "," + p.a + ")";
-        c.fill();
+        const flakeSprite = fxSprite(fx.light ? "#7c8cbf" : "#eef4ff");
+        if (flakeSprite) {
+          const sz = p.r * 5;
+          c.globalAlpha = p.a;
+          c.drawImage(flakeSprite, p.x - sz / 2, p.y - sz / 2, sz, sz);
+          c.globalAlpha = 1;
+        }
         return;
       }
 
