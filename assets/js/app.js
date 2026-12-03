@@ -24,6 +24,8 @@
 
   // 생방송 상태(ON AIR) — chrome.js 가 불러온 결과를 여기에 담아 쓴다.
   let liveMap = {};
+  let liveSchedules = [];
+  let liveReady = false;
   let openMemberId = null;
 
   /* ---------------- icons ---------------- */
@@ -429,6 +431,7 @@
     $("#modalName").textContent = nameOf(m);
     $("#modalEn").textContent = langOf() === "ko" ? m.nameEn : m.name;
     $("#modalTag").textContent = m.tagline;
+    paintModalFav(m);
 
     const next = nextBirthday(m.birthday);
     const dd = daysUntil(next);
@@ -504,6 +507,40 @@
     if (lastFocused && lastFocused.focus) lastFocused.focus();
   }
 
+  /* ---------------- 프로필 창의 최애 지정 ----------------
+     꾸미기 창과 같은 localStorage 값을 쓰기 때문에 어느 쪽에서 골라도 홈 스포트라이트가 같이 바뀐다. */
+  function paintModalFav(m) {
+    const btn = $("#modalFav");
+    if (!btn) return;
+    const api = window.STELNOTE && window.STELNOTE.fav;
+    const on = !!(api && typeof api.get === "function" && (api.get() || {}).id === m.id);
+    btn.dataset.member = m.id;
+    btn.classList.toggle("is-on", on);
+    btn.setAttribute("aria-pressed", String(on));
+    btn.setAttribute("aria-label", (on ? T("최애에서 빼기") : T("최애로 지정")) + " — " + nameOf(m));
+    btn.title = on ? T("다시 누르면 최애에서 빼요") : T("홈 위쪽에 이 멤버의 최애 카드가 떠요");
+    const label = $("#modalFavLabel");
+    if (label) label.textContent = on ? T("최애로 지정됨") : T("최애로 지정");
+  }
+
+  (function bindModalFav() {
+    const btn = $("#modalFav");
+    if (!btn) return;
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.member;
+      const api = window.STELNOTE && window.STELNOTE.fav;
+      const m = DATA.members.find((x) => x.id === id);
+      if (!id || !api || !m) return;
+      const on = btn.getAttribute("aria-pressed") === "true";
+      api.set(on ? "" : id);
+      toast(on ? T("최애를 해제했어요") : nameOf(m) + " · " + T("최애로 지정했어요"));
+    });
+    document.addEventListener("stelnote:fav", () => {
+      const m = DATA.members.find((x) => x.id === openMemberId);
+      if (m) paintModalFav(m);
+    });
+  })();
+
   function fmtBirthdayField(m) {
     const mm = Number(m.birthday.slice(0, 2));
     const dd = Number(m.birthday.slice(3));
@@ -513,11 +550,10 @@
   }
 
   /* ---------------- 멤버 비주얼 뷰어 ----------------
-     공식 프로필의 전신 일러스트(가로 480px 이하 WebP)와 흉상, 3·4기 타이틀 로고를
+     공식 프로필의 전신 일러스트(가로 480px 이하 WebP)와 프로필 사진을
      한 자리에서 바꿔 본다. 파일은 저장소에 함께 두고 내려받을 때만 불러온다. */
   const VISUAL_DIR = "assets/img/visuals/";
   const FULL_IDS = ["yuni", "huya", "hina", "mashiro", "lize", "tabi", "shibuki", "rin", "nana", "riko", "toa", "rang", "hiyori", "mary"];
-  const TITLE_IDS = ["shibuki", "rin", "nana", "riko", "toa", "rang", "hiyori", "mary"];
   let lastVisual = "full";
 
   function visualViews(m) {
@@ -525,15 +561,12 @@
     if (FULL_IDS.indexOf(m.id) !== -1) {
       list.push({ key: "full", label: "공식 전신", src: VISUAL_DIR + m.id + ".webp", kind: "full" });
     }
-    if (m.img) list.push({ key: "bust", label: "흉상 프로필", src: m.img, kind: "bust" });
-    if (TITLE_IDS.indexOf(m.id) !== -1) {
-      list.push({ key: "title", label: "타이틀 로고", src: VISUAL_DIR + "titles/" + m.id + ".webp", kind: "title" });
-    }
+    if (m.img) list.push({ key: "bust", label: "프로필", src: m.img, kind: "bust" });
     return list;
   }
 
   function visualImg(view, m) {
-    const cls = view.kind === "full" ? "" : view.kind === "bust" ? " is-bust" : " is-title";
+    const cls = view.kind === "full" ? "" : " is-bust";
     return '<img class="' + cls.trim() + '" src="' + escapeHtml(view.src) + '" alt="' +
       escapeHtml(nameOf(m) + " " + T(view.label)) + '" loading="eager" decoding="async">';
   }
@@ -543,6 +576,7 @@
     if (!box) return;
     const views = visualViews(m);
     if (!views.length) { box.hidden = true; box.innerHTML = ""; return; }
+    // 예전에 고른 보기(타이틀 로고 등)가 없어졌으면 첫 보기로 돌아간다.
     const pick = views.some((v) => v.key === lastVisual) ? lastVisual : views[0].key;
     lastVisual = pick;
     const view = views.find((v) => v.key === pick) || views[0];
@@ -630,8 +664,11 @@
       if (x && x.id) next[x.id] = x;
     });
     liveMap = next;
+    liveSchedules = Array.isArray(data && data.schedules) ? data.schedules : [];
+    liveReady = true;
     applyLiveCards();
     if (openMemberId) renderModalLive(openMemberId);
+    renderSpotlight();
   }
 
   // 열어 둔 프로필 창의 경과 시간도 20초마다 다시 적는다.
@@ -648,6 +685,217 @@
   if (window.STELNOTE && window.STELNOTE.loadLive) {
     window.STELNOTE.loadLive().then(applyLiveData);
   }
+
+  /* ---------------- 최애 스포트라이트 ----------------
+     꾸미기에서 고른 최애(localStorage 'stellive-portal-fav')를 홈 위쪽 카드로 보여 준다.
+     최애를 고르지 않았으면 카드는 숨기고 한 줄 안내만 남긴다. */
+  const spotSec = $("#spotlight");
+  const spotCard = $("#spotCard");
+  const spotInvite = $("#spotInvite");
+
+  function favMember() {
+    const api = window.STELNOTE && window.STELNOTE.fav;
+    const v = api && typeof api.get === "function" ? api.get() : null;
+    if (!v || !v.id) return null;
+    return DATA.members.find((x) => x.id === v.id) ||
+      (DATA.founder && DATA.founder.id === v.id ? DATA.founder : null);
+  }
+
+  // 서버가 주는 일정 시각은 오프셋 없는 KST 표기라 직접 계산한다.
+  function kstStamp(stamp) {
+    const m = /^([0-9]{4})-([0-9]{2})-([0-9]{2})[ T]([0-9]{2}):([0-9]{2})(?::([0-9]{2}))?/.exec(String(stamp || ""));
+    if (!m) return NaN;
+    return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]) - 9, Number(m[5]), Number(m[6] || 0));
+  }
+
+  const MONTH_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const WEEK_SHORT = {
+    ko: ["일", "월", "화", "수", "목", "금", "토"],
+    en: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+    ja: ["日", "月", "火", "水", "木", "金", "土"]
+  };
+  function spotDate(d) {
+    if (langOf() === "en") return MONTH_EN[d.getMonth()] + " " + d.getDate();
+    if (langOf() === "ja") return (d.getMonth() + 1) + "月" + d.getDate() + "日";
+    return (d.getMonth() + 1) + "월 " + d.getDate() + "일";
+  }
+  // 오늘이면 "오늘 20:00", 내일이면 "내일 20:00", 그 뒤면 "12월 6일 (토) 20:00"
+  function spotWhen(stamp) {
+    const ms = kstStamp(stamp);
+    if (!isFinite(ms)) return "";
+    const [y, mo, d, hh, mm] = [Number(stamp.slice(0, 4)), Number(stamp.slice(5, 7)), Number(stamp.slice(8, 10)), stamp.slice(11, 13), stamp.slice(14, 16)];
+    const p = kstParts();
+    const diff = Math.round((Date.UTC(y, mo - 1, d) - Date.UTC(p.y, p.m - 1, p.d)) / DAY);
+    const time = hh + ":" + mm;
+    if (diff === 0) return T("오늘") + " " + time;
+    if (diff === 1) return T("내일") + " " + time;
+    const week = WEEK_SHORT[langOf()] ? WEEK_SHORT[langOf()] : WEEK_SHORT.ko;
+    const day = new Date(y, mo - 1, d).getDay();
+    if (langOf() === "en") return MONTH_EN[mo - 1] + " " + d + " (" + week[day] + ") " + time;
+    if (langOf() === "ja") return mo + "月" + d + "日（" + week[day] + "）" + time;
+    return mo + "월 " + d + "일 (" + week[day] + ") " + time;
+  }
+  function nextFavSchedule(id) {
+    const now = Date.now();
+    const rows = liveSchedules
+      .filter((r) => r && r.memberId === id && kstStamp(r.start) > now)
+      .sort((a, b) => kstStamp(a.start) - kstStamp(b.start));
+    return rows[0] || null;
+  }
+  // 생일과 데뷔 기념일 중 가까운 쪽. 설립자처럼 둘 다 없으면 null.
+  function favDday(m) {
+    const list = [];
+    if (m.birthday) list.push({ label: "다음 생일", md: m.birthday, target: nextOnDate(m.birthday) });
+    if (m.debut) list.push({ label: "다음 데뷔 기념일", md: m.debut.slice(5), target: nextOnDate(m.debut.slice(5)) });
+    if (!list.length) return null;
+    list.sort((a, b) => a.target - b.target);
+    const pick = list[0];
+    return { label: pick.label, dd: daysUntil(pick.target), date: pick.target };
+  }
+
+  function renderSpotlight() {
+    if (!spotSec || !spotCard) return;
+    const m = favMember();
+    if (!m) {
+      spotSec.hidden = true;
+      spotCard.innerHTML = "";
+      if (spotInvite) spotInvite.hidden = false;
+      return;
+    }
+    spotSec.hidden = false;
+    if (spotInvite) spotInvite.hidden = true;
+
+    const ko = langOf() === "ko";
+    const display = nameOf(m);
+    const second = ko ? m.nameEn : m.name;
+    const tagline = m.tagline || (T("스텔라이브 설립자 · 대표"));
+    const full = FULL_IDS.indexOf(m.id) !== -1 ? VISUAL_DIR + m.id + ".webp" : "";
+    const art = full
+      ? '<img class="spot__img" src="' + escapeHtml(full) + '" alt="' + escapeHtml(display + " " + T("공식 전신")) + '" loading="lazy" decoding="async">'
+      : m.img
+        ? '<img class="spot__img is-bust" src="' + escapeHtml(m.img) + '" alt="' + escapeHtml(display + " " + T("프로필")) + '" loading="lazy" decoding="async">'
+        : '<span class="spot__initial" aria-hidden="true">' + escapeHtml(initials(m)) + "</span>";
+
+    // 지금 방송 중이면 경과 시간, 아니면 다음 확정 방송
+    const live = liveMap[m.id];
+    const liveApi = window.STELNOTE && window.STELNOTE.liveUptime;
+    const up = live && liveApi ? liveApi.of(m.id) : null;
+    let status = "";
+    if (live) {
+      const viewers = Number(live.viewers) || 0;
+      const watch = ko
+        ? "시청자 " + viewers.toLocaleString("ko-KR") + "명"
+        : langOf() === "ja"
+          ? "視聴者" + viewers.toLocaleString("ja-JP") + "人"
+          : viewers.toLocaleString("en-US") + " watching";
+      status =
+        '<a class="spot__pill spot__pill--live is-on" href="' + escapeHtml(live.url || "https://chzzk.naver.com/") + '" target="_blank" rel="noopener">' +
+          '<span class="spot__pill-k"><i class="spot__live-dot" aria-hidden="true"></i>ON AIR</span>' +
+          '<span class="spot__pill-v"><b class="js-spot-up">' + escapeHtml(up != null && liveApi ? liveApi.label(up, false) : T("방송 중")) + "</b> · " + escapeHtml(watch) + "</span>" +
+        "</a>";
+    } else {
+      const next = nextFavSchedule(m.id);
+      if (!liveReady) {
+        status =
+          '<span class="spot__pill spot__pill--none">' +
+            '<span class="spot__pill-k">' + T("방송") + "</span>" +
+            '<span class="spot__pill-v">' + T("일정을 확인하는 중…") + "</span>" +
+          "</span>";
+      } else if (next) {
+        status =
+          '<a class="spot__pill spot__pill--next" href="' + escapeHtml(next.url || "live.html#schedule") + '" target="_blank" rel="noopener">' +
+            '<span class="spot__pill-k">' + T("다음 방송") + "</span>" +
+            '<span class="spot__pill-v"><b>' + escapeHtml(spotWhen(next.start)) + "</b> · " + escapeHtml(next.title || "") + "</span>" +
+          "</a>";
+      } else {
+        status =
+          '<span class="spot__pill spot__pill--none">' +
+            '<span class="spot__pill-k">' + T("방송") + "</span>" +
+            '<span class="spot__pill-v">' + T("아직 잡힌 일정이 없어요") + "</span>" +
+          "</span>";
+      }
+    }
+
+    const dday = favDday(m);
+    const ddayHtml = dday
+      ? '<span class="spot__pill spot__pill--dday">' +
+          '<span class="spot__pill-k">' + T(dday.label) + "</span>" +
+          '<span class="spot__pill-v"><b class="spot__dd">' + (dday.dd === 0 ? "TODAY" : "D-" + dday.dd) + "</b> · " +
+            escapeHtml(spotDate(dday.date)) + "</span>" +
+        "</span>"
+      : '<span class="spot__pill spot__pill--dday">' +
+          '<span class="spot__pill-k">' + T("기념일") + "</span>" +
+          '<span class="spot__pill-v">' + T("설립자") + "</span>" +
+        "</span>";
+
+    // 프로필 창은 14명 멤버에게만 있다. 설립자는 치지직 채널로 바로 간다.
+    const profile = DATA.members.indexOf(m) !== -1
+      ? '<button class="btn btn--primary btn--sm" type="button" data-spot="profile">' + T("프로필 열기") + "</button>"
+      : m.chzzk
+        ? '<a class="btn btn--primary btn--sm" href="' + escapeHtml(m.chzzk) + '" target="_blank" rel="noopener">' + T("치지직 채널") + "</a>"
+        : "";
+    const music = m.name && DATA.songs.some((s) => s.artist.split("·").map((x) => x.trim()).indexOf(m.name) !== -1)
+      ? '<a class="btn btn--ghost btn--sm" href="https://panda-lror7l.github.io/stellive-music/?member=' + encodeURIComponent(m.name) + '" target="_blank" rel="noopener">🎧 ' + T("대표곡 듣기") + "</a>"
+      : "";
+
+    spotCard.style.setProperty("--c", m.color);
+    spotCard.innerHTML =
+      '<span class="spot__glow" aria-hidden="true"></span>' +
+      '<div class="spot__art">' +
+        '<span class="spot__halo" aria-hidden="true"></span>' +
+        art +
+      "</div>" +
+      '<div class="spot__main">' +
+        '<p class="spot__eyebrow">' + T("내 최애 스포트라이트") + "</p>" +
+        '<h2 class="spot__name">' + escapeHtml(display) + "</h2>" +
+        '<p class="spot__en">' + escapeHtml(second || "") + (m.gen ? ' <span class="spot__gen">' + escapeHtml(T(m.gen) + (m.unit ? " · " + T(m.unit) : "")) + "</span>" : "") + "</p>" +
+        '<p class="spot__tag">' + escapeHtml(tagline) + "</p>" +
+        '<div class="spot__pills">' + status + ddayHtml + "</div>" +
+        '<div class="spot__actions">' + profile + music +
+          '<button class="spot__change" type="button" data-spot="change">' + T("최애 바꾸기") + "</button>" +
+        "</div>" +
+      "</div>";
+    bindAvatarFallback(spotCard);
+  }
+
+  if (spotCard) {
+    spotCard.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-spot]");
+      if (!btn) return;
+      const act = btn.getAttribute("data-spot");
+      const m = favMember();
+      if (act === "change") {
+        const api = window.STELNOTE && window.STELNOTE.fav;
+        if (api && typeof api.open === "function") api.open();
+        return;
+      }
+      if (act === "profile" && m && DATA.members.indexOf(m) !== -1) {
+        openMember(m.id);
+      }
+    });
+  }
+  if (spotSec) {
+    const inviteBtn = $("#spotInviteBtn");
+    if (inviteBtn) {
+      inviteBtn.addEventListener("click", () => {
+        const api = window.STELNOTE && window.STELNOTE.fav;
+        if (api && typeof api.open === "function") api.open();
+      });
+    }
+  }
+  renderSpotlight();
+
+  // 최애를 바꾸면 카드를 다시 그리고, 방송 중이면 경과 시간을 20초마다 갱신한다.
+  document.addEventListener("stelnote:fav", () => renderSpotlight());
+  setInterval(() => {
+    if (!spotSec || spotSec.hidden) return;
+    const m = favMember();
+    const api = window.STELNOTE && window.STELNOTE.liveUptime;
+    const el = $(".js-spot-up", spotCard);
+    if (!m || !api || !el || !liveMap[m.id]) return;
+    const ms = api.of(m.id);
+    if (ms != null) el.textContent = api.label(ms, false);
+  }, 20000);
 
   /* ---------------- 내 팔로우 · 구독 기록 (치지직 로그인) ---------------- */
   const FOLLOW_API = "https://stelnote-auth.stelnote.workers.dev/api/follow-status";
@@ -1090,6 +1338,7 @@
     renderCountdown();
     renderMembers(currentGen);
     renderUnits();
+    renderSpotlight();
     if (openMemberId) openMember(openMemberId);
     if (nowId) paintNow();
   });

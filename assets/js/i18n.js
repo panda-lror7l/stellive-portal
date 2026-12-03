@@ -342,17 +342,52 @@
 
     /* 멤버 비주얼 */
     "공식 전신": ["Official full art", "公式全身イラスト"],
-    "흉상 프로필": ["Bust profile", "バストプロフィール"],
-    "타이틀 로고": ["Title logo", "タイトルロゴ"],
+    "프로필": ["Profile", "プロフィール"],
     "비주얼 보기": ["View visuals", "ビジュアルを見る"],
     "스텔라이브 공식 프로필 이미지를 비영리 팬 목적으로 인용했어요.": [
       "Official STELLIVE profile image, quoted for a non-profit fan purpose.",
       "STELLIVE公式プロフィール画像を非営利のファン目的で引用しています。"
     ],
-    "멤버 전신 비주얼과 3·4기 타이틀 로고도 스텔라이브 공식 프로필 이미지를 그대로 인용했어요.": [
-      "The members' full-body visuals and Gen 3/4 title logos also quote the official STELLIVE profile images as they are.",
-      "メンバーの全身ビジュアルと3・4期のタイトルロゴも、STELLIVE公式プロフィール画像をそのまま引用しています。"
+    "멤버 전신 비주얼도 스텔라이브 공식 프로필 이미지를 그대로 인용했어요.": [
+      "The members' full-body visuals also quote the official STELLIVE profile images as they are.",
+      "メンバーの全身ビジュアルも、STELLIVE公式プロフィール画像をそのまま引用しています。"
     ],
+
+    /* 최애 스포트라이트 */
+    "내 최애 스포트라이트": ["My favorite spotlight", "推しスポットライト"],
+    "프로필 열기": ["Open profile", "プロフィールを開く"],
+    "치지직 채널": ["CHZZK channel", "CHZZKチャンネル"],
+    "최애 바꾸기": ["Change favorite", "推しを変更"],
+    "최애 고르기": ["Choose your favorite", "推しを選ぶ"],
+    "최애로 지정": ["Set as favorite", "推しに設定"],
+    "최애로 지정됨": ["Your favorite", "推しに設定済み"],
+    "최애에서 빼기": ["Remove from favorites", "推しから外す"],
+    "다시 누르면 최애에서 빼요": ["Tap again to remove from favorites", "もう一度押すと推しから外れます"],
+    "홈 위쪽에 이 멤버의 최애 카드가 떠요": [
+      "This member's spotlight card appears at the top of the home page",
+      "ホーム上部にこのメンバーの推しカードが表示されます"
+    ],
+    "최애를 해제했어요": ["Removed from your favorites", "推しを外しました"],
+    "최애로 지정했어요": ["saved as your favorite", "を推しに設定しました"],
+    "최애 멤버를 고르면 홈 위쪽이 최애 중심으로 바뀌어요.": [
+      "Pick your favorite member and the top of the home page becomes theirs.",
+      "推しメンバーを選ぶと、ホーム上部が推し中心に変わります。"
+    ],
+    "고른 최애는 홈 위쪽 스포트라이트 카드에 바로 떠요.": [
+      "Your favorite also shows up in the spotlight card at the top of the home page.",
+      "選んだ推しはホーム上部のスポットライトカードに表示されます。"
+    ],
+    "다음 방송": ["Next stream", "次の配信"],
+    "방송": ["Stream", "配信"],
+    "방송 중": ["on air", "配信中"],
+    "아직 잡힌 일정이 없어요": ["No confirmed schedule yet", "確定した予定はまだありません"],
+    "일정을 확인하는 중…": ["Checking the schedule…", "予定を確認しています…"],
+    "다음 생일": ["Next birthday", "次の誕生日"],
+    "다음 데뷔 기념일": ["Next debut anniversary", "次のデビュー記念日"],
+    "기념일": ["Anniversary", "記念日"],
+    "오늘": ["Today", "今日"],
+    "내일": ["Tomorrow", "明日"],
+    "스텔라이브 설립자 · 대표": ["STELLIVE founder & CEO", "STELLIVE設立者・代表"],
 
     /* 주간 시간표 */
     "목록 보기": ["List", "リスト"],

@@ -40,7 +40,7 @@
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="assets/css/style.css?v=20261204x">
+<link rel="stylesheet" href="assets/css/style.css?v=20261204y">
 </head>
 <body>
 <div class="sky" aria-hidden="true">
@@ -110,6 +110,14 @@
         <a class="btn btn--ghost" href="#members">멤버 도감 열기</a>
       </div>
 
+      <div class="spotinv" id="spotInvite" hidden>
+        <div class="spotinv__box">
+          <span class="spotinv__mark" aria-hidden="true">✦</span>
+          <p class="spotinv__text">최애 멤버를 고르면 홈 위쪽이 최애 중심으로 바뀌어요.</p>
+          <button class="spotinv__btn" id="spotInviteBtn" type="button">최애 고르기</button>
+        </div>
+      </div>
+
       <div class="hero__stats reveal" role="list">
         <div class="stat" role="listitem"><strong>14</strong><span>활동 멤버</span></div>
         <div class="stat" role="listitem"><strong>4</strong><span>기수</span></div>
@@ -127,6 +135,13 @@
     <a class="hero__scroll" href="#dday" aria-label="아래로">
       <span></span>
     </a>
+  </section>
+
+  <!-- ============ MY FAVORITE ============ -->
+  <section class="spotsec" id="spotlight" hidden aria-label="내 최애 스포트라이트">
+    <div class="wrap">
+      <div class="spot" id="spotCard"></div>
+    </div>
   </section>
 
   <!-- ============ COUNTDOWN ============ -->
@@ -300,7 +315,7 @@
     <p class="foot__disc">
       <strong>비공식 프로젝트입니다.</strong> 스텔라이브 및 각 원저작자와 제휴 관계가 없습니다.
       멤버 프로필 사진은 스텔라이브 공식 프로필 이미지를 비영리 팬 목적으로 인용한 것으로, 멤버 정보·사진·일정·곡의 모든 권리는 스텔라이브(STELLIVE)와 원저작자에게 있습니다.
-      <span>멤버 전신 비주얼과 3·4기 타이틀 로고도 스텔라이브 공식 프로필 이미지를 그대로 인용했어요.</span>
+      <span>멤버 전신 비주얼도 스텔라이브 공식 프로필 이미지를 그대로 인용했어요.</span>
       정보의 원문은 항상 <a href="https://stellive.me/" target="_blank" rel="noopener">stellive.me</a> 공지에서 확인해 주세요.
     </p>
     <div class="foot__links">
@@ -308,7 +323,7 @@
       <a href="updates.html">업데이트 기록</a>
       <a href="https://github.com/panda-lror7l/stellive-portal" target="_blank" rel="noopener">GitHub</a>
       <a href="https://github.com/panda-lror7l/stellive-portal/blob/main/LICENSE" target="_blank" rel="noopener">커스텀 라이선스</a>
-      <a href="https://github.com/panda-lror7l/stellive-tools" target="_blank" rel="noopener">제작자가 만든 도구 모음</a>
+      <a href="https://panda-lror7l.github.io/stellive-tools/" target="_blank" rel="noopener">제작자가 만든 도구 모음</a>
       <a href="https://stellive.me/guideline" target="_blank" rel="noopener">2차 창작 가이드라인</a>
     </div>
   </div>
@@ -327,6 +342,10 @@
         <p class="modal__badge" id="modalBadge"></p>
         <h2 class="modal__name" id="modalName"></h2>
         <p class="modal__en" id="modalEn"></p>
+        <button class="modal__fav" id="modalFav" type="button" aria-pressed="false">
+          <span class="modal__fav-star" aria-hidden="true">★</span>
+          <span class="modal__fav-label" id="modalFavLabel">최애로 지정</span>
+        </button>
       </div>
     </div>
     <div class="mview" id="modalViewer" hidden></div>
@@ -360,12 +379,12 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/js/data.js?v=20261204b"></script>
-<script src="assets/js/i18n.js?v=20261204x"></script>
-<script src="assets/js/chrome.js?v=20261204x"></script>
+<script src="assets/js/data.js?v=20261204y"></script>
+<script src="assets/js/i18n.js?v=20261204y"></script>
+<script src="assets/js/chrome.js?v=20261204y"></script>
 <script src="assets/js/admin.js?v=20261204d"></script>
 <script src="assets/js/player.js?v=20261204x"></script>
-<script src="assets/js/app.js?v=20261204x"></script>
+<script src="assets/js/app.js?v=20261204y"></script>
 <script src="assets/js/search.js?v=20261204x"></script>
 </body>
 </html>

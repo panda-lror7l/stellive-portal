@@ -22,6 +22,7 @@
   const BG_LIGHT = [246 / 255, 247 / 255, 252 / 255];
   let favPicker = null;
   let fxRepaint = null;
+  let openFavPop = null;
 
   function hexToRgb(hex) {
     const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ""));
@@ -133,11 +134,15 @@
     if (fxRepaint) fxRepaint();
   }
   function setFav(id) {
-    if (!id) { writeFav(null); applyFavPalette(); return; }
+    if (!id) { writeFav(null); applyFavPalette(); notifyFav(""); return; }
     const m = favMembers().find((x) => x.id === id);
     if (!m) return;
     writeFav({ id: m.id, color: m.color, dark: paletteOf(m.color, "dark"), light: paletteOf(m.color, "light") });
     applyFavPalette();
+    notifyFav(m.id);
+  }
+  function notifyFav(id) {
+    document.dispatchEvent(new CustomEvent("stelnote:fav", { detail: { id: id || "" } }));
   }
   function paintFavMark(id) {
     const picker = favPicker;
@@ -229,6 +234,7 @@
       '</div>' +
       '<p class="fav-pop__label fav-pop__label--theme">최애 상징색 테마</p>' +
       '<div class="fav-pop__grid"></div>' +
+      '<p class="fav-pop__hint">고른 최애는 홈 위쪽 스포트라이트 카드에 바로 떠요.</p>' +
       '<button class="fav-pop__reset" type="button" data-fav="">기본 테마로 되돌리기</button>';
     document.body.appendChild(pop);
 
@@ -247,6 +253,7 @@
       btn.classList.toggle("is-open", open);
       if (open) paintFavMark((readFav() || {}).id || null);
     }
+    openFavPop = open;
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
       open(pop.hidden);
@@ -1048,6 +1055,15 @@
   window.STELNOTE.dropAdmin = dropAdmin;
   window.STELNOTE.showAuthNote = showAuthNote;
   window.STELNOTE.store = { get: storeGet, set: storeSet, del: storeDel };
+  window.STELNOTE.fav = {
+    get: () => readFav(),
+    set: (id) => setFav(id),
+    open: () => {
+      const btn = $("#favBtn");
+      if (openFavPop) openFavPop(true);
+      if (btn) btn.focus();
+    }
+  };
   window.STELNOTE.applySiteConfig = applySiteConfig;
   window.STELNOTE.NAV_DEFAULT = NAV_DEFAULT;
   window.STELNOTE.loginHref = loginHref;

@@ -1564,8 +1564,8 @@ window.PORTAL_DATA = {
    },
    {
     "name": "툴 모음",
-    "desc": "캘린더·뮤직·봇 모아 둔 저장소",
-    "url": "https://github.com/panda-lror7l/stellive-tools",
+    "desc": "캘린더·뮤직·노트 모아 둔 사이트",
+    "url": "https://panda-lror7l.github.io/stellive-tools/",
     "repo": "https://github.com/panda-lror7l/stellive-tools",
     "icon": "grid",
     "color": "#ffc14b"

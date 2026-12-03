@@ -281,6 +281,105 @@ ul,ol{padding:0;list-style:none}
 [data-theme="light"] .upcoming .u-dday{color:var(--c)}
 .side__note{margin-top:16px;font-size:11.5px;color:var(--text-3);line-height:1.6}
 
+/* ---------- 최애 스포트라이트 ---------- */
+.spotsec{position:relative;padding:0 0 clamp(30px,4.6vw,52px)}
+.spotsec[hidden]{display:none}
+.spot{position:relative;display:grid;grid-template-columns:minmax(0,232px) minmax(0,1fr);
+  gap:clamp(14px,2.6vw,34px);align-items:center;overflow:hidden;
+  padding:clamp(16px,2.2vw,26px) clamp(18px,2.8vw,32px);
+  border-radius:calc(var(--radius) + 8px);
+  border:1px solid color-mix(in srgb,var(--c,#ad97f3) 34%,var(--line-strong));
+  background:radial-gradient(120% 170% at 6% 0%,color-mix(in srgb,var(--c,#ad97f3) 24%,transparent),transparent 62%),
+    linear-gradient(150deg,var(--surface-2),var(--surface));
+  box-shadow:0 34px 80px -46px color-mix(in srgb,var(--c,#ad97f3) 80%,#000),var(--shadow-md)}
+[data-theme="light"] .spot{background:radial-gradient(120% 170% at 6% 0%,color-mix(in srgb,var(--c,#ad97f3) 20%,transparent),transparent 62%),
+    linear-gradient(150deg,#fff,#f5f6fd)}
+.spot__glow{position:absolute;left:-70px;bottom:-150px;width:300px;height:300px;border-radius:50%;
+  background:radial-gradient(circle,var(--c,#ad97f3),transparent 68%);opacity:.28;filter:blur(26px);pointer-events:none}
+[data-theme="light"] .spot__glow{opacity:.22}
+.spot__art{position:relative;display:flex;justify-content:center;align-items:flex-end;min-height:clamp(180px,24vw,256px)}
+.spot__halo{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);width:min(220px,84%);height:40px;border-radius:50%;
+  background:radial-gradient(ellipse at center,color-mix(in srgb,var(--c,#ad97f3) 75%,transparent),transparent 72%);
+  filter:blur(9px);opacity:.6;pointer-events:none}
+.spot__img{position:relative;height:clamp(180px,24vw,256px);width:auto;max-width:100%;object-fit:contain;
+  filter:drop-shadow(0 18px 26px rgba(0,0,0,.45));animation:spotIn .5s ease both}
+@keyframes spotIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.spot__img.is-bust{align-self:center;width:clamp(146px,17vw,182px);height:clamp(146px,17vw,182px);border-radius:50%;
+  object-fit:cover;object-position:50% 12%;
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--c,#ad97f3) 55%,transparent),0 22px 44px -22px color-mix(in srgb,var(--c,#ad97f3) 75%,#000)}
+.spot__initial{position:relative;display:grid;place-items:center;width:clamp(146px,17vw,182px);height:clamp(146px,17vw,182px);
+  border-radius:50%;font-family:var(--mono);font-size:26px;font-weight:800;color:#fff;
+  background:radial-gradient(circle at 30% 26%,color-mix(in srgb,var(--c,#ad97f3) 55%,#fff),color-mix(in srgb,var(--c,#ad97f3) 68%,#0b0a16) 78%)}
+.spot__main{position:relative;min-width:0}
+.spot__eyebrow{display:flex;align-items:center;gap:7px;flex-wrap:wrap;
+  font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;
+  color:color-mix(in srgb,var(--c,#ad97f3) 68%,var(--text))}
+.spot__eyebrow span{opacity:.45}
+.spot__name{margin-top:6px;font-size:clamp(1.45rem,3.4vw,2.1rem);font-weight:800;letter-spacing:-.03em;line-height:1.16}
+.spot__en{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:3px;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;color:var(--text-3);text-transform:uppercase}
+.spot__gen{font-family:var(--font);font-size:10.5px;letter-spacing:0;text-transform:none;color:var(--text-2);
+  border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+.spot__tag{margin-top:10px;max-width:54ch;font-size:12.5px;line-height:1.65;color:var(--text-2)}
+.spot__pills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.spot__pill{display:flex;flex-direction:column;gap:3px;min-width:0;padding:9px 13px;border-radius:14px;
+  border:1px solid var(--line);background:rgba(255,255,255,.045);transition:border-color .2s,background .2s}
+[data-theme="light"] .spot__pill{background:#fff;box-shadow:0 10px 24px -20px rgba(40,40,90,.4)}
+.spot__pill--live.is-on{border-color:rgba(255,59,82,.55);background:rgba(255,59,82,.11)}
+[data-theme="light"] .spot__pill--live.is-on{background:rgba(255,59,82,.07)}
+a.spot__pill:hover{border-color:var(--line-strong);background:var(--surface-2)}
+.spot__pill-k{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:9.5px;font-weight:700;
+  letter-spacing:.12em;color:var(--text-3);text-transform:uppercase}
+.spot__pill--live.is-on .spot__pill-k{color:#ff6b7d}
+.spot__pill-v{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;color:var(--text-2)}
+.spot__pill-v b{font-family:var(--mono);font-weight:800;color:var(--text)}
+.spot__pill--live.is-on .spot__pill-v b{color:#ff8a97}
+.spot__pill-v b.spot__dd{font-size:15px;color:color-mix(in srgb,var(--c,#ad97f3) 55%,var(--text))}
+.spot__live-dot{width:6px;height:6px;border-radius:50%;background:#ff3b52;animation:pulse 1.4s ease-in-out infinite}
+.spot__actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px}
+.spot__change{margin-left:auto;padding:6px 2px;border:0;background:none;cursor:pointer;
+  font-size:11.5px;font-weight:600;color:var(--text-3);text-decoration:underline;
+  text-underline-offset:3px;text-decoration-color:var(--line-strong);transition:color .2s}
+.spot__change:hover{color:var(--text)}
+@media (prefers-reduced-motion:reduce){.spot__img{animation:none}.spot__live-dot{animation:none}}
+
+/* 최애를 아직 고르지 않았을 때의 한 줄 안내 */
+.spotinv{padding:0;margin-top:20px}
+.spotinv[hidden]{display:none}
+.spotinv__box{display:inline-flex;align-items:center;justify-content:center;gap:8px 10px;flex-wrap:wrap;
+  padding:9px clamp(12px,2vw,18px);border-radius:999px;border:1px dashed var(--line-strong);
+  background:var(--surface)}
+.spotinv__mark{font-size:12px;color:var(--p2)}
+.spotinv__text{margin:0;font-size:12.5px;color:var(--text-2)}
+.spotinv__btn{display:inline-flex;align-items:center;height:28px;padding:0 13px;border-radius:999px;cursor:pointer;
+  font-size:11.5px;font-weight:700;color:var(--text);white-space:nowrap;
+  border:1px solid color-mix(in srgb,var(--p2) 55%,var(--line-strong));
+  background:color-mix(in srgb,var(--p2) 16%,var(--surface));transition:background .2s,border-color .2s}
+.spotinv__btn:hover{background:color-mix(in srgb,var(--p2) 26%,var(--surface));border-color:var(--p2)}
+@media (max-width:860px){
+  .spot{grid-template-columns:1fr;text-align:center;padding:18px clamp(16px,4vw,22px) 22px}
+  .spot__art{min-height:0;margin-bottom:6px}
+  .spot__img{height:clamp(170px,42vw,220px)}
+  .spot__img.is-bust,.spot__initial{width:clamp(130px,34vw,160px);height:clamp(130px,34vw,160px)}
+  .spot__eyebrow,.spot__en{justify-content:center}
+  .spot__tag{margin-inline:auto}
+  .spot__pills{grid-template-columns:1fr}
+  .spot__pill{align-items:center}
+  .spot__actions{justify-content:center}
+  .spot__change{margin:4px auto 0;width:100%}
+}
+
+/* 프로필 창의 최애 지정 */
+.modal__fav{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:5px 12px;border-radius:999px;cursor:pointer;
+  font-size:11.5px;font-weight:700;color:var(--text-2);border:1px solid var(--line-strong);background:var(--surface);
+  transition:border-color .2s,background .2s,color .2s}
+.modal__fav:hover{color:var(--text);border-color:color-mix(in srgb,var(--c) 60%,var(--line-strong))}
+.modal__fav-star{font-size:11px;color:var(--text-3);transition:color .2s}
+.modal__fav.is-on{color:var(--text);border-color:color-mix(in srgb,var(--c) 65%,transparent);
+  background:color-mix(in srgb,var(--c) 18%,var(--surface))}
+.modal__fav.is-on .modal__fav-star{color:color-mix(in srgb,var(--c) 70%,#fff)}
+.fav-pop__hint{margin:9px 2px 0;font-size:10.5px;line-height:1.55;color:var(--text-3)}
+
 /* ---------- link hub ---------- */
 .linkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(238px,1fr));gap:14px}
 .linkcard{position:relative;display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:18px;
@@ -1470,7 +1569,6 @@ html.is-mini:not(.song-in-view) body{padding-bottom:78px}
 .mview__stage img{max-width:100%;height:auto;width:auto;
   max-height:min(44svh,380px);filter:drop-shadow(0 18px 34px rgba(0,0,0,.42));
   animation:mviewIn .3s ease}
-.mview__stage img.is-title{max-height:96px;filter:drop-shadow(0 12px 24px rgba(0,0,0,.4))}
 .mview__stage img.is-bust{width:170px;height:170px;border-radius:50%;object-fit:cover;object-position:50% 12%;
   box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 55%,transparent),0 20px 44px -20px color-mix(in srgb,var(--c) 70%,#000)}
 @keyframes mviewIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
