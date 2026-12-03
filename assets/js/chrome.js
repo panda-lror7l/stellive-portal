@@ -392,9 +392,9 @@
       for (let i = 0; i < n; i++) {
         fx.items.push({
           x: Math.random() * fx.w, y: Math.random() * fx.h,
-          r: 2.2 + Math.random() * 4.4, vy: -(6 + Math.random() * 16),
+          r: 1.8 + Math.random() * 3.6, vy: -(6 + Math.random() * 16),
           sway: 5 + Math.random() * 16, spin: 0.3 + Math.random() * 0.9,
-          ph: Math.random() * Math.PI * 2, a: 0.35 + Math.random() * 0.45,
+          ph: Math.random() * Math.PI * 2, a: 0.28 + Math.random() * 0.4,
           ci: Math.floor(Math.random() * 3)
         });
       }
@@ -458,7 +458,7 @@
       }
       const sprite = fxSprite(fx.colors[p.ci] || "#ad97f3");
       if (!sprite) return;
-      const size = p.r * 5.4;
+      const size = p.r * 4.4;
       c.globalAlpha = p.a;
       c.drawImage(sprite, p.x - size / 2, p.y - size / 2, size, size);
       c.globalAlpha = 1;
