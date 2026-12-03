@@ -389,8 +389,9 @@
       : '<span class="mini__star" aria-hidden="true">✦</span>';
     els.art.href = MUSIC + "?song=" + encodeURIComponent(cur.id);
     els.title.textContent = cur.title || "";
-    els.sub.textContent = (cur.artist || "") +
-      (dur ? " · " + fmtTime(pos) + " / " + fmtTime(dur) : "");
+    els.sub.textContent = loading && !playing && !showResume
+      ? T("이어 붙이는 중…")
+      : (cur.artist || "") + (dur ? " · " + fmtTime(pos) + " / " + fmtTime(dur) : "");
 
     const showResume = blocked && !playing;
     els.resume.hidden = !showResume;
@@ -438,6 +439,7 @@
         els.fill.style.width = (ratio * 100).toFixed(2) + "%";
         els.track.setAttribute("aria-valuenow", String(Math.round(ratio * 100)));
         els.fill.parentNode.setAttribute("aria-valuetext", fmtTime(pos) + " / " + fmtTime(dur));
+        els.sub.textContent = (cur.artist || "") + " · " + fmtTime(pos) + " / " + fmtTime(dur);
       }
       if (Date.now() - saveAt > 3000) { saveAt = Date.now(); write(); }
     }

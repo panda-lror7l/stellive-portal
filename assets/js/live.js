@@ -293,13 +293,16 @@
     const hhmm = String(it.start).slice(11, 16);
     const label = (it.member || it.name || "") + " · " + hhmm + " · " + (it.title || "");
     const past = it.start < kstNowStamp() ? " is-past" : "";
-    return '<a class="wk__blk' + past + '" href="' + esc(it.url || "https://chzzk.naver.com/") + '" target="_blank" rel="noopener" ' +
+    const tight = it.lanes >= 3;
+    const body = tight
+      ? "<b>" + esc(it.member || it.name || "") + "</b>"
+      : "<b>" + esc(it.member || it.name || "") + "</b>" +
+        "<span>" + esc(hhmm) + "</span>" +
+        (it.lanes === 2 ? "" : "<em>" + esc(it.title || "") + "</em>");
+    return '<a class="wk__blk' + past + (tight ? " is-tight" : "") + '" href="' + esc(it.url || "https://chzzk.naver.com/") + '" target="_blank" rel="noopener" ' +
       'style="--c:' + color + ";top:" + (topMin / 60) * PX_HOUR + "px;height:" + Math.max(22, (height / 60) * PX_HOUR - 3) + "px;" +
       "left:calc(" + (it.lane * share).toFixed(3) + "% + 2px);width:calc(" + share.toFixed(3) + "% - 4px)" + '" ' +
-      'title="' + esc(label) + '" aria-label="' + esc(label) + '">' +
-      "<b>" + esc(it.member || it.name || "") + "</b>" +
-      "<span>" + esc(hhmm) + "</span>" +
-      "<em>" + esc(it.title || "") + "</em>" +
+      'title="' + esc(label) + '" aria-label="' + esc(label) + '">' + body +
       "</a>";
   }
 
