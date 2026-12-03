@@ -487,7 +487,7 @@
         }
         const d = out.data || {};
         if (!out.res.ok || !d.ok) {
-          setMsg("노션을 읽지 못했어요. 가이드 페이지가 통합에 연결되어 있는지 확인해 주세요.", "error");
+          setMsg("노션을 읽지 못했어요." + (d.error ? " (" + d.error + ")" : " 가이드 페이지가 통합에 연결되어 있는지 확인해 주세요."), "error");
           return;
         }
         if (!d.found) {
