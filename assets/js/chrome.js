@@ -603,7 +603,7 @@
         Array.from(el.childNodes).forEach((n) => { if (n.nodeType === 3) el.removeChild(n); });
         el.insertBefore(document.createTextNode(navText(label)), el.firstChild);
         if (badge && badge.parentNode !== el) el.appendChild(badge);
-        el.setAttribute("data-live-nav", label);
+        el.setAttribute("data-live-nav", navText(label));
         return;
       }
       el.textContent = navText(label);
