@@ -219,11 +219,11 @@
         '<p class="fav-pop__title">꾸미기</p>' +
         '<p class="fav-pop__sub">배경 효과와 최애 상징색을 여기서 바꿔요. 고른 값은 이 브라우저에 남아요.</p>' +
       "</div>" +
-      '<p class="fav-pop__label">최애 상징색 테마</p>' +
-      '<div class="fav-pop__grid"></div>' +
-      '<button class="fav-pop__reset" type="button" data-fav="">기본 테마로 되돌리기</button>' +
       '<p class="fav-pop__label fav-pop__label--fx">배경 효과</p>' +
-      '<div class="fx-pick" role="radiogroup" aria-label="배경 효과"></div>';
+      '<div class="fx-pick" role="radiogroup" aria-label="배경 효과"></div>' +
+      '<p class="fav-pop__label fav-pop__label--theme">최애 상징색 테마</p>' +
+      '<div class="fav-pop__grid"></div>' +
+      '<button class="fav-pop__reset" type="button" data-fav="">기본 테마로 되돌리기</button>';
     document.body.appendChild(pop);
 
     const grid = $(".fav-pop__grid", pop);
