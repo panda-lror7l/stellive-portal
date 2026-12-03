@@ -1193,12 +1193,14 @@ body.admin-open{overflow:hidden}
 .admin-grid .admin-field{margin-bottom:10px}
 .admin-note{display:block;margin:0 0 8px;font-size:11.5px;color:var(--text-3)}
 .admin-field > label{font-size:12.5px;font-weight:700;color:var(--text-2)}
-.admin-field input[type="text"],.admin-field textarea{width:100%;padding:11px 12px;
+.admin-field input[type="text"],.admin-field input[type="datetime-local"],.admin-field textarea{width:100%;padding:11px 12px;
   border-radius:12px;border:1px solid var(--line);background:var(--surface);
   color:var(--text);font-family:var(--font);font-size:13.5px;line-height:1.5;
   transition:border-color .2s,box-shadow .2s,background .2s}
+.admin-field input[type="datetime-local"]{box-sizing:border-box;min-width:0;max-width:100%;
+  font-family:var(--mono);font-size:12.5px;letter-spacing:-.01em}
 .admin-field textarea{resize:vertical;min-height:58px}
-.admin-field input[type="text"]:focus,.admin-field textarea:focus{
+.admin-field input[type="text"]:focus,.admin-field input[type="datetime-local"]:focus,.admin-field textarea:focus{
   outline:none;border-color:color-mix(in srgb,var(--p2) 62%,transparent);
   box-shadow:0 0 0 3px color-mix(in srgb,var(--p2) 20%,transparent);background:var(--surface-2)}
 .admin-field input:disabled,.admin-field textarea:disabled{opacity:.5;cursor:not-allowed}
@@ -1477,6 +1479,24 @@ body.search-open{overflow:hidden}
   border:1px solid var(--line-strong);color:var(--text-2)}
 .notice-src__badge.is-notion{color:#0d1022;background:var(--p1);border-color:var(--p1)}
 .notice-src__time{font-size:10.5px;color:var(--text-3)}
+/* 공지 예약 기간 */
+.notice-sched{margin:2px 0 12px;padding:10px 11px 8px;border-radius:13px;
+  border:1px dashed var(--line-strong);background:var(--surface)}
+.notice-sched__head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:9px}
+.notice-sched__badge{font-family:var(--mono);font-size:10px;font-weight:800;letter-spacing:.03em;
+  padding:3px 8px;border-radius:999px;border:1px solid var(--line-strong);color:var(--text-3);white-space:nowrap}
+.notice-sched__badge.is-live{color:#0f2a1d;background:#7fd4a8;border-color:#7fd4a8}
+.notice-sched__badge.is-scheduled{color:#2a1400;background:#ffc14b;border-color:#ffc14b}
+.notice-sched__badge.is-expired{color:#2a0710;background:#ff9db0;border-color:#ff9db0}
+.notice-sched__when{font-size:10.5px;color:var(--text-3)}
+.notice-sched__grid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.notice-sched__grid .admin-field{margin-bottom:6px}
+.admin-field--time > label{font-size:11.5px;color:var(--text-3)}
+.notice-sched__foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.notice-sched__foot .admin-note{margin:0;flex:1 1 140px}
+@media (max-width:520px){
+  .notice-sched__grid{grid-template-columns:1fr}
+}
 
 /* ---------- 미니 플레이어 ---------- */
 .mini__host{position:fixed;width:1px;height:1px;left:-10px;bottom:0;overflow:hidden;opacity:.01;pointer-events:none}

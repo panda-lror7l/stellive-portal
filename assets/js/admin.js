@@ -37,10 +37,14 @@
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
 
   const emptyNav = () => Object.assign({}, NAV_DEFAULT);
-  let site = { nav: emptyNav(), recordsTitle: NAV_DEFAULT.records, noticeEnabled: false, noticeText: "", noticeSource: "admin", noticeUpdatedAt: "", noticeFromNotion: false, noticeBlockEditedAt: "" };
+  let site = { nav: emptyNav(), recordsTitle: NAV_DEFAULT.records, noticeEnabled: false, noticeText: "", noticeSource: "admin", noticeUpdatedAt: "", noticeFromNotion: false, noticeBlockEditedAt: "", noticeStartAt: "", noticeEndAt: "", noticeState: "", noticeNextChangeAt: "" };
+  // 패널 입력칸은 서버(KV)에 저장된 원본을 따로 들고 있는다(예약 대기·만료여도 문구가 보이게).
+  let formNotice = { enabled: false, text: "", startAt: "", endAt: "" };
   let adminBtn = null;
   let modal = null;
   let verifying = false;
+  let noticeTimer = 0;
+  const NOTICE_STATE_TEXT = { live: "게시 중", scheduled: "예약 대기", expired: "기간 만료", empty: "비어 있음" };
 
   /* ---------------- 사이트 설정 반영 ---------------- */
 
@@ -65,6 +69,11 @@
       if (typeof next.noticeUpdatedAt === "string") site.noticeUpdatedAt = next.noticeUpdatedAt;
       site.noticeFromNotion = !!next.noticeFromNotion;
       if (typeof next.noticeBlockEditedAt === "string") site.noticeBlockEditedAt = next.noticeBlockEditedAt;
+      if (typeof next.noticeStartAt === "string") site.noticeStartAt = next.noticeStartAt;
+      if (typeof next.noticeEndAt === "string") site.noticeEndAt = next.noticeEndAt;
+      if (typeof next.noticeState === "string") site.noticeState = next.noticeState;
+      else if (next && typeof next === "object") site.noticeState = noticeStateOf(site.noticeEnabled, site.noticeText, site.noticeStartAt, site.noticeEndAt);
+      if (typeof next.noticeNextChangeAt === "string") site.noticeNextChangeAt = next.noticeNextChangeAt;
     }
     const api = window.STELNOTE;
     if (api && typeof api.applySiteConfig === "function") {
@@ -73,9 +82,64 @@
     applyNotice();
   }
 
+  /* ---------------- 공지 예약 기간 ----------------
+     시작·종료 일시는 한국 시간(KST) 기준으로 입력·표시한다. 비우면 지금처럼 바로/계속 보인다. */
+
+  function noticeStateOf(enabled, text, startRaw, endRaw) {
+    if (!enabled || !String(text || "").trim()) return "empty";
+    const s = parseFormTime(startRaw);
+    const e = parseFormTime(endRaw);
+    const now = Date.now();
+    if (isFinite(s) && now < s) return "scheduled";
+    if (isFinite(e) && now >= e) return "expired";
+    return "live";
+  }
+
+  // 입력칸(datetime-local, 예: 2026-12-05T21:00)은 한국 시간으로 읽는다.
+  function parseFormTime(v) {
+    const s = String(v || "").trim();
+    if (!s) return NaN;
+    const t = Date.parse(s.length === 16 ? s + ":00+09:00" : s);
+    return isFinite(t) ? t : NaN;
+  }
+
+  function kstStampLabel(ms) {
+    if (!isFinite(ms)) return "";
+    const k = new Date(ms + 9 * 3600 * 1000);
+    const y = k.getUTCFullYear();
+    const nowY = new Date(Date.now() + 9 * 3600 * 1000).getUTCFullYear();
+    const mm = String(k.getUTCMonth() + 1).padStart(2, "0");
+    const dd = String(k.getUTCDate()).padStart(2, "0");
+    const hh = String(k.getUTCHours()).padStart(2, "0");
+    const mi = String(k.getUTCMinutes()).padStart(2, "0");
+    return (y === nowY ? "" : y + ".") + mm + "." + dd + " " + hh + ":" + mi;
+  }
+
+  // 저장된 ISO 시각 → datetime-local 값(한국 시간 기준)
+  function toKstInput(iso) {
+    const t = Date.parse(iso || "");
+    if (!isFinite(t)) return "";
+    return new Date(t + 9 * 3600 * 1000).toISOString().slice(0, 16);
+  }
+
+  // 다음 경계(시작·종료) 시각에 공지 상태를 다시 확인한다.
+  function scheduleNoticeTick() {
+    clearTimeout(noticeTimer);
+    const s = Date.parse(site.noticeStartAt || "");
+    const e = Date.parse(site.noticeEndAt || "");
+    const now = Date.now();
+    let next = NaN;
+    if (isFinite(s) && s > now) next = s;
+    if (isFinite(e) && e > now && (!isFinite(next) || e < next)) next = e;
+    if (!isFinite(next)) return;
+    const delay = Math.max(1500, Math.min(next - now + 1500, 6 * 3600 * 1000));
+    noticeTimer = setTimeout(() => { loadSite().then(scheduleNoticeTick); }, delay);
+  }
+
   function applyNotice() {
     const text = String(site.noticeText || "").trim();
-    const on = !!site.noticeEnabled && !!text;
+    const state = site.noticeState || noticeStateOf(site.noticeEnabled, text, site.noticeStartAt, site.noticeEndAt);
+    const on = !!site.noticeEnabled && !!text && state === "live";
     let bar = $("#siteNotice");
     const docEl = document.documentElement;
 
@@ -288,6 +352,26 @@
               '<textarea id="adminNoticeText" rows="2" maxlength="' + MAX_NOTICE + '" placeholder="예) 12월 5일 생일 카운트다운 업데이트 예정!"></textarea>' +
               '<small class="admin-count"><b id="adminNoticeCount">0</b> / ' + MAX_NOTICE + "자</small>" +
             "</div>" +
+            '<div class="notice-sched">' +
+              '<div class="notice-sched__head">' +
+                '<span class="notice-sched__badge" id="adminNoticeState">비어 있음</span>' +
+                '<span class="notice-sched__when" id="adminNoticeWhen"></span>' +
+              "</div>" +
+              '<div class="notice-sched__grid">' +
+                '<div class="admin-field admin-field--time">' +
+                  '<label for="adminNoticeStart">시작 일시 (선택)</label>' +
+                  '<input id="adminNoticeStart" type="datetime-local" step="60">' +
+                "</div>" +
+                '<div class="admin-field admin-field--time">' +
+                  '<label for="adminNoticeEnd">종료 일시 (선택)</label>' +
+                  '<input id="adminNoticeEnd" type="datetime-local" step="60">' +
+                "</div>" +
+              "</div>" +
+              '<div class="notice-sched__foot">' +
+                '<button class="sys-btn" type="button" id="adminNoticeSchedClear">예약 초기화</button>' +
+                '<small class="admin-note">비워 두면 바로 계속 보여요. 한국 시간(KST) 기준이에요.</small>' +
+              "</div>" +
+            "</div>" +
           "</fieldset>" +
           '<fieldset class="admin-set"><legend>공지 출처</legend>' +
             '<div class="notice-src">' +
@@ -333,11 +417,21 @@
         const value = input.value.trim();
         nav[key] = value || NAV_DEFAULT[key];
       });
+      const startVal = $("#adminNoticeStart", wrap).value;
+      const endVal = $("#adminNoticeEnd", wrap).value;
+      const s = parseFormTime(startVal);
+      const t = parseFormTime(endVal);
+      if (isFinite(s) && isFinite(t) && t <= s) {
+        setMsg("종료 일시가 시작 일시보다 빨라요. 다시 확인해 주세요.", "error");
+        return;
+      }
       saveConfig({
         nav: nav,
         noticeEnabled: $("#adminNoticeOn", wrap).checked,
         noticeText: $("#adminNoticeText", wrap).value,
         noticeSource: $("#adminNoticeNotion", wrap).checked ? "notion" : "admin",
+        noticeStartAt: isFinite(s) ? new Date(s + 9 * 3600 * 1000).toISOString().slice(0, 19) + "+09:00" : "",
+        noticeEndAt: isFinite(t) ? new Date(t + 9 * 3600 * 1000).toISOString().slice(0, 19) + "+09:00" : "",
       });
     });
     $("#adminReset", wrap).addEventListener("click", () => saveConfig({ reset: true }));
@@ -377,7 +471,22 @@
     });
     $("#adminNoticeOn", wrap).addEventListener("change", (e) => {
       $("#adminNoticeText", wrap).disabled = !e.target.checked;
+      paintNoticeState();
     });
+    ["#adminNoticeText", "#adminNoticeStart", "#adminNoticeEnd"].forEach((sel) => {
+      const el = $(sel, wrap);
+      if (el) el.addEventListener("input", paintNoticeState);
+      if (el) el.addEventListener("change", paintNoticeState);
+    });
+    const schedClear = $("#adminNoticeSchedClear", wrap);
+    if (schedClear) {
+      schedClear.addEventListener("click", () => {
+        $("#adminNoticeStart", wrap).value = "";
+        $("#adminNoticeEnd", wrap).value = "";
+        paintNoticeState();
+        setMsg("예약 기간을 비웠어요. 저장을 누르면 적용돼요.", "");
+      });
+    }
     modal = wrap;
   }
 
@@ -437,6 +546,31 @@
       });
   }
 
+  // 패널을 열 때 KV 에 저장된 원본 값을 받아 온다(예약 대기·만료여도 공지 문구가 보이게).
+  function loadAdminConfig() {
+    if (!modal) return Promise.resolve(false);
+    const token = adminToken();
+    if (!token) return Promise.resolve(false);
+    return fetch(API + "/api/admin/config", {
+      headers: { Authorization: "Bearer " + token },
+      cache: "no-store",
+    })
+      .then((res) => res.json().then((data) => ({ res: res, data: data })).catch(() => ({ res: res, data: null })))
+      .then((out) => {
+        if (!out.res.ok || !out.data || !out.data.ok) return false;
+        const cfg = out.data.config || {};
+        formNotice = {
+          enabled: !!cfg.noticeEnabled,
+          text: cfg.noticeText || "",
+          startAt: cfg.noticeStartAt || "",
+          endAt: cfg.noticeEndAt || ""
+        };
+        fillNoticeForm();
+        return true;
+      })
+      .catch(() => false);
+  }
+
   function fillForm() {
     if (!modal) return;
     $$("[data-nav]", modal).forEach((input) => {
@@ -444,13 +578,46 @@
       input.value = site.nav[key] || NAV_DEFAULT[key];
       input.placeholder = NAV_DEFAULT[key];
     });
-    $("#adminNoticeOn", modal).checked = !!site.noticeEnabled;
-    $("#adminNoticeText", modal).value = site.noticeText || "";
-    $("#adminNoticeText", modal).disabled = !site.noticeEnabled;
-    $("#adminNoticeCount", modal).textContent = String((site.noticeText || "").length);
+    fillNoticeForm();
     $("#adminNoticeNotion", modal).checked = site.noticeSource === "notion";
     setNoticeSourceBadge(site.noticeFromNotion ? "notion" : "admin", site.noticeFromNotion ? site.noticeBlockEditedAt : site.noticeUpdatedAt);
     setMsg("");
+  }
+
+  // 공지 칸은 KV 에 저장된 원본(formNotice)으로 채운다 — 예약 대기·만료여도 문구가 보인다.
+  function fillNoticeForm() {
+    if (!modal) return;
+    $("#adminNoticeOn", modal).checked = !!formNotice.enabled;
+    $("#adminNoticeText", modal).value = formNotice.text || "";
+    $("#adminNoticeText", modal).disabled = !formNotice.enabled;
+    $("#adminNoticeCount", modal).textContent = String((formNotice.text || "").length);
+    $("#adminNoticeStart", modal).value = toKstInput(formNotice.startAt);
+    $("#adminNoticeEnd", modal).value = toKstInput(formNotice.endAt);
+    paintNoticeState();
+  }
+
+  function paintNoticeState() {
+    if (!modal) return;
+    const badge = $("#adminNoticeState", modal);
+    const when = $("#adminNoticeWhen", modal);
+    if (!badge) return;
+    const st = noticeStateOf(
+      $("#adminNoticeOn", modal).checked,
+      $("#adminNoticeText", modal).value,
+      $("#adminNoticeStart", modal).value,
+      $("#adminNoticeEnd", modal).value
+    );
+    const s = parseFormTime($("#adminNoticeStart", modal).value);
+    const e = parseFormTime($("#adminNoticeEnd", modal).value);
+    badge.textContent = NOTICE_STATE_TEXT[st] || "";
+    badge.className = "notice-sched__badge is-" + st;
+    if (when) {
+      when.textContent =
+        st === "scheduled" && isFinite(s) ? kstStampLabel(s) + "부터" :
+        st === "expired" && isFinite(e) ? kstStampLabel(e) + "에 내려감" :
+        st === "live" && isFinite(e) ? kstStampLabel(e) + "까지" :
+        st === "live" ? "지금부터 계속" : "";
+    }
   }
 
   function setNoticeSourceBadge(source, updatedAt) {
@@ -500,6 +667,7 @@
         $("#adminNoticeText", modal).disabled = false;
         $("#adminNoticeNotion", modal).checked = true;
         setNoticeSourceBadge("notion", d.blockEditedAt || d.pageEditedAt || d.fetchedAt || "");
+        paintNoticeState();
         setMsg("노션 공지를 가져왔어요. 저장을 누르면 이 문구로 적용돼요.", "ok");
       })
       .catch(() => setMsg("연결이 불안정해요. 다시 시도해 주세요.", "error"))
@@ -635,6 +803,7 @@
   function openPanel() {
     if (!modal) buildPanel();
     fillForm();
+    loadAdminConfig();
     loadStats();
     loadSystemStatus();
     modal.hidden = false;
@@ -724,6 +893,13 @@
           return;
         }
         applySite(out.data.config);
+        const saved = out.data.config || {};
+        formNotice = {
+          enabled: !!saved.noticeEnabled,
+          text: saved.noticeText || "",
+          startAt: saved.noticeStartAt || "",
+          endAt: saved.noticeEndAt || ""
+        };
         fillForm();
         setBusy(false);
         setMsg(body && body.reset === true ? "전체 기본값으로 되돌렸어요." : "저장했어요.", "ok");
@@ -740,7 +916,7 @@
 
   /* ---------------- 시작 ---------------- */
 
-  loadSite();
+  loadSite().then(scheduleNoticeTick);
   document.addEventListener("stelnote:auth", checkAdmin);
   // 뒤로 가기·탭 복귀·다른 탭에서의 로그인 변경에도 관리자 상태를 다시 맞춘다.
   window.addEventListener("pageshow", checkAdmin);
