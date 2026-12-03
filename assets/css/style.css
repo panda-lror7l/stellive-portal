@@ -1931,7 +1931,7 @@ body.is-maint{overflow:hidden}
   background:linear-gradient(120deg,color-mix(in srgb,var(--c,#ad97f3) 34%,var(--surface-2)),color-mix(in srgb,var(--c,#ad97f3) 14%,var(--surface)));
   transition:transform .2s,border-color .2s}
 .dayblk:hover{transform:translateY(-1px);border-color:color-mix(in srgb,var(--c,#ad97f3) 72%,var(--line))}
-.dayblk b{min-width:0;overflow:hidden;text-overflow:ellipsis;font-family:var(--mono);font-weight:800;font-size:10px;flex:none}
+.dayblk b{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-family:var(--mono);font-weight:800;font-size:10px}
 .dayblk em{font-style:normal;font-size:10px;color:var(--text-2);min-width:0;overflow:hidden;text-overflow:ellipsis}
 .dayblk.is-live{border-color:rgba(255,111,145,.6);box-shadow:0 0 0 1px rgba(255,111,145,.18),0 6px 18px -10px rgba(255,111,145,.6)}
 .dayblk.is-up{background:linear-gradient(120deg,color-mix(in srgb,var(--c,#ad97f3) 20%,var(--surface-2)),var(--surface));border-style:dashed}

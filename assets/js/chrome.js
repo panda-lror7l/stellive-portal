@@ -182,7 +182,6 @@
       "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'>" +
         "<rect width='64' height='64' rx='16' fill='" + bg + "'/>" +
         "<path d='M32 8.5l5.9 16.6 16.6 5.9-16.6 5.9L32 53.5l-5.9-16.6L9.5 31l16.6-5.9z' fill='" + color + "'/>" +
-        "<circle cx='32' cy='31' r='3.6' fill='" + bg + "' opacity='.55'/>" +
       "</svg>";
     return "data:image/svg+xml," + encodeURIComponent(svg);
   }
