@@ -22,7 +22,7 @@
     var f = document.getElementById("frame");
     f.width = w0;
     f.height = h0;
-    f.src = "../" + (target === "modal" ? "index.html" : "live.html") + "?demo=1";
+    f.src = "../" + (target === "modal" ? "index.html" : "live.html") + "?demo=1&r=" + Date.now();
 
     function pad(n) { return String(n).padStart(2, "0"); }
 
