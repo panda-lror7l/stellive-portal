@@ -28,7 +28,7 @@
     var f = document.getElementById("frame");
     f.width = w;
     f.height = h;
-    f.src = "../" + page;
+    f.src = "../" + page + (page.indexOf("?") === -1 ? "?" : "&") + "r=" + Date.now();
     document.getElementById("cap").textContent = w + " × " + h + " · " + page;
     document.title = w + "px 미리보기 · " + page;
   })();
