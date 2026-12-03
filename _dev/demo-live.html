@@ -27,6 +27,10 @@
     function pad(n) { return String(n).padStart(2, "0"); }
 
     f.addEventListener("load", function () {
+      setTimeout(inject, 2600);
+    });
+
+    function inject() {
       var w = f.contentWindow;
       var now = new Date(Date.now() + 9 * 3600 * 1000);
       var iso = now.getUTCFullYear() + "-" + pad(now.getUTCMonth() + 1) + "-" + pad(now.getUTCDate()) + "T" +
@@ -55,7 +59,7 @@
         w.scrollTo(0, el.getBoundingClientRect().top + w.scrollY - 10);
       }
       document.getElementById("note").textContent = "미리보기 · " + target + " · " + w0 + "×" + h0;
-    });
+    }
   })();
 </script>
 </body>
