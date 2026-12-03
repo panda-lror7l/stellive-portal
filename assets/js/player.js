@@ -388,12 +388,12 @@
       ? '<img src="' + art.img + '" alt="" width="84" height="84" loading="lazy" decoding="async">'
       : '<span class="mini__star" aria-hidden="true">✦</span>';
     els.art.href = MUSIC + "?song=" + encodeURIComponent(cur.id);
+    const showResume = blocked && !playing;
     els.title.textContent = cur.title || "";
     els.sub.textContent = loading && !playing && !showResume
       ? T("이어 붙이는 중…")
       : (cur.artist || "") + (dur ? " · " + fmtTime(pos) + " / " + fmtTime(dur) : "");
 
-    const showResume = blocked && !playing;
     els.resume.hidden = !showResume;
     els.resume.textContent = T("이어서 재생");
     els.play.hidden = showResume;
