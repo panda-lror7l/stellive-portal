@@ -79,6 +79,19 @@
   let rows = [];      // [{ member, result }]
   let loadedAt = "";
 
+  // 세션에 붙은 인증 머리말(서버가 토큰의 주인으로만 조회한다)
+  function authHeaders() {
+    const api = window.STELNOTE;
+    try { return api && typeof api.authHeaders === "function" ? api.authHeaders() : {}; } catch (e) { return {}; }
+  }
+
+  // 인증이 통하지 않으면(구버전 세션·만료) 세션을 정리하고 다시 로그인하도록 안내한다.
+  function needRelogin() {
+    const api = window.STELNOTE;
+    show("guest");
+    if (api && typeof api.relogin === "function") api.relogin("보안 업데이트로 다시 로그인해 주세요.");
+  }
+
   function show(which) {
     if (el.bar) el.bar.hidden = which !== "ready";
     if (el.summary) el.summary.hidden = which !== "ready";
@@ -229,10 +242,11 @@
     if (loading) return;
     loading = true;
     show("loading");
-    const url = API + "?userId=" + encodeURIComponent(user.channelId) + (force ? "&fresh=1&_=" + Date.now() : "");
-    fetch(url, { cache: "no-store" })
-      .then((res) => res.json().then((body) => ({ ok: res.ok, body })).catch(() => ({ ok: false, body: null })))
+    const url = API + (force ? "?fresh=1&_=" + Date.now() : "");
+    fetch(url, { cache: "no-store", headers: authHeaders() })
+      .then((res) => res.json().then((body) => ({ ok: res.ok, status: res.status, body })).catch(() => ({ ok: false, status: res.status, body: null })))
       .then((r) => {
+        if (r.status === 401) { needRelogin(); return; }
         if (!r.ok || !r.body || !r.body.ok || !Array.isArray(r.body.results)) { show("error"); return; }
         paint(r.body);
       })
@@ -252,5 +266,8 @@
 
   document.addEventListener("stelnote:auth", () => load(true));
 
-  load(false);
+  // 로그인 콜백(코드 교환)이 끝난 뒤에 첫 조회를 시작한다.
+  const ready = window.STELNOTE && window.STELNOTE.authReady;
+  if (ready && typeof ready.then === "function") ready.then(() => load(false));
+  else load(false);
 })();

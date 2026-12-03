@@ -451,6 +451,17 @@
     const tail = raw.slice(raw.lastIndexOf("/") + 1);
     return /^[0-9a-f]{32}$/.test(tail) ? tail : "";
   }
+  // 세션의 userToken 을 Bearer 로 보낸다. 서버는 이 토큰의 주인으로만 조회한다.
+  function followAuthHeaders() {
+    const api = window.STELNOTE;
+    try { return api && typeof api.authHeaders === "function" ? api.authHeaders() : {}; } catch (e) { return {}; }
+  }
+  // 구버전 세션·만료 토큰이면 안내하고 세션을 정리한다.
+  function fanNeedRelogin() {
+    fanCache.clear();
+    const api = window.STELNOTE;
+    if (api && typeof api.relogin === "function") api.relogin("보안 업데이트로 다시 로그인해 주세요.");
+  }
   const fanDate = (d) => String(d || "").replace(/-/g, ".");
 
   // 팔로우 기념일 — 100일 단위 · 1주년(365일) · 2주년(730일)… 중 가장 가까운 날
@@ -535,10 +546,11 @@
     if (!cid) { paintFan(m, { error: true }); return; }
 
     paintFan(m, { loading: true });
-    const url = FOLLOW_API + "?channelId=" + encodeURIComponent(cid) + "&userId=" + encodeURIComponent(user.channelId);
-    fetch(url, { cache: "no-store" })
-      .then((res) => res.json().then((body) => ({ ok: res.ok, body: body })).catch(() => ({ ok: false, body: null })))
+    const url = FOLLOW_API + "?channelId=" + encodeURIComponent(cid);
+    fetch(url, { cache: "no-store", headers: followAuthHeaders() })
+      .then((res) => res.json().then((body) => ({ ok: res.ok, status: res.status, body: body })).catch(() => ({ ok: false, status: res.status, body: null })))
       .then((r) => {
+        if (r.status === 401) { fanNeedRelogin(); return; }
         const state = r.ok && r.body && r.body.ok ? { data: r.body } : { error: true };
         fanCache.set(id, state);
         if (openMemberId === id) paintFan(m, state);

@@ -1109,6 +1109,31 @@ body.admin-open{overflow:hidden}
 .admin-reset,.admin-close{flex:0 0 auto;padding:0 14px;border:1px solid var(--line);
   background:var(--surface);color:var(--text-2)}
 .admin-reset:hover,.admin-close:hover{color:var(--text);border-color:var(--line-strong);background:var(--surface-2)}
+/* 모든 기기 관리자 로그아웃 */
+.admin-danger{display:flex;flex-direction:column;gap:6px;margin:14px 0 0;
+  padding-top:12px;border-top:1px solid var(--line)}
+.admin-danger .admin-note{margin:0}
+.admin-revoke{align-self:flex-start;height:38px;padding:0 14px;border-radius:11px;cursor:pointer;
+  font-family:var(--font);font-size:12.5px;font-weight:700;
+  border:1px solid rgba(255,92,122,.5);background:rgba(255,92,122,.1);color:#ff8fa3;
+  transition:background .2s,color .2s,border-color .2s}
+[data-theme="light"] .admin-revoke{border-color:rgba(214,38,74,.45);background:rgba(214,38,74,.07);color:#c2244a}
+.admin-revoke:hover{background:rgba(255,92,122,.18);border-color:rgba(255,92,122,.7)}
+[data-theme="light"] .admin-revoke:hover{background:rgba(214,38,74,.13)}
+.admin-revoke[data-armed]{background:#ff5c7a;border-color:#ff5c7a;color:#1a0710}
+.admin-revoke:disabled{opacity:.55;cursor:progress}
+/* 다시 로그인 안내 */
+.auth-note{position:relative;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:11px clamp(14px,4vw,22px);background:rgba(255,180,107,.14);
+  border-bottom:1px solid rgba(255,180,107,.38);color:var(--text);font-size:13px;line-height:1.5}
+[data-theme="light"] .auth-note{background:#fff4e4;border-bottom-color:#f2d5ac}
+.auth-note__text{flex:1 1 180px;margin:0}
+.auth-note__btn{flex:0 0 auto;padding:6px 12px;border-radius:9px;border:1px solid rgba(255,180,107,.6);
+  background:rgba(255,180,107,.18);color:var(--text);font-weight:700;text-decoration:none}
+.auth-note__btn:hover{background:rgba(255,180,107,.3)}
+.auth-note__x{flex:0 0 auto;width:26px;height:26px;border:0;border-radius:8px;cursor:pointer;
+  background:transparent;color:var(--text-3);font-size:17px;line-height:1}
+.auth-note__x:hover{color:var(--text);background:rgba(255,255,255,.08)}
 /* 접속 통계 */
 .admin-set--stats{padding-bottom:10px}
 .astat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}

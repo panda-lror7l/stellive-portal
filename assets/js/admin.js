@@ -290,6 +290,10 @@
             '<button class="admin-reset" type="button" id="adminReset">전체 기본값으로</button>' +
             '<button class="admin-close" type="button" data-admin-close>닫기</button>' +
           "</div>" +
+          '<div class="admin-danger">' +
+            '<button class="admin-revoke" type="button" id="adminRevoke">모든 기기 관리자 로그아웃</button>' +
+            '<small class="admin-note">이 기기를 포함해 지금까지 발급한 관리자 권한을 모두 끊어요. 다시 쓰려면 치지직 로그인이 필요해요.</small>' +
+          "</div>" +
         "</form>" +
       "</div>";
     document.body.appendChild(wrap);
@@ -312,6 +316,28 @@
       });
     });
     $("#adminReset", wrap).addEventListener("click", () => saveConfig({ reset: true }));
+    const revokeBtn = $("#adminRevoke", wrap);
+    if (revokeBtn) {
+      let armTimer = 0;
+      const disarm = () => {
+        clearTimeout(armTimer);
+        revokeBtn.removeAttribute("data-armed");
+        revokeBtn.textContent = "모든 기기 관리자 로그아웃";
+      };
+      // 실수로 누르지 않도록 두 번 누르게 한다(누른 채 5초 지나면 풀림).
+      revokeBtn.addEventListener("click", () => {
+        if (!revokeBtn.hasAttribute("data-armed")) {
+          revokeBtn.setAttribute("data-armed", "1");
+          revokeBtn.textContent = "한 번 더 누르면 로그아웃";
+          setMsg("모든 기기에서 관리자 로그아웃할까요? 한 번 더 눌러 주세요.", "");
+          clearTimeout(armTimer);
+          armTimer = setTimeout(disarm, 5000);
+          return;
+        }
+        disarm();
+        revokeAll();
+      });
+    }
     $("#statRefresh", wrap).addEventListener("click", loadStats);
     $("#adminNoticeText", wrap).addEventListener("input", (e) => {
       $("#adminNoticeCount", wrap).textContent = String(e.target.value.length);
@@ -428,6 +454,47 @@
       adminBtn.setAttribute("aria-expanded", "false");
       adminBtn.focus();
     }
+  }
+
+  /* ---------------- 모든 기기 관리자 로그아웃 ----------------
+     서버가 지금까지의 관리자 토큰을 전부 무효로 만든다(이 기기 토큰 포함). */
+
+  function revokeAll() {
+    const token = adminToken();
+    if (!token) { setMsg("치지직 로그인이 필요해요.", "error"); return; }
+    setBusy(true);
+    setMsg("모든 기기에서 로그아웃하는 중…");
+    fetch(API + "/api/admin/revoke-all", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + token },
+      cache: "no-store",
+    })
+      .then((res) => res.json().then((data) => ({ res: res, data: data })).catch(() => ({ res: res, data: null })))
+      .then((out) => {
+        if (out.res.status === 401) {
+          clearVerified();
+          setBusy(false);
+          setMsg("관리자 로그인이 이미 만료됐거나 무효예요.", "error");
+          setTimeout(() => setAdmin(false), 1400);
+          return;
+        }
+        if (!out.res.ok || !out.data || !out.data.ok) {
+          setBusy(false);
+          setMsg("로그아웃하지 못했어요. 잠시 뒤 다시 시도해 주세요.", "error");
+          return;
+        }
+        setBusy(false);
+        setMsg("모든 기기에서 관리자 로그아웃했어요. 이 기기도 다시 로그인이 필요해요.", "ok");
+        setTimeout(() => {
+          clearVerified();
+          if (window.STELNOTE && typeof window.STELNOTE.dropAdmin === "function") window.STELNOTE.dropAdmin();
+          setAdmin(false);
+        }, 1600);
+      })
+      .catch(() => {
+        setBusy(false);
+        setMsg("연결이 불안정해요. 다시 시도해 주세요.", "error");
+      });
   }
 
   function saveConfig(body) {

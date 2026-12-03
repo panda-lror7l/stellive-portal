@@ -328,8 +328,17 @@
   const AUTH_KEY = "stelnote_chzzk_user";
   const TOKEN_KEY = "stelnote_admin_token";
   const AUTH_LOGIN = "https://stelnote-auth.stelnote.workers.dev/auth/login";
-  const HASH_KEY = "#chzzk_auth=";
+  const AUTH_EXCHANGE = "https://stelnote-auth.stelnote.workers.dev/auth/exchange";
+  const CODE_KEY = "#auth_code=";
   let authNode = $("#chzzkAuth");
+  let authPending = false;
+
+  // 로그인 콜백이 URL 로 넘긴 1회용 코드를 세션으로 바꾸는 동안, 다른 스크립트는
+  // 이 약속을 기다렸다가 "비로그인" 화면을 그린다. (코드가 없으면 바로 끝난다)
+  window.STELNOTE = window.STELNOTE || {};
+  let finishAuthReady = null;
+  const authReady = new Promise(function (resolve) { finishAuthReady = resolve; });
+  window.STELNOTE.authReady = authReady;
 
   // 브라우저 저장소가 한쪽만 비워지는 경우가 있어 localStorage·sessionStorage에 같이 남긴다.
   const memory = {};
@@ -383,8 +392,61 @@
     storeDel(AUTH_KEY);
     saveToken("");
   }
+  // 관리자 권한만 놓는다(사용자 로그인은 그대로).
+  function dropAdmin() {
+    saveToken("");
+    const u = readUser();
+    if (u && u.adminToken) {
+      try { delete u.adminToken; saveUser(u); } catch (e) {}
+    }
+    try { storeDel("stelnote_admin_state"); } catch (e) {}
+    document.dispatchEvent(new CustomEvent("stelnote:auth", { detail: readUser() }));
+  }
+  // 팔로우·구독 조회에 붙는 인증 머리말. 세션에 userToken 이 없으면 빈 값이고, 서버가 401 로 돌려준다.
+  function authHeaders() {
+    const u = readUser();
+    const token = (u && typeof u.userToken === "string" && u.userToken) || "";
+    return token ? { Authorization: "Bearer " + token } : {};
+  }
   function loginHref() {
     return AUTH_LOGIN + "?returnTo=" + encodeURIComponent(location.origin + location.pathname + location.search);
+  }
+
+  /* ---------------- 다시 로그인 안내 ----------------
+     보안 업데이트 전에 저장된 세션(userToken 없음)처럼 인증이 통하지 않을 때,
+     조용히 로그아웃시키지 않고 왜 그런지 한 줄로 알린다. */
+  function showAuthNote(text) {
+    let bar = document.getElementById("authNote");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "authNote";
+      bar.className = "auth-note";
+      bar.setAttribute("role", "status");
+      document.body.insertBefore(bar, document.body.firstChild);
+    }
+    const msg = document.createElement("p");
+    msg.className = "auth-note__text";
+    msg.textContent = String(text || "");
+    const link = document.createElement("a");
+    link.className = "auth-note__btn";
+    link.rel = "nofollow";
+    link.href = loginHref();
+    link.textContent = "다시 로그인";
+    const close = document.createElement("button");
+    close.type = "button";
+    close.className = "auth-note__x";
+    close.setAttribute("aria-label", "안내 닫기");
+    close.textContent = "×";
+    close.addEventListener("click", function () { bar.remove(); });
+    bar.textContent = "";
+    bar.append(msg, link, close);
+  }
+
+  // 세션을 정리하고 다시 로그인하도록 안내한다.
+  function relogin(message) {
+    dropUser();
+    renderAuth();
+    showAuthNote(message || "보안 업데이트로 다시 로그인해 주세요.");
   }
 
   function mountAuth(node) {
@@ -506,31 +568,62 @@
     countHit("visit");
   })();
 
-  (function takeHashUser() {
+  /* ---------------- 로그인 콜백 — 1회용 코드 교환 --------------
+     서버는 세션을 URL 해시에 싣지 않고 `#auth_code=<한 번만 쓰는 코드>`만 넘긴다.
+     여기서 곧바로 주소창에서 지우고, 코드를 세션으로 바꿔 저장한다(60초·1회용). */
+  (function takeAuthCode() {
     const hash = location.hash || "";
-    if (hash.indexOf(HASH_KEY) !== 0) return;
-    const raw = hash.slice(HASH_KEY.length);
-    let parsed = null;
-    try { parsed = JSON.parse(decodeURIComponent(raw)); } catch (e) {
-      try { parsed = JSON.parse(raw); } catch (e2) { parsed = null; }
-    }
-    if (parsed && typeof parsed === "object" && typeof parsed.nickname === "string" && parsed.nickname) {
-      const saved = {
-        channelId: String(parsed.channelId || ""),
-        channelName: String(parsed.channelName || ""),
-        nickname: String(parsed.nickname)
-      };
-      if (typeof parsed.adminToken === "string" && parsed.adminToken) {
-        saved.adminToken = parsed.adminToken;
-        saveToken(parsed.adminToken);
-      }
-      saveUser(saved);
-      countHit("login");
-    }
+    if (hash.indexOf(CODE_KEY) !== 0) { finishAuthReady(); return; }
+    const code = hash.slice(CODE_KEY.length).trim();
+    authPending = true;
     try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+    if (!code) { finishAuthReady(); return; }
+
+    fetch(AUTH_EXCHANGE, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ code: code }),
+      mode: "cors",
+      cache: "no-store",
+      credentials: "omit",
+    })
+      .then((res) =>
+        res.json().then((body) => ({ ok: res.ok, status: res.status, body: body }))
+          .catch(() => ({ ok: false, status: res.status, body: null }))
+      )
+      .then((r) => {
+        const s = r.ok && r.body && r.body.ok ? r.body.session : null;
+        if (!s || typeof s.nickname !== "string" || !s.nickname) {
+          authPending = false;
+          showAuthNote("로그인 정보를 받아오지 못했어요. 다시 로그인해 주세요.");
+          renderAuth();
+          return;
+        }
+        const saved = {
+          channelId: String(s.channelId || ""),
+          channelName: String(s.channelName || ""),
+          nickname: String(s.nickname),
+        };
+        if (typeof s.userToken === "string" && s.userToken) saved.userToken = s.userToken;
+        if (typeof s.adminToken === "string" && s.adminToken) {
+          saved.adminToken = s.adminToken;
+          saveToken(s.adminToken);
+        }
+        saveUser(saved);
+        authPending = false;
+        countHit("login");
+        renderAuth();
+      })
+      .catch(() => {
+        authPending = false;
+        showAuthNote("로그인 정보를 받아오지 못했어요. 다시 로그인해 주세요.");
+        renderAuth();
+      })
+      .then(() => { finishAuthReady(); });
   })();
 
-  renderAuth();
+  // 코드 교환 중에는 "로그인" 버튼을 잠깐 감추고, 끝난 뒤 상태를 그린다.
+  if (!authPending) renderAuth();
 
   /* ---------------- live status (ON AIR) ---------------- */
   // 모든 페이지가 한 번만 불러 쓰는 생방송 상태. 결과는 stelnote:live 이벤트로 알린다.
@@ -581,6 +674,10 @@
   window.STELNOTE.getUser = readUser;
   window.STELNOTE.getToken = readToken;
   window.STELNOTE.setToken = saveToken;
+  window.STELNOTE.authHeaders = authHeaders;
+  window.STELNOTE.relogin = relogin;
+  window.STELNOTE.dropAdmin = dropAdmin;
+  window.STELNOTE.showAuthNote = showAuthNote;
   window.STELNOTE.store = { get: storeGet, set: storeSet, del: storeDel };
   window.STELNOTE.applySiteConfig = applySiteConfig;
   window.STELNOTE.NAV_DEFAULT = NAV_DEFAULT;
