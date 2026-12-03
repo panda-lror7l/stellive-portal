@@ -40,7 +40,7 @@
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="assets/css/style.css?v=20261203t">
+<link rel="stylesheet" href="assets/css/style.css?v=20261203u">
 </head>
 <body>
 <div class="sky" aria-hidden="true">
@@ -136,23 +136,49 @@
         <p class="head__eyebrow">RELEASE NOTES</p>
         <h2 class="head__title">버전별 업데이트</h2>
         <p class="head__desc">
-          릴리스 <strong>16</strong>회 · 최신 <strong class="mono">v1.6.6</strong> (2026.12.03).
+          릴리스 <strong>17</strong>회 · 최신 <strong class="mono">v1.7.0</strong> (2026.12.03).
           날짜는 사이트 기준 날짜이고, 각 항목의 커밋 링크에서 실제 커밋과 시각을 확인할 수 있어요.
         </p>
       </header>
 
       <ol class="releases">
+        <!-- v1.7.0 -->
+        <li class="rel reveal">
+          <div class="rel__rail">
+            <span class="rel__dot" aria-hidden="true"></span>
+            <span class="rel__version rel__version--latest">v1.7.0</span>
+            <span class="rel__when mono">2026.12.03</span>
+          </div>
+          <article class="rel__card">
+            <header class="rel__head">
+              <h3 class="rel__title">통합 검색 · 한/영/일 · 방송 알림</h3>
+              <span class="rel__tag">최신</span>
+            </header>
+            <p class="rel__sum">찾고 싶은 멤버·곡·연혁을 한 번에 검색하고, 영어·일본어로도 보고, 최애가 방송을 켜면 브라우저로 알림을 받아요.</p>
+            <ul class="rel__items">
+              <li class="upd"><span class="upd__kind" data-kind="new">신규</span><p><strong>통합 검색</strong> — <strong>Ctrl+K</strong>(아이폰·맥은 <strong>⌘K</strong>) 또는 헤더 돋보기로 열어요. 멤버 15명 · 공식 유튜브 76곡 · 연혁 31건 · 업데이트 기록 · 페이지 바로가기를 한 번에 찾고, 멤버를 고르면 프로필 창이 바로 열려요</p></li>
+              <li class="upd"><span class="upd__kind" data-kind="new">신규</span><p><strong>한국어 · English · 日本語</strong> — 헤더 팔레트 버튼의 <strong>꾸미기</strong> 창에서 <span class="mono">KO / EN / JA</span> 를 고르면 메뉴·히어로·D-DAY·멤버·라이브·기록·푸터까지 그 언어로 바뀌어요. 고른 언어는 이 브라우저에 남아요</p></li>
+              <li class="upd"><span class="upd__kind" data-kind="new">신규</span><p><strong>방송 알림</strong> — 라이브 페이지의 <strong>방송 알림 켜기</strong>를 누르고 알림받을 최애를 고르면, 그 멤버가 새로 방송을 켜는 순간 브라우저 알림이 와요. 같은 방송은 한 번만 알려요</p></li>
+              <li class="upd"><span class="upd__kind" data-kind="new">신규</span><p><strong>대표곡 바로듣기</strong> — 멤버 프로필 창의 <strong>🎧 대표곡 듣기</strong>를 누르면 뮤직 플레이어가 그 멤버 곡만 골라 열려요</p></li>
+              <li class="upd"><span class="upd__kind" data-kind="improve">개선</span><p>사이트 공지를 <strong>노션 안내 가이드</strong>에서도 고칠 수 있어요. 가이드 맨 위의 <span class="mono">📢 사이트 공지</span> 줄을 바꾸면 2분 안에 사이트 위쪽 공지로 반영돼요</p></li>
+              <li class="upd"><span class="upd__kind" data-kind="improve">개선</span><p>홈 화면 앱(PWA)이 새 버전 파일을 미리 받아 두어, 업데이트 뒤에도 예전 화면이 남지 않게 했어요</p></li>
+            </ul>
+            <p class="rel__commits">
+              <a href="https://github.com/panda-lror7l/stellive-portal/commits/main" target="_blank" rel="noopener">커밋 기록</a>
+            </p>
+          </article>
+        </li>
+
         <!-- v1.6.6 -->
         <li class="rel reveal">
           <div class="rel__rail">
             <span class="rel__dot" aria-hidden="true"></span>
-            <span class="rel__version rel__version--latest">v1.6.6</span>
+            <span class="rel__version">v1.6.6</span>
             <span class="rel__when mono">2026.12.03</span>
           </div>
           <article class="rel__card">
             <header class="rel__head">
               <h3 class="rel__title">홈 화면에 앱처럼 설치 · 내 뱃지 · 배경 효과</h3>
-              <span class="rel__tag">최신</span>
             </header>
             <p class="rel__sum">스텔 노트를 홈 화면에 앱처럼 담고, 내 기록 페이지에서 모은 뱃지를 보고, 페이지 뒤로 눈·별빛·최애 컬러를 띄워 봐요.</p>
             <ul class="rel__items">
@@ -597,7 +623,9 @@
 </footer>
 
 <script src="assets/js/data.js?v=20261203c"></script>
-<script src="assets/js/chrome.js?v=20261203t"></script>
-<script src="assets/js/admin.js?v=20261203m"></script>
+<script src="assets/js/i18n.js?v=20261203a"></script>
+<script src="assets/js/chrome.js?v=20261203u"></script>
+<script src="assets/js/admin.js?v=20261203n"></script>
+<script src="assets/js/search.js?v=20261203a"></script>
 </body>
 </html>

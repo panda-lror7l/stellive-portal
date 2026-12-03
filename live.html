@@ -40,7 +40,7 @@
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="assets/css/style.css?v=20261203t">
+<link rel="stylesheet" href="assets/css/style.css?v=20261203u">
 </head>
 <body>
 <div class="sky" aria-hidden="true">
@@ -127,6 +127,30 @@
     </div>
   </section>
 
+  <!-- ============ LIVE ALERTS ============ -->
+  <section class="section section--alt" id="notify" style="padding-top:clamp(40px,5vw,64px)">
+    <div class="wrap">
+      <header class="head reveal">
+        <p class="head__eyebrow">LIVE ALERTS</p>
+        <h2 class="head__title">방송 알림</h2>
+        <p class="head__desc">최애가 방송을 켜면 이 브라우저로 알려 드려요. 사이트를 열어 둔 동안에만 울리고, 앱을 완전히 닫으면 오지 않아요.</p>
+      </header>
+
+      <div class="alertbox reveal">
+        <div class="alertbox__row">
+          <p class="alertbox__title"><span aria-hidden="true">🔔</span>방송 알림 켜기</p>
+          <label class="switch">
+            <input type="checkbox" id="alertToggle">
+            <span class="switch__track" aria-hidden="true"></span>
+            <span class="switch__state" id="alertState">꺼짐</span>
+          </label>
+        </div>
+        <p class="alertbox__members" id="alertMembers" role="group" aria-label="알림받을 멤버"></p>
+        <p class="alertbox__note" id="alertNote">알림을 켜면 브라우저가 권한을 물어봐요.</p>
+      </div>
+    </div>
+  </section>
+
   <!-- ============ SCHEDULE ============ -->
   <section class="section section--alt" id="schedule">
     <div class="wrap">
@@ -173,8 +197,10 @@
 </footer>
 
 <script src="assets/js/data.js?v=20261203c"></script>
-<script src="assets/js/chrome.js?v=20261203t"></script>
-<script src="assets/js/admin.js?v=20261203m"></script>
-<script src="assets/js/live.js?v=20261203b"></script>
+<script src="assets/js/i18n.js?v=20261203a"></script>
+<script src="assets/js/chrome.js?v=20261203u"></script>
+<script src="assets/js/admin.js?v=20261203n"></script>
+<script src="assets/js/live.js?v=20261203c"></script>
+<script src="assets/js/search.js?v=20261203a"></script>
 </body>
 </html>

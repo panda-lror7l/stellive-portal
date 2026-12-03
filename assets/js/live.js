@@ -27,6 +27,10 @@
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg>';
 
   const pad = (n) => String(n).padStart(2, "0");
+  const T = (text) => {
+    const i18n = window.STELNOTE && window.STELNOTE.i18n;
+    return i18n && typeof i18n.t === "function" ? i18n.t(text) : text;
+  };
   const esc = (v) =>
     String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const fmtViewers = (n) => (Number(n) || 0).toLocaleString("ko-KR");
@@ -221,4 +225,84 @@
     if (document.hidden) return;
     if (Date.now() - last > 6 * 60000) refresh();
   });
+
+  /* ---------------- 방송 알림 설정 ----------------
+     chrome.js 가 알림 판단을 맡고, 이 화면은 켜고 끄기·멤버 고르기만 한다. */
+  const DATA = window.PORTAL_DATA || {};
+  const alertToggle = $("#alertToggle");
+  const alertState = $("#alertState");
+  const alertChips = $("#alertMembers");
+  const alertNote = $("#alertNote");
+
+  const alertApi = () => (window.STELNOTE && window.STELNOTE.liveAlert) || null;
+  const alertMembers = () => {
+    const list = Array.isArray(DATA.members) ? DATA.members.slice() : [];
+    if (DATA.founder) list.push(DATA.founder);
+    return list.filter((m) => m && m.id);
+  };
+
+  function paintAlert(settings) {
+    if (!alertToggle) return;
+    const conf = settings || (alertApi() ? alertApi().get() : { on: false, members: [] });
+    const state = alertApi() ? alertApi().state() : "unsupported";
+    alertToggle.checked = !!conf.on && state === "granted";
+    if (alertState) alertState.textContent = alertToggle.checked ? T("켜짐") : T("꺼짐");
+
+    if (alertChips) {
+      const all = !conf.members.length;
+      alertChips.innerHTML =
+        '<button class="alertchip alertchip--all' + (all ? " is-on" : "") + '" type="button" data-alert="all" aria-pressed="' + all + '">' +
+          '<span class="alertchip__dot" aria-hidden="true"></span>' + T("모든 멤버") + "</button>" +
+        alertMembers().map((m) => {
+          const on = conf.members.indexOf(m.id) !== -1;
+          return '<button class="alertchip' + (on ? " is-on" : "") + '" type="button" data-alert="' + m.id + '" aria-pressed="' + on + '" style="--c:' + m.color + '">' +
+            '<span class="alertchip__dot" aria-hidden="true"></span>' + (m.id === (DATA.founder || {}).id ? m.name : m.short || m.name) + "</button>";
+        }).join("");
+    }
+
+    if (alertNote) {
+      if (state === "unsupported") alertNote.textContent = T("이 브라우저는 알림을 지원하지 않아요.");
+      else if (state === "denied") alertNote.textContent = T("브라우저 알림이 꺼져 있어요. 주소창 옆 자물쇠에서 알림을 허용해 주세요.");
+      else if (!conf.on) alertNote.textContent = T("알림을 켜면 브라우저가 권한을 물어봐요.");
+      else alertNote.textContent = T("켜 두면 사이트를 여는 동안 새 방송을 60초마다 확인해요. 앱을 완전히 닫으면 알림이 오지 않아요.");
+    }
+  }
+
+  if (alertToggle && alertApi()) {
+    alertToggle.addEventListener("change", () => {
+      const api = alertApi();
+      if (!alertToggle.checked) {
+        paintAlert(api.set({ on: false, members: api.get().members }));
+        return;
+      }
+      api.request().then((state) => {
+        if (state !== "granted") {
+          paintAlert(api.set({ on: false, members: api.get().members }));
+          return;
+        }
+        const next = api.set({ on: true, members: api.get().members });
+        paintAlert(next);
+        api.checkNow();
+      });
+    });
+  }
+
+  if (alertChips && alertApi()) {
+    alertChips.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-alert]");
+      if (!btn) return;
+      const api = alertApi();
+      const conf = api.get();
+      const pick = btn.getAttribute("data-alert");
+      let list = conf.members.slice();
+      if (pick === "all") list = [];
+      else if (list.indexOf(pick) === -1) list.push(pick);
+      else list = list.filter((id) => id !== pick);
+      paintAlert(api.set({ on: conf.on, members: list }));
+    });
+  }
+
+  document.addEventListener("stelnote:alert", (e) => paintAlert(e.detail));
+  document.addEventListener("stelnote:lang", () => paintAlert());
+  paintAlert();
 })();

@@ -11,6 +11,17 @@
   const pad = (n) => String(n).padStart(2, "0");
   const DAY = 86400000;
 
+  // 언어 설정 (i18n.js). 사전에 없는 문구는 그대로 둔다.
+  const T = (text) => {
+    const i18n = window.STELNOTE && window.STELNOTE.i18n;
+    return i18n && typeof i18n.t === "function" ? i18n.t(text) : text;
+  };
+  const langOf = () => {
+    const i18n = window.STELNOTE && window.STELNOTE.i18n;
+    return i18n && typeof i18n.lang === "function" ? i18n.lang() : "ko";
+  };
+  const nameOf = (m) => (langOf() === "ko" ? m.name : m.nameEn || m.name);
+
   // 생방송 상태(ON AIR) — chrome.js 가 불러온 결과를 여기에 담아 쓴다.
   let liveMap = {};
   let openMemberId = null;
@@ -123,18 +134,30 @@
     const sorted = CENTER.slice().sort((a, b) => a.target - b.target);
     const main = sorted[0];
     activeTarget = main.target;
+    const mainMember = main.kind === "birthday" ? DATA.members.find((x) => x.id === main.memberId) : null;
+    const mainName = mainMember ? nameOf(mainMember) : main.title;
 
     const mainEl = $("#ddayMain");
     mainEl.style.setProperty("--c", main.color);
 
     const isBirthday = main.kind === "birthday";
-    $("#ddayLabel").textContent = isBirthday ? "다음 생일 · BIRTHDAY" : "다음 기념일 · ANNIVERSARY";
-    $("#ddayName").textContent = main.title;
+    $("#ddayLabel").textContent = isBirthday ? T("다음 생일 · BIRTHDAY") : T("다음 기념일 · ANNIVERSARY");
+    $("#ddayName").textContent = isBirthday ? mainName + " " + T("생일") : main.title;
     const y = main.target.getFullYear();
-    const weekday = ["일", "월", "화", "수", "목", "금", "토"][main.target.getDay()];
+    const weekdayList = langOf() === "ja"
+      ? ["日", "月", "火", "水", "木", "金", "土"]
+      : langOf() === "en"
+        ? ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+        : ["일", "월", "화", "수", "목", "금", "토"];
+    const weekday = weekdayList[main.target.getDay()];
+    const dateText = langOf() === "en"
+      ? fmtDate(main.target) + " (" + weekday + ")"
+      : langOf() === "ja"
+        ? y + "年" + (main.target.getMonth() + 1) + "月" + main.target.getDate() + "日（" + weekday + "）"
+        : fmtKD(main.target, true) + " (" + weekday + "요일)";
     const detail = isBirthday
-      ? fmtKD(main.target, true) + " (" + weekday + "요일)"
-      : y + "년 " + (y - main.originYear) + "주년 · " + fmtKD(main.target, true) + " (" + weekday + "요일)";
+      ? dateText
+      : y + (langOf() === "en" ? " · " + (y - main.originYear) + (y - main.originYear === 1 ? "st" : "th") + " anniversary · " : langOf() === "ja" ? "年・" + (y - main.originYear) + "周年・" : "년 " + (y - main.originYear) + "주년 · ") + dateText;
     $("#ddayDate").textContent = detail;
 
     const d = daysUntil(main.target);
@@ -144,12 +167,14 @@
     const next3 = sorted.slice(0, 3);
     upcomingEl.innerHTML = next3.map((it, i) => {
       const dd = daysUntil(it.target);
+      const member = it.kind === "birthday" ? DATA.members.find((x) => x.id === it.memberId) : null;
+      const label = member ? nameOf(member) + " " + T("생일") : T(it.title);
       return (
         '<li style="--c:' + it.color + '">' +
           '<span class="rank">' + pad(i + 1) + "</span>" +
           '<span class="u-dot"></span>' +
           '<span class="u-body">' +
-            '<span class="u-name">' + escapeHtml(it.title) + "</span>" +
+            '<span class="u-name">' + escapeHtml(label) + "</span>" +
             '<span class="u-date">' + fmtDate(it.target) + "</span>" +
           "</span>" +
           '<span class="u-dday">' + (dd === 0 ? "TODAY" : "D-" + dd) + "</span>" +
@@ -190,7 +215,7 @@
   setInterval(tick, 1000);
 
   /* ---------------- unit bar ---------------- */
-  (function renderUnits() {
+  function renderUnits() {
     const now = new Date();
     $("#unitbar").innerHTML = DATA.units.map((u) => {
       const t = nextAnniversary(u.date, now);
@@ -198,13 +223,14 @@
       const years = t.getFullYear() - Number(u.date.slice(0, 4));
       return (
         '<div class="unit">' +
-          '<div><div class="unit__name">' + escapeHtml(u.short) + "</div>" +
-          '<div class="unit__when">' + u.date.replace(/-/g, ".") + " · " + years + "주년</div></div>" +
+          '<div><div class="unit__name">' + escapeHtml(T(u.short)) + "</div>" +
+          '<div class="unit__when">' + u.date.replace(/-/g, ".") + " · " + years + (langOf() === "en" ? (years === 1 ? "st anniversary" : "th anniversary") : langOf() === "ja" ? "周年" : "주년") + "</div></div>" +
           '<div class="unit__dday">' + (dd === 0 ? "TODAY" : "D-" + dd) + "</div>" +
         "</div>"
       );
     }).join("");
-  })();
+  }
+  renderUnits();
 
   /* ---------------- links ---------------- */
   function renderLinks() {
@@ -248,19 +274,22 @@
   }
 
   function renderMembers(gen) {
+    currentGen = gen || "all";
     const list = gen === "all" ? members : members.filter((m) => m.gen === gen);
     $("#memberGrid").innerHTML = list.map((m) => {
       const dd = daysUntil(nextBirthday(m.birthday));
+      const display = nameOf(m);
+      const second = langOf() === "ko" ? m.nameEn : m.name;
       return (
         '<button class="mcard" type="button" style="--c:' + m.color + '" data-member="' + m.id + '" ' +
-          'aria-label="' + escapeHtml(m.name) + " 상세 보기\">" +
+          'aria-label="' + escapeHtml(display) + " 상세 보기\">" +
           '<span class="mcard__top">' +
             '<span class="mcard__gen">' + m.gen + " · " + escapeHtml(m.unit) + "</span>" +
             '<span class="mcard__dday">' + (dd === 0 ? "TODAY" : "D-" + dd) + "</span>" +
           "</span>" +
           '<span class="mcard__avatarwrap"><span class="mcard__avatar" aria-hidden="true">' + avatarInner(m) + "</span></span>" +
-          '<span class="mcard__name">' + escapeHtml(m.name) + "</span>" +
-          '<span class="mcard__en">' + escapeHtml(m.nameEn) + "</span>" +
+          '<span class="mcard__name">' + escapeHtml(display) + "</span>" +
+          '<span class="mcard__en">' + escapeHtml(second) + "</span>" +
           '<span class="mcard__meta">' + svg("cake") + " " + Number(m.birthday.slice(0, 2)) + "월 " + Number(m.birthday.slice(3)) + "일</span>" +
         "</button>"
       );
@@ -270,6 +299,7 @@
     $$(".mcard").forEach((btn) => btn.addEventListener("click", () => openMember(btn.dataset.member)));
     applyLiveCards();
   }
+  let currentGen = "all";
   renderMembers("all");
 
   $("#genFilters").addEventListener("click", (e) => {
@@ -300,8 +330,8 @@
     $("#modalAvatar").innerHTML = avatarInner(m);
     bindAvatarFallback($("#modalAvatar"));
     $("#modalBadge").textContent = m.gen + " · " + m.unit;
-    $("#modalName").textContent = m.name;
-    $("#modalEn").textContent = m.nameEn;
+    $("#modalName").textContent = nameOf(m);
+    $("#modalEn").textContent = langOf() === "ko" ? m.nameEn : m.name;
     $("#modalTag").textContent = m.tagline;
 
     const next = nextBirthday(m.birthday);
@@ -311,8 +341,11 @@
     const yearsSinceDebut = (new Date().getFullYear() - debut.getFullYear());
 
     const cells = [
-      ["생일", Number(m.birthday.slice(0, 2)) + "월 " + Number(m.birthday.slice(3)) + "일", dd === 0 ? "오늘!" : "D-" + dd],
-      ["데뷔일", m.debut.replace(/-/g, "."), days.toLocaleString("ko-KR") + "일째 · " + yearsSinceDebut + "년차"],
+      ["생일", fmtBirthdayField(m), dd === 0 ? "오늘!" : "D-" + dd],
+      ["데뷔일", m.debut.replace(/-/g, "."),
+        langOf() === "en" ? days.toLocaleString("en-US") + " days · year " + yearsSinceDebut
+          : langOf() === "ja" ? days.toLocaleString("ja-JP") + "日目・" + yearsSinceDebut + "年目"
+            : days.toLocaleString("ko-KR") + "일째 · " + yearsSinceDebut + "년차"],
       ["팬네임", m.fan || "—", ""],
       ["키", m.height || "—", ""],
       ["나이", m.age || "—", ""],
@@ -340,6 +373,13 @@
         escapeHtml(label) + "</a>"
     ).join("");
 
+    // 대표곡 바로듣기 — 뮤직 플레이어에서 이 멤버만 골라 열린다.
+    const listen = $("#modalListen");
+    if (listen) {
+      listen.href = "https://panda-lror7l.github.io/stellive-music/?member=" + encodeURIComponent(m.name);
+      listen.setAttribute("aria-label", m.name + " " + T("대표곡 듣기"));
+    }
+
     const mine = DATA.songs.filter((s) => s.artist.split("·").map((x) => x.trim()).includes(m.name));
     const orig = mine.filter((s) => s.themes.includes("original")).slice(0, 3);
     const cover = mine.filter((s) => !s.themes.includes("original")).slice(0, 2);
@@ -366,6 +406,14 @@
     document.body.style.overflow = "";
     openMemberId = null;
     if (lastFocused && lastFocused.focus) lastFocused.focus();
+  }
+
+  function fmtBirthdayField(m) {
+    const mm = Number(m.birthday.slice(0, 2));
+    const dd = Number(m.birthday.slice(3));
+    if (langOf() === "en") return ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][mm - 1] + " " + dd;
+    if (langOf() === "ja") return mm + "月" + dd + "日";
+    return mm + "월 " + dd + "일";
   }
 
   /* ---------------- live (ON AIR) ---------------- */
@@ -752,4 +800,51 @@
   // 연혁 개수 표시
   const evEl = $("#statEvents");
   if (evEl) evEl.textContent = String(DATA.timeline.length);
+
+  /* ---------------- 다른 페이지에서 넘어온 열기 요청 --------------
+     검색 결과·라이브에서 `index.html?member=tabi` / `?tl=2023-06-10` 로 들어오면
+     그 멤버 프로필이나 연혁 카드를 바로 열어 준다. */
+  function openFromUrl() {
+    let params;
+    try { params = new URLSearchParams(location.search); } catch (e) { return; }
+    const member = params.get("member");
+    const date = params.get("tl");
+    if (member) {
+      const m = DATA.members.find((x) => x.id === member);
+      if (m) {
+        const el = document.getElementById("members");
+        if (el) el.scrollIntoView({ block: "start" });
+        openMember(m.id);
+      }
+    } else if (date) {
+      setTimeout(() => flashTimeline(date), 200);
+    }
+  }
+
+  function flashTimeline(date) {
+    const list = $("#timelineList");
+    if (!list) return;
+    const card = Array.from(list.querySelectorAll(".tl")).find((li) => {
+      const el = $(".tl__date", li);
+      return el && el.textContent.replace(/\./g, "-") === date;
+    });
+    if (!card) return;
+    card.scrollIntoView({ behavior: "smooth", block: "center" });
+    card.classList.add("is-flash");
+    setTimeout(() => card.classList.remove("is-flash"), 2400);
+  }
+
+  window.STELNOTE = window.STELNOTE || {};
+  window.STELNOTE.openMember = openMember;
+  window.STELNOTE.flashTimeline = flashTimeline;
+
+  // 언어를 바꾸면 화면에 그려 둔 문구(생일 이름·카드·단위)를 다시 그린다.
+  document.addEventListener("stelnote:lang", () => {
+    renderCountdown();
+    renderMembers(currentGen);
+    renderUnits();
+    if (openMemberId) openMember(openMemberId);
+  });
+
+  openFromUrl();
 })();

@@ -221,6 +221,12 @@
       "</div>" +
       '<p class="fav-pop__label fav-pop__label--fx">배경 효과</p>' +
       '<div class="fx-pick" role="radiogroup" aria-label="배경 효과"></div>' +
+      '<p class="fav-pop__label fav-pop__label--lang">언어</p>' +
+      '<div class="lang-pick" role="group" aria-label="언어">' +
+        '<button class="lang-pick__btn" type="button" data-lang="ko" aria-pressed="false">KO</button>' +
+        '<button class="lang-pick__btn" type="button" data-lang="en" aria-pressed="false">EN</button>' +
+        '<button class="lang-pick__btn" type="button" data-lang="ja" aria-pressed="false">JA</button>' +
+      '</div>' +
       '<p class="fav-pop__label fav-pop__label--theme">최애 상징색 테마</p>' +
       '<div class="fav-pop__grid"></div>' +
       '<button class="fav-pop__reset" type="button" data-fav="">기본 테마로 되돌리기</button>';
@@ -245,6 +251,15 @@
       e.stopPropagation();
       open(pop.hidden);
     });
+    const langBox = $(".lang-pick", pop);
+    if (langBox) {
+      langBox.addEventListener("click", (e) => {
+        const pickLang = e.target.closest("[data-lang]");
+        if (!pickLang) return;
+        const i18n = window.STELNOTE && window.STELNOTE.i18n;
+        if (i18n && typeof i18n.set === "function") i18n.set(pickLang.getAttribute("data-lang"));
+      });
+    }
     pop.addEventListener("click", (e) => {
       // html 요소에도 data-fav(지금 테마)가 붙어 있어서, 창 안쪽 요소만 고른다.
       const pick = e.target.closest("[data-fav]");
@@ -971,6 +986,124 @@
   document.addEventListener("stelnote:live", (e) => paintNavLive(e.detail));
   loadLive();
 
+  /* ---------------- 방송 알림 (PWA · 브라우저 알림) ----------------
+     라이브 페이지에서 켜 둔 최애 멤버가 새로 방송을 시작하면 브라우저 알림을 띄운다.
+     사이트를 열어 둔 동안에만 60초마다 확인하고, 이미 알린 방송은 openDate 로 구분해 다시 알리지 않는다. */
+  const ALERT_KEY = "stellive-portal-live-alert";
+  const ALERT_SEEN_KEY = "stellive-portal-live-seen";
+
+  function readAlert() {
+    try {
+      const v = JSON.parse(localStorage.getItem(ALERT_KEY) || "null");
+      if (v && typeof v === "object") {
+        return { on: !!v.on, members: Array.isArray(v.members) ? v.members.filter((x) => typeof x === "string") : [] };
+      }
+    } catch (e) {}
+    return { on: false, members: [] };
+  }
+  function writeAlert(next) {
+    const value = { on: !!(next && next.on), members: (next && next.members) || [] };
+    try { localStorage.setItem(ALERT_KEY, JSON.stringify(value)); } catch (e) {}
+    document.dispatchEvent(new CustomEvent("stelnote:alert", { detail: value }));
+    return value;
+  }
+  function notificationState() {
+    if (!("Notification" in window)) return "unsupported";
+    return Notification.permission;
+  }
+  function readSeen() {
+    try {
+      const v = JSON.parse(localStorage.getItem(ALERT_SEEN_KEY) || "null");
+      if (v && typeof v === "object" && v.live && typeof v.live === "object") return v;
+    } catch (e) {}
+    return null;
+  }
+  function writeSeen(live) {
+    try { localStorage.setItem(ALERT_SEEN_KEY, JSON.stringify({ live: live, at: Date.now() })); } catch (e) {}
+  }
+
+  function alertText(row) {
+    const i18n = window.STELNOTE && window.STELNOTE.i18n;
+    const lang = i18n && typeof i18n.lang === "function" ? i18n.lang() : "ko";
+    const suffix = lang === "ja" ? " 配信開始！" : lang === "en" ? " is live!" : " 방송 시작!";
+    return "🔴 " + (row.name || "") + suffix;
+  }
+
+  function pushLiveAlert(row) {
+    const title = alertText(row);
+    const body = String(row.title || "") + (row.viewers ? " · 👀 " + Number(row.viewers).toLocaleString() : "");
+    const options = {
+      body: body,
+      icon: "assets/img/icon-192.png",
+      badge: "assets/img/icon-192.png",
+      tag: "stelnote-live-" + row.id,
+      data: { url: "live.html#onair" },
+    };
+    if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+      navigator.serviceWorker.ready
+        .then((reg) => reg.showNotification(title, options))
+        .catch(() => {
+          try { new Notification(title, options); } catch (e) {}
+        });
+      return;
+    }
+    try {
+      const n = new Notification(title, options);
+      n.onclick = function () { try { window.focus(); location.href = "live.html#onair"; } catch (e) {} };
+    } catch (e) {}
+  }
+
+  function checkLiveAlerts(payload) {
+    const settings = readAlert();
+    const live = (payload && payload.live) || [];
+    const next = {};
+    live.forEach((row) => { if (row && row.id) next[row.id] = String(row.openDate || ""); });
+
+    const prev = readSeen();
+    if (!prev) {
+      writeSeen(next);
+      return;
+    }
+    if (settings.on && notificationState() === "granted") {
+      const picked = settings.members.length ? settings.members : null;
+      live.forEach((row) => {
+        if (!row || !row.id) return;
+        if (picked && picked.indexOf(row.id) === -1) return;
+        const before = prev.live[row.id];
+        const now = String(row.openDate || "");
+        if (before === undefined || (now && before !== now)) pushLiveAlert(row);
+      });
+    }
+    writeSeen(next);
+  }
+
+  window.STELNOTE.liveAlert = {
+    get: readAlert,
+    set: writeAlert,
+    state: notificationState,
+    request: function () {
+      if (!("Notification" in window)) return Promise.resolve("unsupported");
+      if (Notification.permission !== "default") return Promise.resolve(Notification.permission);
+      return Notification.requestPermission();
+    },
+    checkNow: function (data) {
+      if (data) { checkLiveAlerts(data); return; }
+      loadLive(true).then(checkLiveAlerts);
+    },
+  };
+
+  document.addEventListener("stelnote:live", (e) => checkLiveAlerts(e.detail));
+
+  // 사이트를 열어 둔 동안 60초마다 한 번씩 새 방송을 살핀다(탭이 숨겨져 있으면 쉼).
+  (function pollLiveAlerts() {
+    setInterval(function () {
+      if (document.hidden) return;
+      if (!readAlert().on) return;
+      if (notificationState() !== "granted") return;
+      loadLive(true).catch(function () {});
+    }, 60000);
+  })();
+
   /* ---------------- nav · progress · section spy ---------------- */
   const nav = $("#nav");
   const progress = $("#progress");
@@ -1105,6 +1238,26 @@
       navigator.serviceWorker.register("sw.js").catch(function () {});
     });
   }
+
+  /* ---------------- 업데이트 기록 ?ver= 바로가기 ----------------
+     통합 검색에서 버전을 고르면 `updates.html?ver=1.7.0` 으로 오는데,
+     그 버전 카드로 이동해 잠깐 강조해 준다. */
+  (function focusRelease() {
+    let ver = "";
+    try { ver = new URLSearchParams(location.search).get("ver") || ""; } catch (e) { return; }
+    const want = ver.replace(/^v/i, "").trim();
+    if (!want) return;
+    const tag = Array.from(document.querySelectorAll(".rel__version")).find(
+      (el) => String(el.textContent || "").replace(/^v/i, "").trim() === want
+    );
+    const card = tag && tag.closest(".rel");
+    if (!card) return;
+    setTimeout(function () {
+      card.scrollIntoView({ behavior: "smooth", block: "center" });
+      card.classList.add("is-flash");
+      setTimeout(function () { card.classList.remove("is-flash"); }, 2400);
+    }, 160);
+  })();
 
   /* ---------------- utils ---------------- */
   function debounce(fn, ms) {

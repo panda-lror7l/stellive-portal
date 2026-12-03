@@ -37,7 +37,7 @@
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
 
   const emptyNav = () => Object.assign({}, NAV_DEFAULT);
-  let site = { nav: emptyNav(), recordsTitle: NAV_DEFAULT.records, noticeEnabled: false, noticeText: "" };
+  let site = { nav: emptyNav(), recordsTitle: NAV_DEFAULT.records, noticeEnabled: false, noticeText: "", noticeSource: "admin", noticeUpdatedAt: "" };
   let adminBtn = null;
   let modal = null;
   let verifying = false;
@@ -61,6 +61,8 @@
       site.recordsTitle = site.nav.records;
       if (typeof next.noticeEnabled === "boolean") site.noticeEnabled = next.noticeEnabled;
       if (typeof next.noticeText === "string") site.noticeText = next.noticeText;
+      if (next.noticeSource === "notion" || next.noticeSource === "admin") site.noticeSource = next.noticeSource;
+      if (typeof next.noticeUpdatedAt === "string") site.noticeUpdatedAt = next.noticeUpdatedAt;
     }
     const api = window.STELNOTE;
     if (api && typeof api.applySiteConfig === "function") {
@@ -284,6 +286,25 @@
               '<small class="admin-count"><b id="adminNoticeCount">0</b> / ' + MAX_NOTICE + "자</small>" +
             "</div>" +
           "</fieldset>" +
+          '<fieldset class="admin-set"><legend>공지 출처</legend>' +
+            '<div class="notice-src">' +
+              '<span class="notice-src__badge" id="noticeSrcBadge">왕관 패널</span>' +
+              '<span class="notice-src__time" id="noticeSrcTime"></span>' +
+            "</div>" +
+            '<label class="admin-check"><input id="adminNoticeNotion" type="checkbox"><span>노션 안내 가이드의 ‘📢 사이트 공지’ 콜아웃에서 가져오기</span></label>' +
+            '<div class="sys-actions" style="margin-top:10px">' +
+              '<button class="sys-btn" type="button" id="adminNoticePull">노션에서 지금 가져오기</button>' +
+            "</div>" +
+            '<small class="admin-note">노션을 고르면 콜아웃 문구가 2분 안에 사이트 공지로 반영돼요. 콜아웃이 없으면 위에 저장한 문구를 그대로 써요.</small>' +
+          "</fieldset>" +
+          '<fieldset class="admin-set"><legend>시스템 상태</legend>' +
+            '<div class="sysgrid" id="sysGrid"></div>' +
+            '<div class="sys-actions">' +
+              '<button class="sys-btn" type="button" id="sysRefresh">상태 새로고침</button>' +
+              '<button class="sys-btn" type="button" id="sysWebhook">디스코드 웹훅 테스트</button>' +
+            "</div>" +
+            '<p class="sys-note" id="sysNote"></p>' +
+          "</fieldset>" +
           '<p class="admin-msg" id="adminMsg" role="status" aria-live="polite"></p>' +
           '<div class="admin-actions">' +
             '<button class="admin-save" type="submit">저장</button>' +
@@ -313,6 +334,7 @@
         nav: nav,
         noticeEnabled: $("#adminNoticeOn", wrap).checked,
         noticeText: $("#adminNoticeText", wrap).value,
+        noticeSource: $("#adminNoticeNotion", wrap).checked ? "notion" : "admin",
       });
     });
     $("#adminReset", wrap).addEventListener("click", () => saveConfig({ reset: true }));
@@ -339,6 +361,14 @@
       });
     }
     $("#statRefresh", wrap).addEventListener("click", loadStats);
+    $("#sysRefresh", wrap).addEventListener("click", loadSystemStatus);
+    const pullBtn = $("#adminNoticePull", wrap);
+    if (pullBtn) pullBtn.addEventListener("click", pullNotionNotice);
+    const hookBtn = $("#sysWebhook", wrap);
+    if (hookBtn) hookBtn.addEventListener("click", testWebhook);
+    $("#adminNoticeNotion", wrap).addEventListener("change", (e) => {
+      setNoticeSourceBadge(e.target.checked ? "notion" : "admin", "");
+    });
     $("#adminNoticeText", wrap).addEventListener("input", (e) => {
       $("#adminNoticeCount", wrap).textContent = String(e.target.value.length);
     });
@@ -415,7 +445,165 @@
     $("#adminNoticeText", modal).value = site.noticeText || "";
     $("#adminNoticeText", modal).disabled = !site.noticeEnabled;
     $("#adminNoticeCount", modal).textContent = String((site.noticeText || "").length);
+    $("#adminNoticeNotion", modal).checked = site.noticeSource === "notion";
+    setNoticeSourceBadge(site.noticeSource, site.noticeUpdatedAt);
     setMsg("");
+  }
+
+  function setNoticeSourceBadge(source, updatedAt) {
+    if (!modal) return;
+    const badge = $("#noticeSrcBadge", modal);
+    const time = $("#noticeSrcTime", modal);
+    if (badge) {
+      const notion = source === "notion";
+      badge.textContent = notion ? "노션 콜아웃" : "왕관 패널";
+      badge.className = "notice-src__badge" + (notion ? " is-notion" : "");
+    }
+    if (time) {
+      time.textContent = updatedAt ? "마지막 변경 " + String(updatedAt).slice(0, 16).replace("T", " ") : "";
+    }
+  }
+
+  // 노션 가이드의 '📢 사이트 공지' 콜아웃을 지금 읽어 온다. 읽은 문구는 아래 입력칸에 바로 넣어 준다.
+  function pullNotionNotice() {
+    const token = adminToken();
+    if (!token) { setMsg("치지직 로그인이 필요해요.", "error"); return; }
+    const btn = $("#adminNoticePull", modal);
+    if (btn) btn.disabled = true;
+    setMsg("노션에서 공지를 읽는 중…");
+    fetch(API + "/api/admin/notice-pull", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + token },
+      cache: "no-store",
+    })
+      .then((res) => res.json().then((data) => ({ res: res, data: data })).catch(() => ({ res: res, data: null })))
+      .then((out) => {
+        if (out.res.status === 401) {
+          setMsg("관리자 로그인이 만료됐어요. 치지직으로 다시 로그인해 주세요.", "error");
+          return;
+        }
+        const d = out.data || {};
+        if (!out.res.ok || !d.ok) {
+          setMsg("노션을 읽지 못했어요. 가이드 페이지가 통합에 연결되어 있는지 확인해 주세요.", "error");
+          return;
+        }
+        if (!d.found) {
+          setMsg("‘📢 사이트 공지’ 콜아웃을 찾지 못했어요. 가이드 맨 위에 ‘📢 사이트 공지: (문구)’ 형식으로 한 줄 넣어 주세요.", "error");
+          return;
+        }
+        $("#adminNoticeText", modal).value = d.text || "";
+        $("#adminNoticeCount", modal).textContent = String((d.text || "").length);
+        $("#adminNoticeOn", modal).checked = true;
+        $("#adminNoticeText", modal).disabled = false;
+        $("#adminNoticeNotion", modal).checked = true;
+        setNoticeSourceBadge("notion", d.pageEditedAt || d.fetchedAt || "");
+        setMsg("노션 공지를 가져왔어요. 저장을 누르면 이 문구로 적용돼요.", "ok");
+      })
+      .catch(() => setMsg("연결이 불안정해요. 다시 시도해 주세요.", "error"))
+      .then(() => { if (btn) btn.disabled = false; });
+  }
+
+  /* ---------------- 시스템 상태 ---------------- */
+
+  function sysBadge(kind, text) {
+    return '<span class="sysbadge' + (kind ? " is-" + kind : "") + '">' + text + "</span>";
+  }
+
+  function agoText(mins) {
+    if (mins === null || mins === undefined || !isFinite(mins)) return "기록 없음";
+    if (mins < 1) return "방금";
+    if (mins < 60) return mins + "분 전";
+    const h = Math.floor(mins / 60);
+    if (h < 24) return h + "시간 " + (mins % 60) + "분 전";
+    return Math.floor(h / 24) + "일 전";
+  }
+
+  function runBadge(run) {
+    if (!run) return sysBadge("off", "기록 없음");
+    if (run.status !== "completed") return sysBadge("wait", run.status === "in_progress" ? "진행 중" : "대기");
+    if (run.conclusion === "success") return sysBadge("ok", "성공");
+    if (run.conclusion === "cancelled") return sysBadge("wait", "취소");
+    return sysBadge("off", "실패");
+  }
+
+  function loadSystemStatus() {
+    if (!modal) return;
+    const token = adminToken();
+    const grid = $("#sysGrid", modal);
+    const note = $("#sysNote", modal);
+    const btn = $("#sysRefresh", modal);
+    if (!token) { if (grid) grid.innerHTML = ""; if (note) note.textContent = "치지직 로그인이 필요해요."; return; }
+    if (btn) btn.disabled = true;
+    if (note) note.textContent = "상태를 확인하는 중…";
+    fetch(API + "/api/admin/system-status", {
+      headers: { Authorization: "Bearer " + token },
+      cache: "no-store",
+    })
+      .then((res) => res.json().then((data) => ({ res: res, data: data })).catch(() => ({ res: res, data: null })))
+      .then((out) => {
+        if (out.res.status === 401) {
+          if (note) note.textContent = "관리자 로그인이 만료됐어요. 치지직으로 다시 로그인해 주세요.";
+          return;
+        }
+        const d = out.data || {};
+        if (!out.res.ok || !d.ok && !(d.actions || []).length) {
+          if (note) note.textContent = "상태를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.";
+          return;
+        }
+        const rows = [];
+        const cron = d.cron || {};
+        rows.push(
+          '<div class="sysrow"><span class="sysrow__name">' + escapeText(cron.name || "일정 캘린더 크론") +
+            "<small>" + escapeText(cron.lastRunAt ? "마지막 실행 " + agoText(cron.minutesAgo) : "실행 기록 없음") + "</small></span>" +
+            (cron.state === "ok" ? sysBadge("ok", "정상") : cron.state === "late" ? sysBadge("late", "지연") : sysBadge("wait", "모름")) +
+          "</div>"
+        );
+        (d.actions || []).forEach((a) => {
+          const run = a.run || null;
+          rows.push(
+            '<div class="sysrow"><span class="sysrow__name">' + escapeText(a.label || a.repo) +
+              "<small>" + escapeText(a.repo + (run ? " · " + agoText(run.minutesAgo) : " · 기록 없음")) + "</small></span>" +
+              runBadge(run) +
+            "</div>"
+          );
+        });
+        const w = d.worker || {};
+        const link = (on, label) => '<div class="sysrow"><span class="sysrow__name">' + label + "</span>" + (on ? sysBadge("ok", "연결됨") : sysBadge("off", "미설정")) + "</div>";
+        rows.push(link(w.kv, "KV 저장소"));
+        rows.push(link(w.stats, "접속 통계(DO)"));
+        rows.push(link(w.discord, "디스코드 웹훅"));
+        rows.push(link(w.notion, "노션 토큰"));
+        rows.push(link(w.githubHook, "GitHub 웹훅 비밀"));
+        if (grid) grid.innerHTML = rows.join("");
+        if (note) note.textContent = "Worker v" + (w.version || "?") + " · " + (d.cached ? "2분 캐시" : "방금 확인") + (d.checkedAt ? " · " + String(d.checkedAt).slice(11, 16) + " KST" : "");
+      })
+      .catch(() => { if (note) note.textContent = "연결이 불안정해요. 새로고침을 눌러 주세요."; })
+      .then(() => { if (btn) btn.disabled = false; });
+  }
+
+  function testWebhook() {
+    const token = adminToken();
+    if (!token) { setMsg("치지직 로그인이 필요해요.", "error"); return; }
+    const btn = $("#sysWebhook", modal);
+    if (btn) btn.disabled = true;
+    setMsg("디스코드로 시험 알림을 보내는 중…");
+    fetch(API + "/api/admin/test-webhook", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + token },
+      cache: "no-store",
+    })
+      .then((res) => res.json().then((data) => ({ res: res, data: data })).catch(() => ({ res: res, data: null })))
+      .then((out) => {
+        if (out.res.ok && out.data && out.data.ok) setMsg("디스코드로 시험 알림을 보냈어요. 채널을 확인해 보세요.", "ok");
+        else if (out.data && out.data.error === "no_webhook") setMsg("디스코드 웹훅이 설정되지 않았어요.", "error");
+        else setMsg("시험 알림을 보내지 못했어요. 잠시 뒤 다시 시도해 주세요.", "error");
+      })
+      .catch(() => setMsg("연결이 불안정해요. 다시 시도해 주세요.", "error"))
+      .then(() => { if (btn) btn.disabled = false; });
+  }
+
+  function escapeText(v) {
+    return String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
 
   function setMsg(text, kind) {
@@ -439,6 +627,7 @@
     if (!modal) buildPanel();
     fillForm();
     loadStats();
+    loadSystemStatus();
     modal.hidden = false;
     document.body.classList.add("admin-open");
     if (adminBtn) adminBtn.setAttribute("aria-expanded", "true");

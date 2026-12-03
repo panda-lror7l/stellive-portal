@@ -3,7 +3,7 @@
    같은 사이트의 정적 파일만 캐시하고, 로그인·기록 API(stelnote-auth · /api/*)는
    캐시하지 않고 항상 네트워크로 보낸다. */
 
-const VERSION = "1.6.6";
+const VERSION = "1.7.0";
 const CACHE = "stelnote-static-" + VERSION;
 const PRECACHE = [
   "./",
@@ -14,11 +14,13 @@ const PRECACHE = [
   "manifest.webmanifest",
   "assets/css/style.css",
   "assets/js/data.js",
+  "assets/js/i18n.js",
   "assets/js/chrome.js",
   "assets/js/admin.js",
   "assets/js/app.js",
   "assets/js/live.js",
   "assets/js/records.js",
+  "assets/js/search.js",
   "assets/img/icon-192.png",
   "assets/img/icon-512.png",
   "assets/img/apple-touch-icon.png"
@@ -98,4 +100,20 @@ self.addEventListener("fetch", (event) => {
     return;
   }
   event.respondWith(staleWhileRevalidate(req));
+});
+
+/* 방송 알림을 누르면 라이브 페이지의 ON AIR 칸으로 이동한다. */
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const target = (event.notification.data && event.notification.data.url) || "live.html#onair";
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      const here = list.find((c) => c.url.indexOf(self.registration.scope) === 0);
+      if (here) {
+        here.navigate(self.registration.scope + target).catch(() => {});
+        return here.focus().catch(() => {});
+      }
+      return self.clients.openWindow(self.registration.scope + target);
+    })
+  );
 });

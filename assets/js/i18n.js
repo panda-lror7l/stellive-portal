@@ -1,0 +1,409 @@
+/* =========================================================
+   STELNOTE (스텔 노트) — i18n.js
+   한국어 / English / 日本語 문구 전환
+   화면에 이미 있는 한국어 문구를 사전에서 찾아 바꾼다.
+   사전에 없는 문구(사용자가 바꾼 메뉴 이름, 공지, 멤버 소개, 방송 제목)는 그대로 둔다.
+   ========================================================= */
+(function () {
+  "use strict";
+
+  const KEY = "stellive-portal-lang";
+  const LANGS = ["ko", "en", "ja"];
+
+  // "한국어": [English, 日本語]
+  const DICT = {
+    /* 상단 메뉴 · 헤더 */
+    "링크": ["Links", "リンク"],
+    "멤버": ["Members", "メンバー"],
+    "연혁": ["History", "沿革"],
+    "라이브": ["Live", "ライブ"],
+    "내 스텔라이브 기록": ["My StelLive record", "マイSTELLIVE記録"],
+    "추천곡": ["Today's track", "おすすめ曲"],
+    "업데이트": ["Updates", "更新"],
+    "업데이트 기록": ["Changelog", "更新履歴"],
+    "치지직 로그인": ["Sign in with CHZZK", "CHZZKでログイン"],
+    "꾸미기": ["Decorate", "きせかえ"],
+    "꾸미기 — 배경 효과 · 최애 상징색": ["Decorate — background & favorite color", "きせかえ — 背景・推しカラー"],
+    "배경 효과": ["Background effect", "背景エフェクト"],
+    "배경 효과와 최애 상징색을 여기서 바꿔요. 고른 값은 이 브라우저에 남아요.": [
+      "Change the background effect and your favorite member's color here. Choices stay in this browser.",
+      "背景エフェクトと推しカラーはここで変更。選んだ設定はこのブラウザに保存されます。"
+    ],
+    "최애 상징색 테마": ["Favorite color theme", "推しカラーテーマ"],
+    "기본 테마로 되돌리기": ["Back to the default theme", "デフォルトに戻す"],
+    "끄기": ["Off", "オフ"],
+    "눈": ["Snow", "雪"],
+    "별빛": ["Starlight", "星あかり"],
+    "최애 컬러": ["Favorite color", "推しカラー"],
+    "언어": ["Language", "言語"],
+
+    /* 히어로 */
+    "비공식 팬 제작 노트 · UNOFFICIAL FAN PROJECT": [
+      "Unofficial fan-made note · UNOFFICIAL FAN PROJECT",
+      "非公式ファンメイドノート · UNOFFICIAL FAN PROJECT"
+    ],
+    "스텔라이브 14명의 생일과 기념일을": [
+      "Every birthday and anniversary of STELLIVE's 14 members,",
+      "STELLIVE 14人の誕生日と記念日を"
+    ],
+    "1초 단위": ["to the second", "1秒単位"],
+    "로 세고, 2022년부터의 발자취는 한 페이지에.": [
+      "counted down, and their footsteps since 2022 on one page.",
+      "で数え、2022年からの歩みを1ページに。"
+    ],
+    "공식 채널도 포함되어 있어요!": ["Official channels are here too!", "公式チャンネルもまとめて！"],
+    "웹사이트 제작자가 만든 도구도 여기서 바로!": [
+      "Fan tools made by the site's creator, right here!",
+      "サイト制作者のファンツールもここから！"
+    ],
+    "다음 별의 날 보기": ["See the next star day", "次の星の日を見る"],
+    "멤버 도감 열기": ["Open the member archive", "メンバー図鑑を開く"],
+    "활동 멤버": ["Active members", "活動メンバー"],
+    "기수": ["Generations", "期"],
+    "공식 영상 곡": ["Official songs", "公式楽曲"],
+    "연혁 기록": ["History entries", "沿革の記録"],
+    "만든 날짜": ["Made on", "制作日"],
+
+    /* D-DAY */
+    "다음 별의 날까지": ["Until the next star day", "次の星の日まで"],
+    "멤버 생일과 기수 기념일을 1초마다 다시 계산해요. 시간은 접속한 기기의 현지 시각 기준입니다.": [
+      "Birthdays and debut anniversaries, recalculated every second in your device's local time.",
+      "メンバーの誕生日と期の記念日を1秒ごとに計算。時刻は端末の現地時間が基準です。"
+    ],
+    "가장 가까운 일정": ["Next up", "いちばん近い予定"],
+    "일": ["d", "日"],
+    "시간": ["h", "時間"],
+    "분": ["m", "分"],
+    "초": ["s", "秒"],
+    "올해의 별자리": ["This year's constellation", "今年の星座"],
+    "다음 차례 TOP 3": ["Next up · TOP 3", "次の予定 TOP 3"],
+    "생일은 매년, 기념일은 데뷔일·설립 날 기준으로 자동 반복돼요.": [
+      "Birthdays repeat every year; anniversaries follow debut and founding dates.",
+      "誕生日は毎年、記念日はデビュー日・設立日を基準に繰り返します。"
+    ],
+    "다음 생일 · BIRTHDAY": ["Next birthday · BIRTHDAY", "次の誕生日 · BIRTHDAY"],
+    "다음 기념일 · ANNIVERSARY": ["Next anniversary · ANNIVERSARY", "次の記念日 · ANNIVERSARY"],
+    "생일": ["Birthday", "誕生日"],
+    "오늘은 그 날!": ["It's today!", "今日です！"],
+
+    /* 링크 */
+    "올인원 링크 허브": ["All-in-one link hub", "オールインワン・リンクハブ"],
+    "시작페이지처럼 쓰세요. 공식 채널과 제작자가 만든 도구를 원클릭으로.": [
+      "Use it as a start page — official channels and creator-made tools in one click.",
+      "スタートページのように。公式チャンネルと制作者のツールをワンクリックで。"
+    ],
+    "공식 채널": ["Official channels", "公式チャンネル"],
+    "웹사이트 제작자가 만든 도구": ["Tools by the site's creator", "サイト制作者のツール"],
+
+    /* 멤버 */
+    "멤버 도감": ["Member archive", "メンバー図鑑"],
+    "공식 프로필 기준 14명. 카드를 누르면 생일·데뷔일·상징색·공식 채널과 대표곡까지 열려요.": [
+      "14 members from the official profiles. Tap a card for birthday, debut date, signature color, channels and songs.",
+      "公式プロフィール準拠の14人。カードを押すと誕生日・デビュー日・推しカラー・公式チャンネル・代表曲が開きます。"
+    ],
+    "전체": ["All", "すべて"],
+    "1기": ["Gen 1", "1期"],
+    "2기": ["Gen 2", "2期"],
+    "3기": ["Gen 3", "3期"],
+    "4기": ["Gen 4", "4期"],
+    "해당 기수의 멤버가 없어요.": ["No members in this generation.", "この期のメンバーはいません。"],
+    "※ 설립자 강지(사장님)는 스텔라이브를 세운 대표로, 위 14명 멤버에는 포함되지 않습니다. 졸업한 아이리 칸나는 연혁에 기록했어요. 사진은 스텔라이브 공식 프로필 이미지를 비영리 팬 목적으로 옮겨 담았어요.": [
+      "※ Founder Gangji (the CEO) leads STELLIVE and is not one of the 14 members above. Graduated Iiri Kanna is kept in the history. Photos are official STELLIVE profile images used for a non-profit fan purpose.",
+      "※ 設立者のガンジ（社長）はSTELLIVEを立ち上げた代表で、上の14人には含まれません。卒業したアイリ・カンナは沿革に残しています。写真はSTELLIVE公式プロフィール画像を非営利のファン目的で使用しています。"
+    ],
+
+    /* 연혁 */
+    "스텔라이브 연혁": ["STELLIVE history", "STELLIVE 沿革"],
+    "2022년 스텔라이브 설립 날부터 4기 데뷔까지. 공식 공지와 위키백과를 교차 확인한 날짜만 담았어요.": [
+      "From STELLIVE's founding in 2022 to the Gen 4 debut — only dates cross-checked against official notices and Wikipedia.",
+      "2022年のSTELLIVE設立から4期デビューまで。公式告知とWikipediaで確認できた日付だけを載せています。"
+    ],
+    "데뷔 · 기수": ["Debut · generations", "デビュー・期"],
+    "음원 · 콘서트": ["Releases · concerts", "音源・コンサート"],
+    "주요 이벤트": ["Events", "主なイベント"],
+    "조건에 맞는 기록이 없어요. 필터를 바꿔 보세요.": ["No entries match. Try another filter.", "条件に合う記録がありません。フィルターを変えてみてください。"],
+    "※ 날짜는 공식 공지·공식 음원 페이지·KINTEX 행사 안내와 한국어 위키백과를 대조해 정리했습니다. 원문은 각 카드의 출처 링크에서 확인할 수 있어요.": [
+      "※ Dates are cross-checked against official notices, official music pages, KINTEX event guides and Korean Wikipedia. Each card links to its source.",
+      "※ 日付は公式告知・公式音源ページ・KINTEX案内・韓国語Wikipediaを照合して整理しました。原文は各カードの出典リンクで確認できます。"
+    ],
+
+    /* 추천곡 */
+    "오늘의 추천곡": ["Today's track", "今日のおすすめ曲"],
+    "공식 유튜브에 실제로 올라온 76곡 중에서 골라요. 재생은 유튜브 공식 플레이어로 연결됩니다.": [
+      "Picked from 76 songs actually published on the official YouTube channel. Playback uses the official YouTube player.",
+      "公式YouTubeに実際に上がっている76曲から選びます。再生はYouTube公式プレーヤーで行われます。"
+    ],
+    "눌러서 재생": ["Tap to play", "タップで再生"],
+    "다른 곡 뽑기": ["Pick another", "別の曲を引く"],
+    "유튜브에서 열기": ["Open on YouTube", "YouTubeで開く"],
+    "총 76곡": ["76 songs in total", "全76曲"],
+    "테마·멤버별로 골라 듣고 싶다면": ["To listen by theme or member,", "テーマ・メンバー別に聴きたいなら"],
+    "뮤직 플레이어": ["the music player", "ミュージックプレーヤー"],
+    "에서 이어서 들어 보세요.": ["is right here.", "でどうぞ。"],
+
+    /* 푸터 */
+    "비공식 팬 제작 노트 · 만든 날짜": ["Unofficial fan-made note · Made on", "非公式ファンメイドノート・制作日"],
+    "비공식 프로젝트입니다.": ["This is an unofficial project.", "非公式プロジェクトです。"],
+    "스텔라이브 및 각 원저작자와 제휴 관계가 없습니다.": ["It is not affiliated with STELLIVE or any original author.", "STELLIVEおよび各原著作者と提携関係はありません。"],
+    "멤버 프로필 사진은 스텔라이브 공식 프로필 이미지를 비영리 팬 목적으로 인용한 것으로, 멤버 정보·사진·일정·곡의 모든 권리는 스텔라이브(STELLIVE)와 원저작자에게 있습니다.": [
+      "Member photos quote official STELLIVE profile images for a non-profit fan purpose; all rights to member information, photos, schedules and songs belong to STELLIVE and the original authors.",
+      "メンバー写真はSTELLIVE公式プロフィール画像を非営利のファン目的で引用したもので、メンバー情報・写真・日程・楽曲のすべての権利はSTELLIVEと原著作者にあります。"
+    ],
+    "정보의 원문은 항상": ["Always check the original at", "情報の原文はいつも"],
+    "공지에서 확인해 주세요.": ["notices.", "のお知らせでご確認ください。"],
+    "커스텀 라이선스": ["Custom license", "カスタムライセンス"],
+    "제작자가 만든 도구 모음": ["Creator's tool collection", "制作者のツール集"],
+    "2차 창작 가이드라인": ["Fan-work guidelines", "二次創作ガイドライン"],
+
+    /* 멤버 프로필 창 */
+    "데뷔일": ["Debut", "デビュー日"],
+    "팬네임": ["Fandom", "ファンネーム"],
+    "키": ["Height", "身長"],
+    "나이": ["Age", "年齢"],
+    "캐릭터 원화": ["Character design", "キャラ原画"],
+    "상징색": ["Signature color", "シグネチャーカラー"],
+    "복사": ["Copy", "コピー"],
+    "대표곡": ["Signature songs", "代表曲"],
+    "공식 유튜브": ["Official YouTube", "公式YouTube"],
+    "대표곡 듣기": ["Listen to their songs", "代表曲を聴く"],
+    "공식 프로필": ["Official profile", "公式プロフィール"],
+    "상징색은 공식 프로필 페이지의 포인트 컬러에서 가져왔어요.": [
+      "The signature color comes from the point color on the official profile page.",
+      "推しカラーは公式プロフィールページのポイントカラーから取得しています。"
+    ],
+    "공식 유튜브 채널에서 보기": ["Watch on the official YouTube channel", "公式YouTubeチャンネルで見る"],
+    "누르면 로그아웃": ["Tap to sign out", "押すとログアウト"],
+    "내 치지직 기록": ["My CHZZK record", "CHZZKの記録"],
+
+    /* 라이브 페이지 */
+    "LIVE NOW · 실시간 생방송": ["LIVE NOW · live right now", "LIVE NOW · リアルタイム配信"],
+    "지금, ": ["Right now, ", "いま、"],
+    "스텔라이브": ["STELLIVE", "STELLIVE"],
+    "활동 멤버 14명과 설립자 강지의 치지직 채널을 30초마다 살펴보고, 지금 켜져 있는 방송과 확정된 방송 일정을 한 페이지에 모았어요. 보고 싶은 방송은 눌러서 바로 치지직으로.": [
+      "We check the CHZZK channels of the 14 active members and founder Gangji every 30 seconds, with what is on air now and confirmed schedules on one page. Tap a stream to open it on CHZZK.",
+      "活動メンバー14人と設立者ガンジのCHZZKチャンネルを30秒ごとに確認し、いま配信中の番組と確定スケジュールを1ページにまとめました。見たい配信は押すとすぐCHZZKで開きます。"
+    ],
+    "새로고침": ["Refresh", "更新"],
+    "지금 생방송": ["On air now", "いま配信中"],
+    "치지직 채널 상태를 직접 확인한 결과예요. 새로고침을 누르면 바로 다시 확인해요.": [
+      "Checked directly on CHZZK. Press refresh to check again right away.",
+      "CHZZKのチャンネル状態を直接確認した結果です。更新を押すとすぐ再確認します。"
+    ],
+    "지금은 쉬는 시간": ["Taking a break", "休憩中"],
+    "켜져 있는 방송이 없어요. 방송이 시작되면 이 자리에 바로 올라와요.": [
+      "No stream is on right now. It will appear here the moment it starts.",
+      "いま配信中の番組はありません。始まるとここにすぐ表示されます。"
+    ],
+    "아래 확정 일정도 확인해 보세요.": ["Check the confirmed schedule below too.", "下の確定スケジュールもどうぞ。"],
+    "확정 방송 일정": ["Confirmed schedule", "確定スケジュール"],
+    "오늘부터 2주 안에 확정된 방송만 모았어요. 휴방·졸업자 일정은 빼고 최대 12건.": [
+      "Only broadcasts confirmed within two weeks from today — no days off or graduated members, up to 12.",
+      "今日から2週間以内に確定した配信だけ。休配・卒業生の予定は除き、最大12件。"
+    ],
+    "확정된 일정을 불러오는 중…": ["Loading confirmed schedules…", "確定スケジュールを読み込み中…"],
+    "오늘": ["Today", "今日"],
+    "내일": ["Tomorrow", "明日"],
+    "예정": ["Upcoming", "予定"],
+    "생방송 상태를 불러오지 못했어요. 잠시 뒤": ["Couldn't load live status. Please press", "配信状況を読み込めませんでした。しばらくして"],
+    "을 눌러 주세요.": ["in a moment.", "を押してください。"],
+    "※ 생방송 상태는 치지직 공개 API, 일정은": ["※ Live status comes from the public CHZZK API and schedules from", "※ 配信状況はCHZZK公開API、日程は"],
+    "에 올라온 확정 일정을 30초 캐시로 받아 옵니다. 방송 시간은 사정에 따라 바뀔 수 있으니 공식 공지를 함께 확인해 주세요. 이 페이지는 스텔라이브와 제휴하지 않은 비공식 팬 페이지입니다.": [
+      "confirmed schedules, cached for 30 seconds. Times can change — check the official notices too. This is an unofficial fan page, not affiliated with STELLIVE.",
+      "に掲載された確定スケジュールを30秒キャッシュで取得しています。配信時間は変更されることがあるため公式告知もご確認ください。このページはSTELLIVEと提携していない非公式ファンページです。"
+    ],
+
+    /* 방송 알림 */
+    "방송 알림": ["Live alerts", "配信通知"],
+    "방송 알림 켜기": ["Turn on live alerts", "配信通知をオン"],
+    "최애가 방송을 켜면 이 브라우저로 알려 드려요. 사이트를 열어 둔 동안에만 울리고, 앱을 완전히 닫으면 오지 않아요.": [
+      "Get a browser alert when a member you picked goes live. It rings only while a StelNote page is open; with the app fully closed it can't arrive.",
+      "推しが配信を始めたらこのブラウザでお知らせします。サイトを開いている間だけ鳴り、アプリを完全に閉じていると届きません。"
+    ],
+    "알림받을 멤버": ["Members to alert", "通知するメンバー"],
+    "모든 멤버": ["All members", "全メンバー"],
+    "모두 해제": ["Clear all", "すべて解除"],
+    "브라우저 알림이 꺼져 있어요. 주소창 옆 자물쇠에서 알림을 허용해 주세요.": [
+      "Browser notifications are blocked. Allow notifications from the lock icon next to the address bar.",
+      "ブラウザの通知がブロックされています。アドレスバー横の鍵アイコンから通知を許可してください。"
+    ],
+    "알림을 켜면 브라우저가 권한을 물어봐요.": ["Turning it on asks the browser for permission.", "オンにするとブラウザが許可を尋ねます。"],
+    "켜 두면 사이트를 여는 동안 새 방송을 60초마다 확인해요. 앱을 완전히 닫으면 알림이 오지 않아요.": [
+      "While a StelNote page is open we check for new streams every 60 seconds. With the app fully closed, alerts can't arrive.",
+      "サイトを開いている間は60秒ごとに新しい配信を確認します。アプリを完全に閉じていると通知は届きません。"
+    ],
+    "이 브라우저는 알림을 지원하지 않아요.": ["This browser doesn't support notifications.", "このブラウザは通知に対応していません。"],
+    "켜짐": ["On", "オン"],
+    "꺼짐": ["Off", "オフ"],
+    "지금 켜져 있는 방송": ["On air now", "いま配信中"],
+
+    /* 내 기록 페이지 */
+    "내 치지직 계정으로 스텔라이브 15명(활동 멤버 14명 + 설립자 강지)을": [
+      "With your CHZZK account: when you started following STELLIVE's 15 channels (14 members + founder Gangji),",
+      "CHZZKアカウントでSTELLIVE 15人（活動メンバー14人＋設立者ガンジ）を"
+    ],
+    "언제부터 팔로우했는지, 구독은 몇 개월째인지 한 페이지에 모았어요.": [
+      "and how many months you've been subscribed — all on one page.",
+      "いつからフォローしたか、サブスクは何か月目かを1ページにまとめました。"
+    ],
+    "오래 좋아한 순서대로 줄을 세워 볼 수도 있어요.": ["You can sort by how long you've liked them.", "長く応援している順に並べることもできます。"],
+    "정렬": ["Sort", "並び替え"],
+    "오래 팔로우한 순": ["Longest followed", "フォローが長い順"],
+    "최근 팔로우한 순": ["Recently followed", "最近フォローした順"],
+    "구독 많은 순": ["Most subscribed", "サブスクが多い順"],
+    "기본 순서": ["Default order", "基本順"],
+    "팔로우 중인 멤버": ["Members you follow", "フォロー中のメンバー"],
+    "구독 중인 멤버": ["Members you subscribe", "サブスク中のメンバー"],
+    "가장 오래 팔로우한 멤버": ["Longest-followed member", "いちばん長くフォローしている人"],
+    "내 뱃지 · 마일스톤": ["My badges · milestones", "マイバッジ・マイルストーン"],
+    "치지직으로 로그인하면 내 기록이 보여요": ["Sign in with CHZZK to see your record", "CHZZKでログインすると記録が表示されます"],
+    "다시 시도": ["Try again", "再試行"],
+    "기록을 불러오지 못했어요": ["Couldn't load your record", "記録を読み込めませんでした"],
+
+    /* 업데이트 페이지 */
+    "스텔 노트가": ["The record of", "StelNoteが"],
+    "자라온 기록": ["how StelNote grew", "育ってきた記録"],
+    "버전별 업데이트": ["Updates by version", "バージョン別アップデート"],
+    "최신": ["Latest", "最新"],
+    "신규": ["New", "新規"],
+    "개선": ["Improved", "改善"],
+    "수정": ["Fixed", "修正"],
+    "문구": ["Copy", "文言"],
+    "커밋 기록": ["Commit history", "コミット履歴"],
+    "커밋 기록 보기": ["View commit history", "コミット履歴を見る"],
+    "스텔 노트 메인으로": ["Back to StelNote", "StelNoteメインへ"],
+    "만들기로 마음먹은 날": ["The day it was decided", "作りたいと思った日"],
+    "스텔 노트를 처음 만든 날": ["The day StelNote was first made", "StelNoteを初めて作った日"],
+
+    /* 통합 검색 */
+    "통합 검색": ["Search", "横断検索"],
+    "멤버·곡·연혁·업데이트를 한 번에 찾아요. Ctrl+K (⌘K)": [
+      "Find members, songs, history and updates at once. Ctrl+K (⌘K)",
+      "メンバー・曲・沿革・更新をまとめて検索。Ctrl+K（⌘K）"
+    ],
+    "검색어를 입력하세요": ["Type to search", "検索語を入力"],
+    "곡": ["Songs", "曲"],
+    "페이지": ["Pages", "ページ"],
+    "추천 검색어": ["Try", "おすすめ"],
+    "찾는 게 없어요. 다른 말로 한 번 더 찾아보세요.": ["Nothing found. Try another word.", "見つかりません。別の言葉で試してください。"],
+    "최근 업데이트": ["Recent updates", "最近の更新"],
+    "멤버 도감에서 열기": ["Open in member archive", "メンバー図鑑で開く"],
+    "이동": ["Go", "移動"],
+    "닫기": ["Close", "閉じる"]
+  };
+
+  const normLang = (v) => {
+    const s = String(v || "").toLowerCase();
+    return LANGS.indexOf(s) >= 0 ? s : "ko";
+  };
+
+  let lang = "ko";
+  try { lang = normLang(localStorage.getItem(KEY)); } catch (e) {}
+
+  const pick = (text) => {
+    const d = DICT[text];
+    if (!d) return text;
+    return lang === "ja" ? d[1] : d[0];
+  };
+
+  function tr(text) {
+    if (lang === "ko") return text;
+    return pick(String(text));
+  }
+
+  const SKIP_TAGS = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, CODE: 1, PRE: 1 };
+
+  function paintable(node) {
+    if (!node || node.nodeType !== 3) return false;
+    const parent = node.parentNode;
+    if (!parent || SKIP_TAGS[parent.nodeName]) return false;
+    if (parent.closest && parent.closest("[data-no-i18n]")) return false;
+    if (node.__stelnoteKo) return true;
+    const text = String(node.nodeValue || "").trim();
+    return !!text && Object.prototype.hasOwnProperty.call(DICT, text);
+  }
+
+  function paint(node) {
+    if (!paintable(node)) return;
+    const raw = node.nodeValue;
+    if (!node.__stelnoteKo) node.__stelnoteKo = String(raw).trim();
+    const key = node.__stelnoteKo;
+    const out = lang === "ko" ? key : pick(key);
+    if (String(raw).trim() === out) return;
+    const lead = (raw.match(/^\s*/) || [""])[0];
+    const trail = (raw.match(/\s*$/) || [""])[0];
+    node.nodeValue = lead + out + trail;
+  }
+
+  function walk(root) {
+    const base = root || document.body;
+    if (!base) return;
+    if (base.nodeType === 3) { paint(base); return; }
+    const walker = document.createTreeWalker(base, NodeFilter.SHOW_TEXT, null, false);
+    const list = [];
+    while (walker.nextNode()) list.push(walker.currentNode);
+    list.forEach(paint);
+  }
+
+  // 새로 그려진 목록(멤버 카드·D-DAY 숫자 등)과 사전에 있는 문구만 다시 칠한다.
+  let observer = null;
+  function observe() {
+    if (observer || typeof MutationObserver !== "function") return;
+    observer = new MutationObserver((records) => {
+      records.forEach((rec) => {
+        if (rec.type === "characterData") { paint(rec.target); return; }
+        rec.addedNodes.forEach((node) => {
+          if (node.nodeType === 3) paint(node);
+          else if (node.nodeType === 1) walk(node);
+        });
+      });
+    });
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+
+  function applyChrome() {
+    document.documentElement.setAttribute("lang", lang === "ko" ? "ko" : lang);
+    const btn = document.getElementById("favBtn");
+    if (btn && lang !== "ko") {
+      const label = lang === "ja" ? "きせかえ — 背景・推しカラー" : "Decorate — background & favorite color";
+      btn.setAttribute("aria-label", label);
+      btn.title = label;
+    }
+  }
+
+  function paintPicker() {
+    document.querySelectorAll("[data-lang]").forEach((b) => {
+      const on = b.getAttribute("data-lang") === lang;
+      b.classList.toggle("is-on", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+  }
+
+  function set(id, silent) {
+    lang = normLang(id);
+    try { localStorage.setItem(KEY, lang); } catch (e) {}
+    applyChrome();
+    walk(document.body);
+    paintPicker();
+    if (!silent) document.dispatchEvent(new CustomEvent("stelnote:lang", { detail: { lang: lang } }));
+  }
+
+  window.STELNOTE = window.STELNOTE || {};
+  window.STELNOTE.i18n = {
+    lang: () => lang,
+    set: set,
+    t: tr,
+    list: LANGS.slice()
+  };
+
+  applyChrome();
+  if (document.body) {
+    walk(document.body);
+    observe();
+  } else {
+    document.addEventListener("DOMContentLoaded", function () {
+      walk(document.body);
+      observe();
+    });
+  }
+  document.addEventListener("stelnote:lang", paintPicker);
+})();
