@@ -164,6 +164,27 @@
     "상징색": ["Signature color", "シグネチャーカラー"],
     "복사": ["Copy", "コピー"],
     "대표곡": ["Signature songs", "代表曲"],
+    "🎧 대표곡 듣기": ["🎧 Listen to their songs", "🎧 代表曲を聴く"],
+    "뮤직 플레이어에서 이 멤버 곡만 모아 들어요": [
+      "Hear only this member's songs in the music player",
+      "このメンバーの曲だけをミュージックプレーヤーで"
+    ],
+    "지금 생방송 중": ["live now", "配信中"],
+    "출처": ["Source", "出典"],
+    "설립자": ["Founder", "設立者"],
+    "에버리스": ["Everys", "Everys"],
+    "유니버스": ["Universe", "ユニバース"],
+    "클리셰": ["Cliché", "クリシェ"],
+    "어비스": ["Abyss", "アビス"],
+    "설립 날": ["Founding day", "設立日"],
+    "2기 유니버스": ["Gen 2 Universe", "2期ユニバース"],
+    "3기 클리셰": ["Gen 3 Cliché", "3期クリシェ"],
+    "4기 어비스": ["Gen 4 Abyss", "4期アビス"],
+    "오리지널": ["Original", "オリジナル"],
+    "커버": ["Cover", "カバー"],
+    "단체": ["Group", "グループ"],
+    "신나는 곡": ["Upbeat", "ノリノリ"],
+    "새벽 감성": ["Late night", "夜の雰囲気"],
     "공식 유튜브": ["Official YouTube", "公式YouTube"],
     "대표곡 듣기": ["Listen to their songs", "代表曲を聴く"],
     "공식 프로필": ["Official profile", "公式プロフィール"],
@@ -296,42 +317,56 @@
     return LANGS.indexOf(s) >= 0 ? s : "ko";
   };
 
+  // 여러 줄로 나뉜 문단도 같은 문구로 찾을 수 있게 공백을 하나로 줄여 둔다.
+  const NORM = {};
+  Object.keys(DICT).forEach((key) => {
+    NORM[key.replace(/\s+/g, " ").trim()] = DICT[key];
+  });
+
   let lang = "ko";
   try { lang = normLang(localStorage.getItem(KEY)); } catch (e) {}
 
-  const pick = (text) => {
-    const d = DICT[text];
-    if (!d) return text;
-    return lang === "ja" ? d[1] : d[0];
-  };
+  const pick = (entry) => (lang === "ja" ? entry[1] : entry[0]);
 
   function tr(text) {
     if (lang === "ko") return text;
-    return pick(String(text));
+    const entry = NORM[String(text).replace(/\s+/g, " ").trim()];
+    return entry ? pick(entry) : text;
   }
 
   const SKIP_TAGS = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, CODE: 1, PRE: 1 };
+
+  function keyOf(node) {
+    if (node.__stelnoteKoKey) return node.__stelnoteKoKey;
+    const text = String(node.nodeValue || "").replace(/\s+/g, " ").trim();
+    if (!text) return "";
+    return Object.prototype.hasOwnProperty.call(NORM, text) ? text : "";
+  }
 
   function paintable(node) {
     if (!node || node.nodeType !== 3) return false;
     const parent = node.parentNode;
     if (!parent || SKIP_TAGS[parent.nodeName]) return false;
     if (parent.closest && parent.closest("[data-no-i18n]")) return false;
-    if (node.__stelnoteKo) return true;
-    const text = String(node.nodeValue || "").trim();
-    return !!text && Object.prototype.hasOwnProperty.call(DICT, text);
+    return !!keyOf(node);
   }
 
   function paint(node) {
     if (!paintable(node)) return;
     const raw = node.nodeValue;
-    if (!node.__stelnoteKo) node.__stelnoteKo = String(raw).trim();
-    const key = node.__stelnoteKo;
-    const out = lang === "ko" ? key : pick(key);
-    if (String(raw).trim() === out) return;
+    if (!node.__stelnoteKoKey) {
+      node.__stelnoteKoKey = keyOf(node);
+      node.__stelnoteKoRaw = raw;
+    }
+    const out = lang === "ko" ? null : pick(NORM[node.__stelnoteKoKey]);
+    if (out === null) {
+      if (node.nodeValue !== node.__stelnoteKoRaw) node.nodeValue = node.__stelnoteKoRaw;
+      return;
+    }
     const lead = (raw.match(/^\s*/) || [""])[0];
     const trail = (raw.match(/\s*$/) || [""])[0];
-    node.nodeValue = lead + out + trail;
+    const next = lead + out + trail;
+    if (next !== raw) node.nodeValue = next;
   }
 
   function walk(root) {

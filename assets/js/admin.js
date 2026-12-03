@@ -37,7 +37,7 @@
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
 
   const emptyNav = () => Object.assign({}, NAV_DEFAULT);
-  let site = { nav: emptyNav(), recordsTitle: NAV_DEFAULT.records, noticeEnabled: false, noticeText: "", noticeSource: "admin", noticeUpdatedAt: "" };
+  let site = { nav: emptyNav(), recordsTitle: NAV_DEFAULT.records, noticeEnabled: false, noticeText: "", noticeSource: "admin", noticeUpdatedAt: "", noticeFromNotion: false, noticeBlockEditedAt: "" };
   let adminBtn = null;
   let modal = null;
   let verifying = false;
@@ -63,6 +63,8 @@
       if (typeof next.noticeText === "string") site.noticeText = next.noticeText;
       if (next.noticeSource === "notion" || next.noticeSource === "admin") site.noticeSource = next.noticeSource;
       if (typeof next.noticeUpdatedAt === "string") site.noticeUpdatedAt = next.noticeUpdatedAt;
+      site.noticeFromNotion = !!next.noticeFromNotion;
+      if (typeof next.noticeBlockEditedAt === "string") site.noticeBlockEditedAt = next.noticeBlockEditedAt;
     }
     const api = window.STELNOTE;
     if (api && typeof api.applySiteConfig === "function") {
@@ -250,6 +252,7 @@
     const wrap = document.createElement("div");
     wrap.id = "adminModal";
     wrap.className = "admin-modal";
+    wrap.setAttribute("data-no-i18n", "");
     wrap.hidden = true;
     wrap.innerHTML =
       '<div class="admin-modal__backdrop" data-admin-close></div>' +
@@ -291,11 +294,11 @@
               '<span class="notice-src__badge" id="noticeSrcBadge">왕관 패널</span>' +
               '<span class="notice-src__time" id="noticeSrcTime"></span>' +
             "</div>" +
-            '<label class="admin-check"><input id="adminNoticeNotion" type="checkbox"><span>노션 안내 가이드의 ‘📢 사이트 공지’ 콜아웃에서 가져오기</span></label>' +
+            '<label class="admin-check"><input id="adminNoticeNotion" type="checkbox"><span>노션 콜아웃을 항상 우선하기</span></label>' +
             '<div class="sys-actions" style="margin-top:10px">' +
               '<button class="sys-btn" type="button" id="adminNoticePull">노션에서 지금 가져오기</button>' +
             "</div>" +
-            '<small class="admin-note">노션을 고르면 콜아웃 문구가 2분 안에 사이트 공지로 반영돼요. 콜아웃이 없으면 위에 저장한 문구를 그대로 써요.</small>' +
+            '<small class="admin-note">노션 가이드 맨 위의 ‘📢 사이트 공지’ 콜아웃과 여기 저장한 문구 중 <b>더 최근에 고친 쪽</b>이 사이트 공지가 돼요. 체크하면 콜아웃을 항상 먼저 써요. 콜아웃이 없으면 여기 문구를 그대로 써요.</small>' +
           "</fieldset>" +
           '<fieldset class="admin-set"><legend>시스템 상태</legend>' +
             '<div class="sysgrid" id="sysGrid"></div>' +
@@ -446,7 +449,7 @@
     $("#adminNoticeText", modal).disabled = !site.noticeEnabled;
     $("#adminNoticeCount", modal).textContent = String((site.noticeText || "").length);
     $("#adminNoticeNotion", modal).checked = site.noticeSource === "notion";
-    setNoticeSourceBadge(site.noticeSource, site.noticeUpdatedAt);
+    setNoticeSourceBadge(site.noticeFromNotion ? "notion" : "admin", site.noticeFromNotion ? site.noticeBlockEditedAt : site.noticeUpdatedAt);
     setMsg("");
   }
 
@@ -496,7 +499,7 @@
         $("#adminNoticeOn", modal).checked = true;
         $("#adminNoticeText", modal).disabled = false;
         $("#adminNoticeNotion", modal).checked = true;
-        setNoticeSourceBadge("notion", d.pageEditedAt || d.fetchedAt || "");
+        setNoticeSourceBadge("notion", d.blockEditedAt || d.pageEditedAt || d.fetchedAt || "");
         setMsg("노션 공지를 가져왔어요. 저장을 누르면 이 문구로 적용돼요.", "ok");
       })
       .catch(() => setMsg("연결이 불안정해요. 다시 시도해 주세요.", "error"))

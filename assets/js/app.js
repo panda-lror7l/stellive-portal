@@ -221,10 +221,11 @@
       const t = nextAnniversary(u.date, now);
       const dd = daysUntil(t, now);
       const years = t.getFullYear() - Number(u.date.slice(0, 4));
+      const ord = (n) => (n === 1 ? "1st" : n === 2 ? "2nd" : n === 3 ? "3rd" : n + "th");
       return (
         '<div class="unit">' +
           '<div><div class="unit__name">' + escapeHtml(T(u.short)) + "</div>" +
-          '<div class="unit__when">' + u.date.replace(/-/g, ".") + " · " + years + (langOf() === "en" ? (years === 1 ? "st anniversary" : "th anniversary") : langOf() === "ja" ? "周年" : "주년") + "</div></div>" +
+          '<div class="unit__when">' + u.date.replace(/-/g, ".") + " · " + years + (langOf() === "en" ? " " + ord(years) + " anniversary" : langOf() === "ja" ? "周年" : "주년") + "</div></div>" +
           '<div class="unit__dday">' + (dd === 0 ? "TODAY" : "D-" + dd) + "</div>" +
         "</div>"
       );
@@ -284,13 +285,13 @@
         '<button class="mcard" type="button" style="--c:' + m.color + '" data-member="' + m.id + '" ' +
           'aria-label="' + escapeHtml(display) + " 상세 보기\">" +
           '<span class="mcard__top">' +
-            '<span class="mcard__gen">' + m.gen + " · " + escapeHtml(m.unit) + "</span>" +
+            '<span class="mcard__gen">' + T(m.gen) + " · " + escapeHtml(T(m.unit)) + "</span>" +
             '<span class="mcard__dday">' + (dd === 0 ? "TODAY" : "D-" + dd) + "</span>" +
           "</span>" +
           '<span class="mcard__avatarwrap"><span class="mcard__avatar" aria-hidden="true">' + avatarInner(m) + "</span></span>" +
           '<span class="mcard__name">' + escapeHtml(display) + "</span>" +
           '<span class="mcard__en">' + escapeHtml(second) + "</span>" +
-          '<span class="mcard__meta">' + svg("cake") + " " + Number(m.birthday.slice(0, 2)) + "월 " + Number(m.birthday.slice(3)) + "일</span>" +
+          '<span class="mcard__meta">' + svg("cake") + " " + fmtBirthdayField(m) + "</span>" +
         "</button>"
       );
     }).join("");
@@ -329,7 +330,7 @@
     $("#modalHero").style.setProperty("--c", m.color);
     $("#modalAvatar").innerHTML = avatarInner(m);
     bindAvatarFallback($("#modalAvatar"));
-    $("#modalBadge").textContent = m.gen + " · " + m.unit;
+    $("#modalBadge").textContent = T(m.gen) + " · " + T(m.unit);
     $("#modalName").textContent = nameOf(m);
     $("#modalEn").textContent = langOf() === "ko" ? m.nameEn : m.name;
     $("#modalTag").textContent = m.tagline;
@@ -437,7 +438,7 @@
         old.remove();
       }
       if (m) {
-        btn.setAttribute("aria-label", m.name + " 상세 보기" + (info ? " · 지금 생방송 중" : ""));
+        btn.setAttribute("aria-label", nameOf(m) + " 상세 보기" + (info ? " · " + T("지금 생방송 중") : ""));
       }
     });
   }
