@@ -484,12 +484,16 @@
           return;
         }
         setBusy(false);
-        setMsg("모든 기기에서 관리자 로그아웃했어요. 이 기기도 다시 로그인이 필요해요.", "ok");
+        setMsg("모든 기기에서 관리자 로그아웃했어요. 다시 쓰려면 치지직 로그인이 필요해요.", "ok");
+        // 이 기기 세션도 정리해 상단에 "치지직 로그인"이 다시 나오게 한다.
+        // (관리자 권한을 다시 얻으려면 로그인을 새로 해야 한다)
         setTimeout(() => {
           clearVerified();
-          if (window.STELNOTE && typeof window.STELNOTE.dropAdmin === "function") window.STELNOTE.dropAdmin();
           setAdmin(false);
-        }, 1600);
+          if (window.STELNOTE && typeof window.STELNOTE.relogin === "function") {
+            window.STELNOTE.relogin("모든 기기에서 관리자 로그아웃했어요. 다시 쓰려면 로그인해 주세요.");
+          }
+        }, 1200);
       })
       .catch(() => {
         setBusy(false);
