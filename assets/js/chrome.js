@@ -841,11 +841,14 @@
   });
 
   /* ---------------- 접속 수 세기 (익명 숫자만) ----------------
-     서버에는 방문·로그인 횟수만 넘긴다. 누가 왔는지(닉네임·채널 ID)는 보내지 않는다. */
+     서버에는 방문·로그인 횟수만 넘긴다. 누가 왔는지(닉네임·채널 ID)는 보내지 않는다.
+     사이트 주인(관리자 토큰을 든 브라우저)의 방문·로그인은 집계에서 뺀다. */
   const STATS_HIT = "https://stelnote-auth.stelnote.workers.dev/api/stats/hit";
   const VISIT_KEY = "stelnote_visit_counted";
 
   function countHit(type) {
+    const token = readToken();
+    if (token) return; // 주인의 방문은 세지 않는다(서버도 한 번 더 거른다).
     try {
       fetch(STATS_HIT, {
         method: "POST",
@@ -911,7 +914,7 @@
         }
         saveUser(saved);
         authPending = false;
-        countHit("login");
+        if (!saved.adminToken) countHit("login"); // 관리자 본인 로그인은 통계에서 뺀다
         renderAuth();
       })
       .catch(() => {
