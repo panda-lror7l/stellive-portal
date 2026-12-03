@@ -14,6 +14,10 @@
   const FAV_KEY = "stellive-portal-fav";
   const root = document.documentElement;
   const themeBtn = $("#themeToggle");
+  // 탭 아이콘(파비콘)은 head 의 기본 별 아이콘을 기억해 두고, 최애를 고르면 색만 바꿔 끼운다.
+  const iconLink = document.querySelector('link[rel="icon"]');
+  const ICON_BASE = iconLink ? iconLink.getAttribute("href") : "";
+  let iconHref = "base";
 
   /* ---------------- 최애 상징색 테마 ----------------
      멤버 상징색(data.js의 color)을 다크/라이트 각각에 맞는 포인트 컬러로 다듬어
@@ -120,6 +124,7 @@
       root.removeAttribute("data-fav");
       ["--p1", "--p2", "--p3", "--accent"].forEach((k) => root.style.removeProperty(k));
       paintFavMark(null);
+      paintFavicon(null);
       if (fxRepaint) fxRepaint();
       return;
     }
@@ -131,6 +136,7 @@
     root.style.setProperty("--accent", p.p2);
     root.setAttribute("data-fav", v.id);
     paintFavMark(v.id);
+    paintFavicon(v.id);
     if (fxRepaint) fxRepaint();
   }
   function setFav(id) {
@@ -167,6 +173,38 @@
       b.setAttribute("aria-pressed", String(on));
     });
   }
+  /* ---------------- 탭 아이콘 — 최애 상징색 ----------------
+     기본은 스텔 노트의 그라데이션 별, 최애를 고르면 그 멤버의 포인트 컬러(p2) 별로 바뀐다.
+     아이콘은 페이지를 그릴 때마다 data URL 로 새로 만들고, 최애를 풀면 기본 아이콘으로 돌린다. */
+  function starIcon(color, mode) {
+    const bg = mode === "light" ? "#f7f7ff" : "#070a18";
+    const svg =
+      "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'>" +
+        "<rect width='64' height='64' rx='16' fill='" + bg + "'/>" +
+        "<path d='M32 8.5l5.9 16.6 16.6 5.9-16.6 5.9L32 53.5l-5.9-16.6L9.5 31l16.6-5.9z' fill='" + color + "'/>" +
+        "<circle cx='32' cy='31' r='3.6' fill='" + bg + "' opacity='.55'/>" +
+      "</svg>";
+    return "data:image/svg+xml," + encodeURIComponent(svg);
+  }
+  function paintFavicon(id) {
+    if (!iconLink) return;
+    if (!id) {
+      if (iconHref !== "base") {
+        iconLink.setAttribute("href", ICON_BASE);
+        iconHref = "base";
+      }
+      return;
+    }
+    const v = readFav();
+    if (!v) return;
+    const mode = root.getAttribute("data-theme") === "light" ? "light" : "dark";
+    const p = v[mode] || v.dark;
+    const href = starIcon(p.p2, mode);
+    if (href === iconHref) return;
+    iconLink.setAttribute("href", href);
+    iconHref = href;
+  }
+
   (function syncFavColor() {
     const v = readFav();
     if (!v) return;
@@ -1062,6 +1100,7 @@
   window.STELNOTE.dropAdmin = dropAdmin;
   window.STELNOTE.showAuthNote = showAuthNote;
   window.STELNOTE.store = { get: storeGet, set: storeSet, del: storeDel };
+  window.STELNOTE.status = { paint: paintFootStatus, state: () => footState };
   window.STELNOTE.fav = {
     get: () => readFav(),
     set: (id) => setFav(id),
@@ -1074,6 +1113,46 @@
   window.STELNOTE.applySiteConfig = applySiteConfig;
   window.STELNOTE.NAV_DEFAULT = NAV_DEFAULT;
   window.STELNOTE.loginHref = loginHref;
+
+  /* ---------------- 푸터 실시간 상태 ----------------
+     /live 가 정상 응답하면 초록 불, 실패하면 주황 불로 바뀐다. 네 페이지 푸터 공통. */
+  let footState = "wait";
+  let footEl = null;
+
+  function buildFootStatus() {
+    if (footEl) return;
+    const inner = $(".foot__inner");
+    if (!inner) return;
+    const el = document.createElement("p");
+    el.className = "foot__status";
+    el.id = "footStatus";
+    el.setAttribute("role", "status");
+    el.setAttribute("aria-live", "polite");
+    el.dataset.state = footState;
+    el.innerHTML = '<span class="foot__status-dot" aria-hidden="true"></span><span class="foot__status-text"></span>';
+    const links = $(".foot__links", inner);
+    if (links && links.parentNode === inner) inner.insertBefore(el, links);
+    else inner.appendChild(el);
+    footEl = el;
+    paintFootStatus(footState);
+  }
+
+  function paintFootStatus(state) {
+    if (state) footState = state;
+    if (!footEl) return;
+    footEl.dataset.state = footState;
+    const text = $(".foot__status-text", footEl);
+    if (text) text.textContent = navText(footState === "ok" ? "실시간 정상 작동 중" : "연결 확인 중");
+  }
+
+  buildFootStatus();
+  document.addEventListener("DOMContentLoaded", buildFootStatus);
+  document.addEventListener("stelnote:live", (e) => {
+    const d = (e && e.detail) || {};
+    paintFootStatus(d.ok === true ? "ok" : "fail");
+  });
+  // 응답이 아예 오지 않는 경우에도 "확인 중"에 머물지 않게 한다.
+  setTimeout(function () { if (footState === "wait") paintFootStatus("fail"); }, 12000);
 
   document.addEventListener("stelnote:live", (e) => paintNavLive(e.detail));
   loadLive();
@@ -1186,6 +1265,70 @@
 
   document.addEventListener("stelnote:live", (e) => checkLiveAlerts(e.detail));
 
+  /* ---------------- 오늘 방송 관측 기록 ----------------
+     라이브 페이지의 오늘 타임라인이 쓸 수 있게, 이 브라우저가 본 생방송의 시작 시각과
+     마지막으로 본 시각을 날짜별로 남긴다. 값은 이 기기에만 있고(7일 뒤 정리) 서버로 보내지 않는다. */
+  const LIVE_LOG_KEY = "stelnote-live-log";
+
+  function kstStampOf(ms) {
+    const d = new Date((isFinite(ms) ? ms : Date.now()) + 9 * 3600000);
+    const p = (n) => String(n).padStart(2, "0");
+    return d.getUTCFullYear() + "-" + p(d.getUTCMonth() + 1) + "-" + p(d.getUTCDate()) +
+      "T" + p(d.getUTCHours()) + ":" + p(d.getUTCMinutes()) + ":" + p(d.getUTCSeconds());
+  }
+
+  function recordLiveLog(payload) {
+    const live = (payload && payload.live) || [];
+    if (!live.length) return;
+    const checked = Date.parse(String((payload && payload.checkedAt) || ""));
+    const nowStamp = kstStampOf(checked);
+    let log = {};
+    try { log = JSON.parse(localStorage.getItem(LIVE_LOG_KEY) || "{}") || {}; } catch (e) { log = {}; }
+    let changed = false;
+    live.forEach((row) => {
+      if (!row || !row.id) return;
+      const start = String(row.openDate || "").slice(0, 19).replace(" ", "T") || nowStamp;
+      const day = start.slice(0, 10);
+      if (!day) return;
+      const bucket = log[day] || (log[day] = {});
+      const prev = bucket[row.id];
+      const same = prev && prev.start === start;
+      const entry = same ? prev : {
+        id: row.id,
+        member: String(row.member || ""),
+        name: String(row.name || row.member || row.id),
+        color: String(row.color || ""),
+        title: String(row.title || ""),
+        url: String(row.url || ""),
+        start: start
+      };
+      entry.last = nowStamp;
+      if (row.title) entry.title = String(row.title);
+      if (!same || entry.last !== (prev && prev.last) || entry.title !== (prev && prev.title)) {
+        bucket[row.id] = entry;
+        changed = true;
+      }
+    });
+    const limit = kstStampOf(Date.now() - 7 * 86400000).slice(0, 10);
+    Object.keys(log).forEach((day) => { if (day < limit) { delete log[day]; changed = true; } });
+    if (!changed) return;
+    try { localStorage.setItem(LIVE_LOG_KEY, JSON.stringify(log)); } catch (e) {}
+    document.dispatchEvent(new CustomEvent("stelnote:livelog", { detail: log }));
+  }
+
+  window.STELNOTE.liveLog = {
+    read: function (day) {
+      try {
+        const log = JSON.parse(localStorage.getItem(LIVE_LOG_KEY) || "{}") || {};
+        const bucket = log[day || kstStampOf().slice(0, 10)];
+        return bucket && typeof bucket === "object" ? bucket : {};
+      } catch (e) { return {}; }
+    },
+    stamp: kstStampOf
+  };
+
+  document.addEventListener("stelnote:live", (e) => recordLiveLog(e.detail));
+
   // 사이트를 열어 둔 동안 60초마다 한 번씩 새 방송을 살핀다(탭이 숨겨져 있으면 쉼).
   (function pollLiveAlerts() {
     setInterval(function () {
@@ -1198,6 +1341,7 @@
 
   document.addEventListener("stelnote:lang", () => {
     applyNavLabels(siteNavLabels);
+    paintFootStatus();
     $$("[data-records-nav]").forEach((a) => {
       if (!siteNavLabels || !siteNavLabels.records) a.textContent = navText(recordsTitle());
     });

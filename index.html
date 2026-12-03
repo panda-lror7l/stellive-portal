@@ -40,7 +40,7 @@
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="assets/css/style.css?v=20261204t">
+<link rel="stylesheet" href="assets/css/style.css?v=20261205a">
 </head>
 <body>
 <nav class="qs" aria-label="스텔라이브 도구 전환">
@@ -192,11 +192,27 @@
         </article>
 
         <aside class="dday__side">
-          <h3 class="side__title">다가오는 생일 · 기념일</h3>
+          <div class="side__head">
+            <h3 class="side__title">다가오는 생일 · 기념일</h3>
+            <button class="side__yearbtn" id="yearToggle" type="button" aria-expanded="false" aria-controls="yearCal">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17M8 14h2M14 14h2M8 17.5h2M14 17.5h2"/></svg>
+              <span id="yearToggleText">1~12월 전체 보기</span>
+            </button>
+          </div>
           <ol class="upcoming" id="upcoming"></ol>
           <p class="side__note">생일은 매년, 데뷔 기념일은 데뷔한 날 기준으로 자동 반복돼요.</p>
         </aside>
       </div>
+
+      <div class="yearcal" id="yearCal" hidden>
+        <div class="yearcal__head">
+          <h3 class="yearcal__title">한 해의 별의 날</h3>
+          <p class="yearcal__desc">1월부터 12월까지, 멤버 14명과 기수의 생일·데뷔 기념일을 달력처럼 모았어요. 오늘 날짜는 표시해 두었어요.</p>
+        </div>
+        <div class="yearcal__grid" id="yearGrid"></div>
+        <p class="yearcal__note">생일은 매년, 데뷔·기수 기념일은 처음 그 날을 기준으로 반복돼요. 졸업한 멤버는 졸업으로 표시했어요.</p>
+      </div>
+
       <p class="side__note" id="graduateNote" hidden style="margin-top:14px;text-align:center"></p>
     </div>
   </section>
@@ -466,11 +482,11 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="assets/js/data.js?v=20261204z"></script>
-<script src="assets/js/i18n.js?v=20261204u"></script>
-<script src="assets/js/chrome.js?v=20261204u"></script>
-<script src="assets/js/admin.js?v=20261204r"></script>
+<script src="assets/js/i18n.js?v=20261205a"></script>
+<script src="assets/js/chrome.js?v=20261205a"></script>
+<script src="assets/js/admin.js?v=20261205a"></script>
 <script src="assets/js/player.js?v=20261204x"></script>
-<script src="assets/js/app.js?v=20261204z"></script>
+<script src="assets/js/app.js?v=20261205a"></script>
 <script src="assets/js/search.js?v=20261204x"></script>
 </body>
 </html>

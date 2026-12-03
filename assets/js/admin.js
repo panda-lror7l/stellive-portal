@@ -366,6 +366,32 @@
 
   /* ---------------- 관리자 패널 ---------------- */
 
+  /* ---------------- 빠른 공지 템플릿 ----------------
+     자주 쓰는 세 가지만 한 번에 넣어 준다. ○ 표시(날짜·이름)만 고치면 바로 저장할 수 있다. */
+  const NOTICE_TEMPLATES = {
+    maint: { label: "점검 안내", text: "잠깐 점검하고 돌아올게요! ○월 ○일 ○시부터 다시 열려요. 조금만 기다려 주세요.", pick: "○월 ○일 ○시" },
+    birthday: { label: "생일 축하", text: "오늘은 ○○ 생일이에요. 별의 날을 함께 축하해 주세요! 🎂", pick: "○○" },
+    update: { label: "업데이트", text: "○월 ○일에 새 업데이트가 들어왔어요. 업데이트 기록에서 무엇이 바뀌었는지 확인해 보세요.", pick: "○월 ○일" }
+  };
+
+  function applyNoticeTemplate(key) {
+    if (!modal) return;
+    const tpl = NOTICE_TEMPLATES[key];
+    if (!tpl) return;
+    const ta = $("#adminNoticeText", modal);
+    if (!ta) return;
+    const on = $("#adminNoticeOn", modal);
+    ta.value = tpl.text;
+    ta.disabled = false;
+    if (on) on.checked = true;
+    $("#adminNoticeCount", modal).textContent = String(tpl.text.length);
+    paintNoticeState();
+    setMsg("템플릿을 넣었어요. ○ 표시만 바꾸고 저장을 눌러 주세요.", "");
+    ta.focus();
+    const at = tpl.text.indexOf(tpl.pick);
+    if (at >= 0) { try { ta.setSelectionRange(at, at + tpl.pick.length); } catch (e) {} }
+  }
+
   function fieldHtml(key) {
     const meta = NAV_FIELD[key] || { label: key, hint: "" };
     return (
@@ -413,6 +439,12 @@
             '<small class="admin-note">비우고 저장하면 그 칸은 기본 이름으로 돌아가요.</small>' +
           "</fieldset>" +
           '<fieldset class="admin-set"><legend>한 줄 공지</legend>' +
+            '<div class="notice-tpl" role="group" aria-label="빠른 공지 템플릿">' +
+              '<span class="notice-tpl__label">빠른 템플릿</span>' +
+              Object.keys(NOTICE_TEMPLATES).map((key) =>
+                '<button class="notice-tpl__btn" type="button" data-tpl="' + key + '">' + NOTICE_TEMPLATES[key].label + "</button>"
+              ).join("") +
+            "</div>" +
             '<div class="admin-field">' +
               '<label class="admin-check"><input id="adminNoticeOn" type="checkbox"><span>상단에 한 줄 공지 보여 주기</span></label>' +
               '<textarea id="adminNoticeText" rows="2" maxlength="' + MAX_NOTICE + '" placeholder="예) 12월 5일 생일 카운트다운 업데이트 예정!"></textarea>' +
@@ -512,6 +544,14 @@
       });
     });
     $("#adminReset", wrap).addEventListener("click", () => saveConfig({ reset: true }));
+    const tplBox = $(".notice-tpl", wrap);
+    if (tplBox) {
+      tplBox.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-tpl]");
+        if (!btn) return;
+        applyNoticeTemplate(btn.getAttribute("data-tpl"));
+      });
+    }
     const revokeBtn = $("#adminRevoke", wrap);
     if (revokeBtn) {
       let armTimer = 0;

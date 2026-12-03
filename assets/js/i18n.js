@@ -93,6 +93,20 @@
     "오늘은 스텔라이브 설립 기념일이에요. ✨": ["It's STELLIVE's founding anniversary today. ✨", "今日はSTELLIVEの設立記念日です。✨"],
     "오늘은 그 날!": ["It's today!", "今日です！"],
 
+    /* 한 해 달력 */
+    "1~12월 전체 보기": ["Full-year view", "1〜12月をまとめて見る"],
+    "전체 달력 접기": ["Close the year view", "年間カレンダーを閉じる"],
+    "한 해의 별의 날": ["Star days of the year", "一年の星の日"],
+    "1월부터 12월까지, 멤버 14명과 기수의 생일·데뷔 기념일을 달력처럼 모았어요. 오늘 날짜는 표시해 두었어요.": [
+      "Every birthday and debut anniversary of the 14 members and each generation, month by month like a calendar. Today is marked.",
+      "1月から12月まで、14人の誕生日とデビュー記念日・期の記念日をカレンダーのようにまとめました。今日の日付には印をつけています。"
+    ],
+    "생일은 매년, 데뷔·기수 기념일은 처음 그 날을 기준으로 반복돼요. 졸업한 멤버는 졸업으로 표시했어요.": [
+      "Birthdays repeat every year, and debut and generation anniversaries repeat from their first date. Graduated members are marked.",
+      "誕生日は毎年、デビュー・期の記念日は最初の日を基準に繰り返します。卒業したメンバーには卒業と表示しています。"
+    ],
+    "졸업": ["Graduated", "卒業"],
+
     /* 링크 */
     "올인원 링크 허브": ["All-in-one link hub", "オールインワン・リンクハブ"],
     "시작페이지처럼 쓰세요. 공식 채널과 제작자가 만든 도구를 원클릭으로.": [
@@ -165,6 +179,8 @@
     ],
     "정보의 원문은 항상": ["Always check the original at", "情報の原文はいつも"],
     "공지에서 확인해 주세요.": ["notices.", "のお知らせでご確認ください。"],
+    "실시간 정상 작동 중": ["Live status · all good", "リアルタイムで正常稼働中"],
+    "연결 확인 중": ["Checking the connection", "接続を確認中"],
     "커스텀 라이선스": ["Custom license", "カスタムライセンス"],
     "제작자가 만든 도구 모음": ["Creator's tool collection", "制作者のツール集"],
     "2차 창작 가이드라인": ["Fan-work guidelines", "二次創作ガイドライン"],
@@ -404,6 +420,24 @@
     "이번 주 시간표를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.": [
       "Couldn't load this week's timetable. Please open it again in a moment.",
       "今週のタイムテーブルを読み込めませんでした。しばらくしてから開き直してください。"
+    ],
+
+    /* 오늘의 방송 타임라인 */
+    "오늘의 방송 타임라인": ["Today's stream timeline", "今日の配信タイムライン"],
+    "오늘 하루 누가 몇 시에 방송을 켰고 몇 시에 예정인지 한 줄로 모았어요. 이 브라우저가 본 방송은 이 기기에만 기록돼요.": [
+      "Who went live today and when, alongside what is scheduled — all on one line. Streams seen in this browser are recorded on this device only.",
+      "今日だれが何時に配信したか・配信予定かを一本にまとめました。このブラウザが見た配信はこの端末にだけ記録されます。"
+    ],
+    "지난 일정": ["Finished", "終了した予定"],
+    "방송 기록": ["Seen here", "ここで記録"],
+    "지금": ["Now", "いま"],
+    "오늘은 아직 방송 기록이 없어요. 방송이 시작되면 여기에 바로 쌓여요.": [
+      "No stream recorded today yet. It will appear here as soon as one starts.",
+      "今日はまだ配信の記録がありません。配信が始まるとここにすぐ表示されます。"
+    ],
+    "※ 오늘 타임라인은 치지직 생방송 시작 시각(openDate), 확정 일정, 이 브라우저가 본 기록을 합쳐 그려요. 다른 기기에서 본 방송은 여기에 나오지 않아요.": [
+      "※ Today's timeline combines CHZZK's stream start time (openDate), confirmed schedules, and what this browser has seen. Streams seen on other devices do not appear here.",
+      "※ 今日のタイムラインはCHZZKの配信開始時刻（openDate）、確定スケジュール、このブラウザが見た記録を合わせて描いています。他の端末で見た配信はここには出ません。"
     ],
     "옆으로 밀어서 다른 요일도 볼 수 있어요.": ["Swipe sideways to see the other days.", "横にスワイプすると他の曜日も見られます。"],
     "일정 없음": ["No shows", "予定なし"],

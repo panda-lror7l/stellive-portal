@@ -490,11 +490,239 @@
     });
   }
 
+  /* ---------------- 오늘의 방송 타임라인 ----------------
+     세 가지를 한 줄로 그린다.
+       1) 지금 켜져 있는 생방송의 시작 시각(openDate)
+       2) 이 브라우저가 본 기록 (chrome.js 가 이 기기에만 남긴다)
+       3) 오늘 확정 일정
+     실제로 켠 시각을 아는 쪽을 먼저 두고, 같은 방송이면 일정은 겹쳐 그리지 않는다. */
+  const dayRail = $("#dayRail");
+  const dayList = $("#dayList");
+  const dayDate = $("#dayDate");
+  const dayStat = $("#dayStat");
+  const MONTH_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  let lastLive = null;
+
+  function dayLog() {
+    const api = window.STELNOTE && window.STELNOTE.liveLog;
+    return api && typeof api.read === "function" ? api.read(kstToday(0)) : {};
+  }
+
+  function colorOf(v) {
+    return /^#[0-9a-f]{3,8}$/i.test(v || "") ? v : "#ad97f3";
+  }
+
+  // 타임라인의 이름도 지금 언어를 따른다(영어·일본어는 로마자 이름).
+  function namePair(id, full, short) {
+    const data = window.PORTAL_DATA || {};
+    const list = Array.isArray(data.members) ? data.members : [];
+    const m = list.find((x) => x && x.id === id);
+    if (!m || langOf() === "ko") return { who: full || short || id, short: short || full || id };
+    const en = m.nameEn || m.name || full;
+    return { who: en, short: String(en).split(" ").pop() };
+  }
+
+  function collectToday(data) {
+    const day = kstToday(0);
+    const nowMin = minutesOf(kstNowStamp());
+    const events = [];
+    const byMember = {};
+
+    // 1) 이 브라우저가 본 기록 — 켠 시각과 마지막으로 본 시각
+    const log = dayLog();
+    Object.keys(log).forEach((id) => {
+      const r = log[id] || {};
+      const start = String(r.start || "");
+      if (!start || start.slice(0, 10) !== day) return;
+      const from = minutesOf(start);
+      const to = Math.min(nowMin, Math.max(from + 5, minutesOf(String(r.last || start))));
+      const names = namePair(id, r.name, r.member);
+      const ev = {
+        memberId: id,
+        who: names.who,
+        short: names.short,
+        color: colorOf(r.color),
+        title: r.title || "",
+        url: r.url || "",
+        start: start,
+        startMin: from,
+        endMin: Math.max(from + 20, to),
+        kind: "seen"
+      };
+      byMember[id] = ev;
+      events.push(ev);
+    });
+
+    // 2) 지금 방송 중 — 같은 방송을 기록에서도 봤다면 그 기록을 그대로 쓴다
+    ((data && data.live) || []).forEach((row) => {
+      if (!row || !row.id) return;
+      const start = String(row.openDate || "").slice(0, 19).replace(" ", "T");
+      if (!start || start.slice(0, 10) !== day) return;
+      const cur = byMember[row.id];
+      if (cur && Math.abs(cur.startMin - minutesOf(start)) <= 5) {
+        cur.kind = "live";
+        cur.endMin = Math.max(nowMin, cur.startMin + 20);
+        if (row.title) cur.title = String(row.title);
+        if (row.url) cur.url = String(row.url);
+        return;
+      }
+      const ev = {
+        memberId: row.id,
+        who: namePair(row.id, row.name, row.member).who,
+        short: namePair(row.id, row.name, row.member).short,
+        color: colorOf(row.color),
+        title: row.title || "",
+        url: row.url || "",
+        start: start,
+        startMin: minutesOf(start),
+        endMin: Math.max(nowMin, minutesOf(start) + 20),
+        kind: "live"
+      };
+      byMember[row.id] = ev;
+      events.push(ev);
+    });
+
+    // 3) 오늘 확정 일정 — 이미 켠/scheduled 시각이 기록과 가까우면 중복으로 넣지 않는다
+    ((data && data.schedules) || []).forEach((row) => {
+      if (!row || !row.start) return;
+      const start = String(row.start).slice(0, 19);
+      if (start.slice(0, 10) !== day) return;
+      const at = minutesOf(start);
+      const hit = events.find((ev) => ev.memberId === row.memberId && Math.abs(ev.startMin - at) <= 120);
+      if (hit) {
+        if (!hit.title && row.title) hit.title = String(row.title);
+        return;
+      }
+      events.push({
+        memberId: row.memberId || "",
+        who: namePair(row.memberId, row.name, row.member).who,
+        short: namePair(row.memberId, row.name, row.member).short,
+        color: colorOf(row.color),
+        title: row.title || "",
+        url: row.url || "",
+        start: start,
+        startMin: at,
+        endMin: Math.min(1440, at + 60),
+        kind: at > nowMin ? "up" : "past"
+      });
+    });
+
+    return events.sort((a, b) => a.startMin - b.startMin || a.who.localeCompare(b.who));
+  }
+
+  function dayDateLabel() {
+    const [y, m, d] = kstToday(0).split("-").map(Number);
+    const wd = new Date(Date.UTC(y, m - 1, d, 3)).getUTCDay();
+    const names = DAY_NAMES[langOf()] || DAY_NAMES.ko;
+    const w = names[(wd + 6) % 7];
+    if (langOf() === "en") return MONTH_EN[m - 1] + " " + d + " (" + w + ") · KST";
+    if (langOf() === "ja") return m + "月" + d + "日（" + w + "）· KST";
+    return m + "월 " + d + "일 (" + w + ") · KST";
+  }
+
+  function renderDayRail(events, nowMin) {
+    if (!dayRail) return;
+    const ticks = [0, 3, 6, 9, 12, 15, 18, 21, 24];
+    const laneEnd = [];
+    const placed = events.map((ev) => {
+      let lane = laneEnd.findIndex((end) => end <= ev.startMin);
+      if (lane === -1) { lane = laneEnd.length; laneEnd.push(0); }
+      laneEnd[lane] = Math.max(laneEnd[lane], ev.endMin);
+      return Object.assign({}, ev, { lane: lane });
+    });
+    const lanes = Math.max(1, laneEnd.length);
+    const pct = (min) => Math.max(0, Math.min(100, (min / 1440) * 100));
+    const railW = dayRail.clientWidth || 840;
+
+    dayRail.innerHTML =
+      '<div class="dayrail__ruler">' + ticks.map((h) =>
+        '<span style="left:' + ((h / 24) * 100).toFixed(3) + '%">' + pad(h) + "</span>"
+      ).join("") + "</div>" +
+      '<div class="dayrail__track" style="--h:' + (lanes * 32 + 10) + 'px">' +
+        placed.map((ev) => {
+          const left = pct(ev.startMin);
+          const width = Math.max(1.8, pct(ev.endMin) - left);
+          const wpx = (width / 100) * railW;
+          const cls = ev.kind === "live" ? " is-live" : ev.kind === "up" ? " is-up" : ev.kind === "past" ? " is-past" : "";
+          const label = timeStr(ev.start) + " " + ev.who + (ev.title ? " · " + ev.title : "");
+          return '<a class="dayblk' + cls + '" href="' + esc(ev.url || "https://chzzk.naver.com/") + '" target="_blank" rel="noopener" ' +
+            'style="--c:' + ev.color + ";left:" + left.toFixed(3) + "%;width:" + width.toFixed(3) + "%;--t:" + (5 + ev.lane * 32) + 'px" ' +
+            'title="' + esc(label) + '" aria-label="' + esc(label) + '">' +
+            (wpx >= 33 ? "<b>" + esc(ev.short || ev.who) + "</b>" : "") +
+            (wpx >= 78 ? "<em>" + esc(timeStr(ev.start)) + "</em>" : "") +
+          "</a>";
+        }).join("") +
+        '<span class="dayrail__now" style="left:' + pct(nowMin).toFixed(3) + '%"></span>' +
+      "</div>";
+
+    // 좁은 화면에서는 지금 시각이나 가장 가까운 일정이 보이도록 한 번만 옮겨 준다.
+    const box = dayRail.parentNode;
+    if (box && placed.length && box.scrollWidth > box.clientWidth + 8 && !dayRail.dataset.panned) {
+      dayRail.dataset.panned = "1";
+      const next = placed.find((ev) => ev.startMin >= nowMin);
+      let focus = nowMin;
+      if (next && next.startMin - nowMin > 180) focus = Math.max(0, next.startMin - 40);
+      else if (!next && placed.length) focus = Math.max(0, placed[placed.length - 1].startMin - 40);
+      const px = (pct(focus) / 100) * (dayRail.offsetWidth || railW);
+      box.scrollLeft = Math.max(0, Math.min(box.scrollWidth - box.clientWidth, px - box.clientWidth * 0.18));
+    }
+  }
+
+  function renderDayList(events) {
+    if (!dayList) return;
+    if (!events.length) {
+      dayList.innerHTML = '<li class="daylist__empty">' + esc(T("오늘은 아직 방송 기록이 없어요. 방송이 시작되면 여기에 바로 쌓여요.")) + "</li>";
+      return;
+    }
+    const chip = (ev) =>
+      ev.kind === "live" ? '<span class="dayrow__chip is-live">' + esc(T("방송 중")) + "</span>"
+        : ev.kind === "up" ? '<span class="dayrow__chip is-up">' + esc(T("예정")) + "</span>"
+          : ev.kind === "seen" ? '<span class="dayrow__chip">' + esc(T("방송 기록")) + "</span>"
+            : '<span class="dayrow__chip">' + esc(T("지난 일정")) + "</span>";
+    dayList.innerHTML = events.map((ev) => {
+      const inner =
+        '<span class="dayrow__time">' + esc(timeStr(ev.start)) + "</span>" +
+        '<span class="dayrow__dot" style="--c:' + ev.color + '" aria-hidden="true"></span>' +
+        '<span class="dayrow__body">' +
+          '<span class="dayrow__name">' + esc(ev.who) + "</span>" +
+          (ev.title ? '<span class="dayrow__title">' + esc(ev.title) + "</span>" : "") +
+        "</span>" + chip(ev);
+      const url = ev.url || "https://chzzk.naver.com/";
+      return '<li><a class="dayrow" href="' + esc(url) + '" target="_blank" rel="noopener" ' +
+        'title="' + esc(ev.who + " · " + timeStr(ev.start) + (ev.title ? " · " + ev.title : "")) + '">' + inner + "</a></li>";
+    }).join("");
+  }
+
+  function renderToday(data) {
+    if (!dayRail && !dayList) return;
+    lastLive = data || lastLive;
+    const events = collectToday(lastLive || {});
+    const nowMin = minutesOf(kstNowStamp());
+    renderDayRail(events, nowMin);
+    renderDayList(events);
+    if (dayDate) dayDate.textContent = dayDateLabel();
+    if (dayStat) {
+      const liveN = events.filter((e) => e.kind === "live").length;
+      const upN = events.filter((e) => e.kind === "up").length;
+      const seenN = events.filter((e) => e.kind === "seen").length;
+      const lang = langOf();
+      const nowText = kstNowStamp().slice(11, 16);
+      dayStat.textContent = lang === "en"
+        ? "Now " + nowText + " · " + liveN + " live · " + upN + " scheduled · " + seenN + " recorded here"
+        : lang === "ja"
+          ? "いま " + nowText + " · 配信中 " + liveN + "人 · 予定 " + upN + "件 · 記録 " + seenN + "件"
+          : "지금 " + nowText + " · 방송 중 " + liveN + "명 · 예정 " + upN + "건 · 기록 " + seenN + "건";
+    }
+  }
+
+  document.addEventListener("stelnote:livelog", () => renderToday(lastLive || {}));
+
   /* ---------------- 그리기 ---------------- */
   function render(data) {
     const live = (data && data.live) || [];
     renderLive(live);
     renderSchedules((data && data.schedules) || []);
+    renderToday(data);
 
     if (errBox) errBox.hidden = !(data && data.ok === false) || live.length > 0;
     if (stamp) {
@@ -556,6 +784,13 @@
     try { saved = localStorage.getItem(WEEK_KEY) === "week" ? "week" : "list"; } catch (e) {}
     if (saved === "week") setView("week", false);
   })();
+
+  // "지금" 줄과 지난 일정 표시를 1분마다 다시 맞춘다(탭이 숨겨져 있으면 쉼).
+  setInterval(() => {
+    if (document.hidden) return;
+    renderToday(lastLive || {});
+  }, 60000);
+  renderToday(null);
 
   /* ---------------- 방송 알림 설정 ----------------
      chrome.js 가 알림 판단을 맡고, 이 화면은 켜고 끄기·멤버 고르기만 한다. */
@@ -637,6 +872,7 @@
   document.addEventListener("stelnote:lang", () => {
     paintAlert();
     if (weekCache) renderWeek(weekCache.data);
+    renderToday(lastLive || {});
     paintUptimes();
   });
   paintAlert();

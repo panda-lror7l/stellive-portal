@@ -1846,3 +1846,147 @@ html.has-notice .nav{top:calc(var(--qs-h) + var(--qs-top) + 38px)}
   text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .maint__admin[hidden]{display:none}
 body.is-maint{overflow:hidden}
+
+/* =========================================================
+   한 해 달력 · 오늘의 방송 타임라인 · 푸터 상태
+   ========================================================= */
+
+/* ---------- 한 해 달력 ---------- */
+.side__head{display:flex;align-items:center;justify-content:space-between;gap:8px 10px;flex-wrap:wrap;margin-bottom:16px}
+.side__head .side__title{margin-bottom:0}
+.side__yearbtn{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;
+  border:1px solid var(--line);background:var(--surface);color:var(--text-2);
+  font-size:11.5px;font-weight:700;cursor:pointer;
+  transition:color .2s,border-color .2s,background .2s,transform .2s}
+.side__yearbtn svg{width:13px;height:13px;flex:none}
+.side__yearbtn:hover{color:var(--text);border-color:var(--line-strong);background:var(--surface-2);transform:translateY(-1px)}
+.side__yearbtn[aria-expanded="true"]{color:var(--text);border-color:color-mix(in srgb,var(--accent) 55%,var(--line));
+  background:color-mix(in srgb,var(--accent) 14%,var(--surface))}
+.yearcal{margin-top:22px;padding:clamp(18px,3vw,30px);border-radius:calc(var(--radius) + 6px);
+  border:1px solid var(--line);background:var(--surface)}
+.yearcal[hidden]{display:none}
+.yearcal__head{display:flex;align-items:baseline;gap:6px 18px;flex-wrap:wrap;margin-bottom:18px}
+.yearcal__title{font-size:15px;font-weight:800;letter-spacing:-.01em}
+.yearcal__desc{flex:1 1 320px;font-size:11.5px;color:var(--text-3);line-height:1.7}
+.yearcal__grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.ycal__month{padding:12px 12px 10px;border-radius:16px;border:1px solid var(--line);
+  background:rgba(255,255,255,.025);min-width:0}
+[data-theme="light"] .ycal__month{background:#fff}
+.ycal__month.is-now{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));
+  background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 12%,transparent),transparent 70%),var(--surface)}
+.ycal__mhead{display:flex;align-items:center;justify-content:space-between;gap:6px;
+  padding-bottom:7px;margin-bottom:7px;border-bottom:1px solid var(--line)}
+.ycal__mhead b{font-family:var(--mono);font-size:12px;font-weight:800;letter-spacing:.06em}
+.ycal__month.is-now .ycal__mhead b{color:var(--accent)}
+.ycal__mhead span{font-family:var(--mono);font-size:10px;font-weight:700;color:var(--text-3)}
+.ycal__list{display:flex;flex-direction:column;gap:5px}
+.ycal__item{display:flex;align-items:flex-start;gap:8px;padding:3px 0;border-radius:8px}
+.ycal__day{flex:none;width:20px;font-family:var(--mono);font-size:11px;font-weight:800;
+  color:color-mix(in srgb,var(--c,#ad97f3) 40%,var(--text));text-align:right}
+.ycal__body{min-width:0;display:flex;flex-direction:column;gap:1px}
+.ycal__name{font-size:12px;font-weight:600;line-height:1.45;color:var(--text-2);word-break:keep-all}
+.ycal__tags{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.ycal__tags em{font-style:normal;font-size:10px;color:var(--text-3)}
+.ycal__grad{font-size:9.5px;font-weight:700;color:var(--text-3);padding:1px 5px;border-radius:5px;
+  border:1px solid var(--line);background:var(--surface)}
+.ycal__item.is-today{padding:3px 6px;margin:0 -6px;
+  background:color-mix(in srgb,var(--c,#ad97f3) 16%,transparent)}
+.ycal__item.is-today .ycal__day{color:color-mix(in srgb,var(--c,#ad97f3) 75%,var(--text))}
+.ycal__item.is-today .ycal__name{color:var(--text);font-weight:700}
+.ycal__note{margin-top:14px;font-size:11px;color:var(--text-3);line-height:1.7}
+@media (max-width:1024px){
+  .yearcal__grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:720px){
+  .yearcal__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+}
+@media (max-width:360px){
+  .yearcal__grid{grid-template-columns:1fr}
+}
+
+/* ---------- 오늘의 방송 타임라인 ---------- */
+.daybar{margin-top:4px;padding:clamp(16px,2.4vw,24px);border-radius:calc(var(--radius) + 4px);
+  border:1px solid var(--line);background:var(--surface)}
+.daybar__top{display:flex;align-items:baseline;justify-content:space-between;gap:6px 16px;flex-wrap:wrap}
+.daybar__date{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--text-2)}
+.daybar__stat{font-size:12px;color:var(--text-3)}
+.daybar__scroll{margin-top:12px;overflow-x:auto;overflow-y:hidden;padding-bottom:6px;
+  -webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.dayrail{position:relative;min-width:840px;padding:18px 0 0}
+.dayrail__ruler{position:relative;height:15px}
+.dayrail__ruler span{position:absolute;top:0;transform:translateX(-50%);font-family:var(--mono);
+  font-size:10px;font-weight:700;color:var(--text-3)}
+.dayrail__ruler span:first-child{transform:none}
+.dayrail__ruler span:last-child{transform:translateX(-100%)}
+.dayrail__track{position:relative;margin-top:4px;border-radius:12px;border:1px solid var(--line);
+  height:var(--h,60px);overflow:hidden;
+  background-color:rgba(255,255,255,.02);
+  background-image:
+    repeating-linear-gradient(to right,var(--line-strong) 0 1px,transparent 1px 25%),
+    repeating-linear-gradient(to right,var(--line) 0 1px,transparent 1px 4.1667%)}
+[data-theme="light"] .dayrail__track{background-color:rgba(20,24,60,.03)}
+.dayblk{position:absolute;top:var(--t,4px);height:26px;display:flex;align-items:center;gap:4px;
+  padding:0 5px;border-radius:8px;overflow:hidden;white-space:nowrap;
+  border:1px solid color-mix(in srgb,var(--c,#ad97f3) 45%,var(--line));font-size:10px;color:var(--text);
+  background:linear-gradient(120deg,color-mix(in srgb,var(--c,#ad97f3) 34%,var(--surface-2)),color-mix(in srgb,var(--c,#ad97f3) 14%,var(--surface)));
+  transition:transform .2s,border-color .2s}
+.dayblk:hover{transform:translateY(-1px);border-color:color-mix(in srgb,var(--c,#ad97f3) 72%,var(--line))}
+.dayblk b{min-width:0;overflow:hidden;text-overflow:ellipsis;font-family:var(--mono);font-weight:800;font-size:10px;flex:none}
+.dayblk em{font-style:normal;font-size:10px;color:var(--text-2);min-width:0;overflow:hidden;text-overflow:ellipsis}
+.dayblk.is-live{border-color:rgba(255,111,145,.6);box-shadow:0 0 0 1px rgba(255,111,145,.18),0 6px 18px -10px rgba(255,111,145,.6)}
+.dayblk.is-up{background:linear-gradient(120deg,color-mix(in srgb,var(--c,#ad97f3) 20%,var(--surface-2)),var(--surface));border-style:dashed}
+[data-theme="light"] .dayblk{background:linear-gradient(120deg,color-mix(in srgb,var(--c,#ad97f3) 42%,#fff),color-mix(in srgb,var(--c,#ad97f3) 20%,#fff));
+  border-color:color-mix(in srgb,var(--c,#ad97f3) 62%,#444a6b)}
+[data-theme="light"] .dayblk.is-up{background:linear-gradient(120deg,color-mix(in srgb,var(--c,#ad97f3) 28%,#fff),#fff);border-style:dashed}
+[data-theme="light"] .dayblk b{color:color-mix(in srgb,var(--c,#ad97f3) 34%,#0f1326)}
+[data-theme="light"] .dayblk em{color:#3a4160}
+[data-theme="light"] .dayblk.is-past{opacity:.72}
+.dayblk.is-past{opacity:.55}
+.dayrail__now{position:absolute;top:0;bottom:0;width:1px;background:var(--p3);box-shadow:0 0 8px var(--p3);pointer-events:none}
+.dayrail__now::before{content:"";position:absolute;left:-3px;top:-3px;width:7px;height:7px;border-radius:50%;
+  background:var(--p3);box-shadow:0 0 10px var(--p3)}
+.dayrail__now::after{content:"";position:absolute;right:2px;top:-2px;width:44px;height:1px;
+  background:linear-gradient(90deg,var(--p3),transparent)}
+.daylist{display:flex;flex-direction:column;gap:6px;margin-top:16px}
+.dayrow{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;
+  border:1px solid transparent;background:rgba(255,255,255,.03);font-size:12.5px;
+  transition:background .2s,border-color .2s}
+[data-theme="light"] .dayrow{background:rgba(20,24,60,.03)}
+.dayrow:hover{background:var(--surface-2);border-color:var(--line)}
+.dayrow__time{flex:none;width:40px;font-family:var(--mono);font-size:11.5px;font-weight:800;color:var(--text-2)}
+.dayrow__dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--c,#ad97f3);
+  box-shadow:0 0 8px var(--c,#ad97f3)}
+.dayrow__body{min-width:0;flex:1;display:flex;flex-direction:column;gap:1px}
+.dayrow__name{font-size:12.5px;font-weight:700;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dayrow__title{font-size:11.5px;color:var(--text-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dayrow__chip{flex:none;padding:3px 8px;border-radius:999px;border:1px solid var(--line);
+  font-size:10px;font-weight:800;color:var(--text-3);white-space:nowrap}
+.dayrow__chip.is-live{color:#ff9db3;border-color:rgba(255,111,145,.45);background:rgba(255,111,145,.12)}
+.dayrow__chip.is-up{color:var(--p1);border-color:color-mix(in srgb,var(--p1) 45%,var(--line));
+  background:color-mix(in srgb,var(--p1) 12%,transparent)}
+[data-theme="light"] .dayrow__chip.is-live{color:#b02a52}
+.daylist__empty{margin-top:14px;padding:18px 16px;text-align:center;font-size:12.5px;color:var(--text-3);
+  border:1px dashed var(--line-strong);border-radius:14px;line-height:1.7}
+.daynote{margin-top:12px;font-size:11px;color:var(--text-3);line-height:1.7}
+
+/* ---------- 푸터 실시간 상태 ---------- */
+.foot__status{grid-column:1/-1;display:inline-flex;align-items:center;gap:7px;
+  font-size:11.5px;color:var(--text-3);margin-top:-8px}
+.foot__status[hidden]{display:none}
+.foot__status-dot{flex:none;width:7px;height:7px;border-radius:50%;background:var(--text-3)}
+.foot__status[data-state="ok"]{color:color-mix(in srgb,#3ddc97 62%,var(--text-2))}
+.foot__status[data-state="ok"] .foot__status-dot{background:#3ddc97;
+  box-shadow:0 0 0 3px rgba(61,220,151,.15),0 0 10px rgba(61,220,151,.55);
+  animation:footPulse 2.4s ease-in-out infinite}
+.foot__status[data-state="wait"] .foot__status-dot{background:#e8b25c;box-shadow:0 0 8px rgba(232,178,92,.45)}
+.foot__status[data-state="fail"] .foot__status-dot{background:#e8895c}
+@keyframes footPulse{0%,100%{opacity:1}50%{opacity:.5}}
+@media (prefers-reduced-motion:reduce){.foot__status-dot{animation:none !important}}
+
+/* ---------- 관리자 빠른 공지 템플릿 ---------- */
+.notice-tpl{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.notice-tpl__label{font-size:10.5px;font-weight:700;letter-spacing:.04em;color:var(--text-3);margin-right:2px}
+.notice-tpl__btn{padding:5px 11px;border-radius:999px;border:1px solid var(--line);
+  background:var(--surface);color:var(--text-2);font-size:11px;font-weight:700;cursor:pointer;
+  transition:color .2s,border-color .2s,background .2s}
+.notice-tpl__btn:hover{color:var(--text);border-color:var(--accent);background:var(--surface-2)}

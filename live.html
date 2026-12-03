@@ -40,7 +40,7 @@
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="assets/css/style.css?v=20261204t">
+<link rel="stylesheet" href="assets/css/style.css?v=20261205a">
 </head>
 <body>
 <nav class="qs" aria-label="스텔라이브 도구 전환">
@@ -140,6 +140,29 @@
         <span class="liveempty__moon" aria-hidden="true">🌙</span>
         <p class="liveempty__title">지금은 쉬는 시간</p>
         <p class="liveempty__desc">켜져 있는 방송이 없어요. 방송이 시작되면 이 자리에 바로 올라와요.<br>아래 확정 일정도 확인해 보세요.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TODAY'S TIMELINE ============ -->
+  <section class="section" id="todayline">
+    <div class="wrap">
+      <header class="head reveal">
+        <p class="head__eyebrow">TODAY'S TIMELINE</p>
+        <h2 class="head__title">오늘의 방송 타임라인</h2>
+        <p class="head__desc">오늘 하루 누가 몇 시에 방송을 켰고 몇 시에 예정인지 한 줄로 모았어요. 이 브라우저가 본 방송은 이 기기에만 기록돼요.</p>
+      </header>
+
+      <div class="daybar reveal">
+        <div class="daybar__top">
+          <p class="daybar__date" id="dayDate"></p>
+          <p class="daybar__stat" id="dayStat"></p>
+        </div>
+        <div class="daybar__scroll">
+          <div class="dayrail" id="dayRail"></div>
+        </div>
+        <ol class="daylist" id="dayList"></ol>
+        <p class="daynote">※ 오늘 타임라인은 치지직 생방송 시작 시각(openDate), 확정 일정, 이 브라우저가 본 기록을 합쳐 그려요. 다른 기기에서 본 방송은 여기에 나오지 않아요.</p>
       </div>
     </div>
   </section>
@@ -245,11 +268,11 @@
 </footer>
 
 <script src="assets/js/data.js?v=20261204z"></script>
-<script src="assets/js/i18n.js?v=20261204u"></script>
-<script src="assets/js/chrome.js?v=20261204u"></script>
-<script src="assets/js/admin.js?v=20261204r"></script>
+<script src="assets/js/i18n.js?v=20261205a"></script>
+<script src="assets/js/chrome.js?v=20261205a"></script>
+<script src="assets/js/admin.js?v=20261205a"></script>
 <script src="assets/js/player.js?v=20261204x"></script>
-<script src="assets/js/live.js?v=20261204y"></script>
+<script src="assets/js/live.js?v=20261205a"></script>
 <script src="assets/js/search.js?v=20261204x"></script>
 </body>
 </html>

@@ -264,6 +264,93 @@
     }
   }
 
+  /* ---------------- 한 해 달력 (1~12월 전체 보기) ---------------- */
+  const yearCal = $("#yearCal");
+  const yearGrid = $("#yearGrid");
+  const yearToggle = $("#yearToggle");
+  const yearToggleText = $("#yearToggleText");
+  const YEAR_MONTHS = {
+    ko: ["1월", "2월", "3월", "4월", "5월", "6월", "7월", "8월", "9월", "10월", "11월", "12월"],
+    en: ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"],
+    ja: ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"]
+  };
+  const YEAR_KIND_RANK = { birthday: 0, debut: 1, founding: 2 };
+
+  // 12달로 나눌 생일·데뷔 기념일·기수 기념일 목록 (졸업자는 따로 표시)
+  function yearRows() {
+    const rows = anniversaryEvents().map((ev) => ({
+      md: ev.md,
+      names: (ev.members || []).map(nameOf).join(" · "),
+      kind: ev.kind === "birthday" ? "생일" : ev.kind === "debut" ? "데뷔 기념일" : ev.label,
+      color: ev.color,
+      rank: YEAR_KIND_RANK[ev.kind] != null ? YEAR_KIND_RANK[ev.kind] : 3,
+      grad: false
+    }));
+    rows.forEach((r) => {
+      if (!r.names) { r.names = T(r.kind); r.kind = ""; r.rank = YEAR_KIND_RANK.founding; }
+    });
+    (DATA.graduates || []).forEach((g) => {
+      rows.push({ md: g.birthday, names: nameOf(g), kind: "생일", color: g.color, rank: 0, grad: true });
+      rows.push({ md: g.debut.slice(5), names: nameOf(g), kind: "데뷔 기념일", color: g.color, rank: 1, grad: true });
+    });
+    return rows;
+  }
+
+  function renderYearCalendar() {
+    if (!yearGrid) return;
+    const p = kstParts();
+    const todayMd = pad(p.m) + "-" + pad(p.d);
+    const lang = langOf();
+    const labels = YEAR_MONTHS[lang] || YEAR_MONTHS.ko;
+    const months = Array.from({ length: 12 }, () => []);
+    yearRows().forEach((r) => {
+      const m = Number(r.md.slice(0, 2));
+      if (m >= 1 && m <= 12) months[m - 1].push(r);
+    });
+    yearGrid.innerHTML = months.map((list, i) => {
+      list.sort((a, b) => a.md.localeCompare(b.md) || a.rank - b.rank);
+      const items = list.map((r) => {
+        const isToday = r.md === todayMd;
+        return (
+          '<li class="ycal__item' + (isToday ? " is-today" : "") + '" style="--c:' + r.color + '">' +
+            '<span class="ycal__day">' + Number(r.md.slice(3)) + "</span>" +
+            '<span class="ycal__body">' +
+              '<span class="ycal__name">' + escapeHtml(r.names) + "</span>" +
+              '<span class="ycal__tags">' +
+                (r.kind ? "<em>" + escapeHtml(T(r.kind)) + "</em>" : "") +
+                (r.grad ? '<span class="ycal__grad">' + escapeHtml(T("졸업")) + "</span>" : "") +
+              "</span>" +
+            "</span>" +
+          "</li>"
+        );
+      }).join("");
+      return (
+        '<article class="ycal__month' + (i + 1 === p.m ? " is-now" : "") + '">' +
+          '<header class="ycal__mhead"><b>' + labels[i] + "</b><span>" + list.length + "</span></header>" +
+          '<ul class="ycal__list">' + items + "</ul>" +
+        "</article>"
+      );
+    }).join("");
+  }
+
+  function paintYearToggle(open) {
+    if (!yearToggle) return;
+    yearToggle.setAttribute("aria-expanded", String(!!open));
+    if (yearToggleText) yearToggleText.textContent = open ? T("전체 달력 접기") : T("1~12월 전체 보기");
+  }
+
+  if (yearToggle && yearCal) {
+    yearToggle.addEventListener("click", () => {
+      const open = yearCal.hidden;
+      if (open) renderYearCalendar();
+      yearCal.hidden = !open;
+      paintYearToggle(open);
+      if (open) setTimeout(() => yearCal.scrollIntoView({ behavior: "smooth", block: "nearest" }), 60);
+    });
+  }
+  renderYearCalendar();
+  paintYearToggle(yearCal && !yearCal.hidden);
+
   function tick() {
     if (!activeTarget) return;
     const now = new Date();
@@ -1335,6 +1422,8 @@
     renderCountdown();
     renderMembers(currentGen);
     renderUnits();
+    renderYearCalendar();
+    paintYearToggle(yearCal && !yearCal.hidden);
     renderSpotlight();
     if (openMemberId) openMember(openMemberId);
     if (nowId) paintNow();
