@@ -576,6 +576,12 @@
         rows.push(link(w.stats, "접속 통계(DO)"));
         rows.push(link(w.discord, "디스코드 웹훅"));
         rows.push(link(w.notion, "노션 토큰"));
+        const nt = d.notice || {};
+        if (nt.error) {
+          rows.push('<div class="sysrow"><span class="sysrow__name">노션 공지 읽기<small>' + escapeText(nt.error) + "</small></span>" + sysBadge("off", "실패") + "</div>");
+        } else if (nt.ok) {
+          rows.push('<div class="sysrow"><span class="sysrow__name">노션 공지 읽기<small>' + (nt.found ? "📢 콜아웃 찾음" : "‘📢 사이트 공지’ 콜아웃 없음") + "</small></span>" + (nt.found ? sysBadge("ok", "정상") : sysBadge("wait", "없음")) + "</div>");
+        }
         rows.push(link(w.githubHook, "GitHub 웹훅 비밀"));
         if (grid) grid.innerHTML = rows.join("");
         if (note) note.textContent = "Worker v" + (w.version || "?") + " · " + (d.cached ? "2분 캐시" : "방금 확인") + (d.checkedAt ? " · " + String(d.checkedAt).slice(11, 16) + " KST" : "");
