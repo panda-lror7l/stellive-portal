@@ -567,6 +567,13 @@
     updates: "업데이트"
   };
   const RECORD_TITLE_FALLBACK = NAV_DEFAULT.records;
+  let siteNavLabels = null;
+
+  // 메뉴 이름을 지금 언어로. 사전에 없는 이름(직접 바꾼 이름)은 그대로 둔다.
+  function navText(label) {
+    const i18n = window.STELNOTE && window.STELNOTE.i18n;
+    return i18n && typeof i18n.t === "function" ? i18n.t(label) : label;
+  }
 
   function navLabels(custom) {
     const out = Object.assign({}, NAV_DEFAULT);
@@ -594,12 +601,12 @@
       if (key === "live") {
         const badge = $(".live-badge", el);
         Array.from(el.childNodes).forEach((n) => { if (n.nodeType === 3) el.removeChild(n); });
-        el.insertBefore(document.createTextNode(label), el.firstChild);
+        el.insertBefore(document.createTextNode(navText(label)), el.firstChild);
         if (badge && badge.parentNode !== el) el.appendChild(badge);
         el.setAttribute("data-live-nav", label);
         return;
       }
-      el.textContent = label;
+      el.textContent = navText(label);
     });
     if (lastLive) paintNavLive(lastLive);
   }
@@ -607,6 +614,7 @@
   // 사이트 설정(메뉴 이름 · 기록 페이지 제목)을 한 번에 반영한다. admin.js 가 서버 값을 읽은 뒤 부른다.
   function applySiteConfig(config) {
     const cfg = config && typeof config === "object" ? config : {};
+    siteNavLabels = cfg.nav || null;
     const labels = navLabels(cfg.nav);
     const title = (typeof cfg.recordsTitle === "string" && cfg.recordsTitle.trim()) || labels.records;
     labels.records = title;
@@ -1164,6 +1172,13 @@
       loadLive(true).catch(function () {});
     }, 60000);
   })();
+
+  document.addEventListener("stelnote:lang", () => {
+    applyNavLabels(siteNavLabels);
+    $$("[data-records-nav]").forEach((a) => {
+      if (!siteNavLabels || !siteNavLabels.records) a.textContent = navText(recordsTitle());
+    });
+  });
 
   /* ---------------- nav · progress · section spy ---------------- */
   const nav = $("#nav");
