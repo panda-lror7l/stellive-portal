@@ -768,7 +768,7 @@
     const ko = langOf() === "ko";
     const display = nameOf(m);
     const second = ko ? m.nameEn : m.name;
-    const tagline = m.tagline || (T("스텔라이브 설립자 · 대표"));
+    const tagline = m.tagline || "";
     const full = FULL_IDS.indexOf(m.id) !== -1 ? VISUAL_DIR + m.id + ".webp" : "";
     const art = full
       ? '<img class="spot__img" src="' + escapeHtml(full) + '" alt="' + escapeHtml(display + " " + T("공식 전신")) + '" loading="lazy" decoding="async">'
@@ -823,10 +823,7 @@
           '<span class="spot__pill-v"><b class="spot__dd">' + (dday.dd === 0 ? "TODAY" : "D-" + dday.dd) + "</b> · " +
             escapeHtml(spotDate(dday.date)) + "</span>" +
         "</span>"
-      : '<span class="spot__pill spot__pill--dday">' +
-          '<span class="spot__pill-k">' + T("기념일") + "</span>" +
-          '<span class="spot__pill-v">' + T("설립자") + "</span>" +
-        "</span>";
+      : "";
 
     // 프로필 창은 14명 멤버에게만 있다. 설립자는 치지직 채널로 바로 간다.
     const profile = DATA.members.indexOf(m) !== -1
@@ -849,8 +846,8 @@
         '<p class="spot__eyebrow">' + T("내 최애 스포트라이트") + "</p>" +
         '<h2 class="spot__name">' + escapeHtml(display) + "</h2>" +
         '<p class="spot__en">' + escapeHtml(second || "") + (m.gen ? ' <span class="spot__gen">' + escapeHtml(T(m.gen) + (m.unit ? " · " + T(m.unit) : "")) + "</span>" : "") + "</p>" +
-        '<p class="spot__tag">' + escapeHtml(tagline) + "</p>" +
-        '<div class="spot__pills">' + status + ddayHtml + "</div>" +
+        (tagline ? '<p class="spot__tag">' + escapeHtml(tagline) + "</p>" : "") +
+        '<div class="spot__pills' + (ddayHtml ? "" : " is-one") + '">' + status + ddayHtml + "</div>" +
         '<div class="spot__actions">' + profile + music +
           '<button class="spot__change" type="button" data-spot="change" data-fav-open>' + T("최애 바꾸기") + "</button>" +
         "</div>" +

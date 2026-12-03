@@ -387,7 +387,6 @@
     "기념일": ["Anniversary", "記念日"],
     "오늘": ["Today", "今日"],
     "내일": ["Tomorrow", "明日"],
-    "스텔라이브 설립자 · 대표": ["STELLIVE founder & CEO", "STELLIVE設立者・代表"],
 
     /* 주간 시간표 */
     "목록 보기": ["List", "リスト"],
