@@ -286,6 +286,8 @@
     document.addEventListener("click", (e) => {
       if (pop.hidden) return;
       if (e.target === btn || btn.contains(e.target) || pop.contains(e.target)) return;
+      // 홈 스포트라이트처럼 다른 자리에서 이 창을 여는 버튼은 바로 닫히지 않게 둔다.
+      if (e.target.closest && e.target.closest("[data-fav-open]")) return;
       open(false);
     });
     document.addEventListener("keydown", (e) => {

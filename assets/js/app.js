@@ -852,7 +852,7 @@
         '<p class="spot__tag">' + escapeHtml(tagline) + "</p>" +
         '<div class="spot__pills">' + status + ddayHtml + "</div>" +
         '<div class="spot__actions">' + profile + music +
-          '<button class="spot__change" type="button" data-spot="change">' + T("최애 바꾸기") + "</button>" +
+          '<button class="spot__change" type="button" data-spot="change" data-fav-open>' + T("최애 바꾸기") + "</button>" +
         "</div>" +
       "</div>";
     bindAvatarFallback(spotCard);
