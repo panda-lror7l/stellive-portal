@@ -148,6 +148,13 @@
     "뮤직 플레이어": ["the music player", "ミュージックプレーヤー"],
     "에서 이어서 들어 보세요.": ["is right here.", "でどうぞ。"],
 
+    /* 자주 묻는 질문 */
+    "자주 묻는 질문": ["FAQ", "よくある質問"],
+    "처음 오셨다면 이 네 가지만 보면 돼요. 눌러서 펼쳐 보세요.": [
+      "New here? These four answers cover the basics — tap one to open it.",
+      "初めての方はこの4つだけ見れば大丈夫。タップして開いてみてください。"
+    ],
+
     /* 푸터 */
     "비공식 팬 제작 노트 · 만든 날짜": ["Unofficial fan-made note · Made on", "非公式ファンメイドノート・制作日"],
     "비공식 프로젝트입니다.": ["This is an unofficial project.", "非公式プロジェクトです。"],
@@ -407,6 +414,56 @@
     ]
   };
 
+  const ext = (href, text) => '<a href="' + href + '" target="_blank" rel="noopener">' + text + '</a>';
+
+  // 자주 묻는 질문은 굵은 글씨·링크가 섞여 있어 문장 조각 대신 항목 하나를 통째로 바꾼다.
+  const FAQ = {
+    unofficial: {
+      q: { en: "Is this an unofficial fan site?", ja: "非公式のファンサイトですか？" },
+      a: {
+        en: "Yes — it's an <b>unofficial note made by one fan who loves STELLIVE</b>. It isn't affiliated with STELLIVE and isn't officially approved by them, and you can use it right away without a separate sign-up or any paid purchase. " +
+          "Signing in with CHZZK is optional and only needed if you want to check your own follow and subscription records; even without signing in you can see every member, schedule and song. " +
+          "All rights to the member information, photos, schedules and songs belong to STELLIVE and the original creators, so please always check the original source in the " + ext("https://stellive.me/", "stellive.me") + " announcements. We also follow the " + ext("https://stellive.me/guideline", "fan-work guidelines") + ".",
+        ja: "はい、<b>STELLIVEが好きなファンが一人で作った非公式ノート</b>です。STELLIVEと提携したり、公式の許可を受けたサイトではなく、別途の会員登録や有料決済なしでそのまま使えます。自分のフォロー・サブスクの記録を確認したいときだけ、任意でCHZZKログインを連携すればよく、ログインしなくてもメンバー・スケジュール・曲はすべて見られます。メンバー情報・写真・スケジュール・曲のすべての権利はSTELLIVEと原著作者にあり、情報の原文は必ず" + ext("https://stellive.me/", "stellive.me") + "のお知らせで確認してください。" + ext("https://stellive.me/guideline", "二次創作ガイドライン") + "も一緒に守っています。"
+      }
+    },
+    privacy: {
+      q: { en: "Is my CHZZK login and information safe?", ja: "CHZZKの情報やログインは安全ですか？" },
+      a: {
+        en: "You sign in only on <b>CHZZK's official login page</b>, and your password never passes through StelNote. The login result comes back as a <b>one-time code that works for 60 seconds</b>, and it is never left in the address bar. " +
+          "The only things the site remembers are your <b>nickname and channel ID</b>, and they stay in your browser. " +
+          "Follow and subscription records are read from CHZZK on your own account each time you look (cached for up to 3 minutes) and are not collected on a server. " +
+          "Visits are counted as <b>numbers only</b> — who you are and where you came from are never kept.",
+        ja: "ログインは<b>CHZZK公式のログイン画面</b>でのみ行われ、パスワードがStelNoteを通ることはありません。戻ってきたログイン結果は<b>60秒間だけ使える1回限りのコード</b>に置き換えて受け取り、アドレスバーには残しません。" +
+          "サイトが覚えているのは<b>ニックネームとチャンネルID</b>だけで、その値は自分のブラウザにだけ保存されます。" +
+          "フォロー・サブスクの記録は見るたびにCHZZKから自分のアカウントで読み込み（最大3分キャッシュ）、サーバーに別途ためることはしません。" +
+          "アクセス数は<b>数字だけ</b>を数え、誰がどこから来たかは記録しません。"
+      }
+    },
+    source: {
+      q: { en: "Where do the stream and schedule data come from?", ja: "配信・スケジュールのデータはどこから来ますか？" },
+      a: {
+        en: "Live status and viewer counts come from the <b>CHZZK public API</b> with a 30-second cache, and confirmed schedules are taken as they are from the confirmed shows on " + ext("https://stellight.fans/", "stellight.fans") +
+          " (from today for two weeks, up to 12 entries, leaving out days off and graduated members). " +
+          "Either source can be late or empty depending on circumstances, and <b>stream times can change</b>, so please check the official announcements as well.",
+        ja: "配信状態と視聴者数は<b>CHZZKの公開API</b>から30秒キャッシュで取得し、確定した配信スケジュールは" + ext("https://stellight.fans/", "stellight.fans") + "に掲載された確定予定をそのまま取得します" +
+          "（今日から2週間・最大12件、休配や卒業メンバーの予定は除く）。" +
+          "どちらも状況によって遅れたり空だったりすることがあり、<b>配信時間は変わることもある</b>ので公式のお知らせもあわせて確認してください。"
+      }
+    },
+    install: {
+      q: { en: "Can I add it to my phone's home screen like an app?", ja: "スマホのホーム画面にアプリのように追加できますか？" },
+      a: {
+        en: "Yes. On <b>iPhone Safari</b> tap the Share button → <b>Add to Home Screen</b>, and on <b>Android Chrome</b> use <b>Install app</b> in the menu (or Add to Home screen). " +
+          "It installs as <b>StelNote</b> and opens without an address bar. " +
+          "Stream alerts only arrive while the site is open, and they stop if you close the app completely.",
+        ja: "はい。<b>iPhoneのSafari</b>は共有ボタン→<b>ホーム画面に追加</b>、<b>AndroidのChrome</b>はメニューの<b>アプリをインストール</b>（またはホーム画面に追加）を押してください。" +
+          "<b>StelNote</b>という名前で入り、アドレスバーなしで開きます。" +
+          "配信通知はサイトを開いている間だけ届き、アプリを完全に閉じると届きません。"
+      }
+    }
+  };
+
   const normLang = (v) => {
     const s = String(v || "").toLowerCase();
     return LANGS.indexOf(s) >= 0 ? s : "ko";
@@ -442,7 +499,7 @@
     if (!node || node.nodeType !== 3) return false;
     const parent = node.parentNode;
     if (!parent || SKIP_TAGS[parent.nodeName]) return false;
-    if (parent.closest && parent.closest("[data-no-i18n]")) return false;
+    if (parent.closest && (parent.closest("[data-no-i18n]") || parent.closest("[data-faq]"))) return false;
     return !!keyOf(node);
   }
 
@@ -490,14 +547,59 @@
     observer.observe(document.body, { childList: true, subtree: true, characterData: true });
   }
 
+  function applyFaq() {
+    if (!document.body) return;
+    const items = document.querySelectorAll("[data-faq]");
+    for (let i = 0; i < items.length; i++) {
+      const item = items[i];
+      const entry = FAQ[item.getAttribute("data-faq")];
+      if (!entry) continue;
+      const q = item.querySelector(".faq__qt");
+      const a = item.querySelector(".faq__a");
+      if (!q || !a) continue;
+      if (!item.__stelnoteKoFaq) item.__stelnoteKoFaq = { q: q.textContent, a: a.innerHTML };
+      const ko = item.__stelnoteKoFaq;
+      if (lang === "ko") {
+        if (q.textContent !== ko.q) q.textContent = ko.q;
+        if (a.innerHTML !== ko.a) a.innerHTML = ko.a;
+        continue;
+      }
+      const tq = entry.q[lang] || entry.q.en;
+      const ta = entry.a[lang] || entry.a.en;
+      if (q.textContent !== tq) q.textContent = tq;
+      if (a.innerHTML !== ta) a.innerHTML = ta;
+    }
+  }
+
+  const FAV_LABEL = {
+    ko: { base: "꾸미기 — 배경 효과 · 최애 상징색", one: (name) => "꾸미기 — 최애 상징색 " + name + " · 배경 효과" },
+    en: { base: "Decorate — background & favorite color", one: (name) => "Decorate — favorite color " + name + " · background" },
+    ja: { base: "きせかえ — 背景・推しカラー", one: (name) => "きせかえ — 推しカラー " + name + " · 背景" }
+  };
+
+  function favName() {
+    let v = null;
+    try { v = JSON.parse(localStorage.getItem("stellive-portal-fav") || "null"); } catch (e) {}
+    if (!v || !v.id) return "";
+    const data = window.PORTAL_DATA || {};
+    const list = Array.isArray(data.members) ? data.members.slice() : [];
+    if (data.founder) list.push(data.founder);
+    const m = list.filter((x) => x && x.id === v.id)[0];
+    return (m && (m.name || m.id)) || v.id;
+  }
+
   function applyChrome() {
     document.documentElement.setAttribute("lang", lang === "ko" ? "ko" : lang);
+    const label = FAV_LABEL[lang] || FAV_LABEL.ko;
+    const name = favName();
+    const text = name ? label.one(name) : label.base;
     const btn = document.getElementById("favBtn");
-    if (btn && lang !== "ko") {
-      const label = lang === "ja" ? "きせかえ — 背景・推しカラー" : "Decorate — background & favorite color";
-      btn.setAttribute("aria-label", label);
-      btn.title = label;
+    if (btn) {
+      btn.setAttribute("aria-label", text);
+      btn.title = label.base;
     }
+    const pop = document.getElementById("favPop");
+    if (pop) pop.setAttribute("aria-label", label.base);
   }
 
   function paintPicker() {
@@ -512,6 +614,7 @@
     lang = normLang(id);
     try { localStorage.setItem(KEY, lang); } catch (e) {}
     applyChrome();
+    applyFaq();
     walk(document.body);
     paintPicker();
     if (!silent) document.dispatchEvent(new CustomEvent("stelnote:lang", { detail: { lang: lang } }));
@@ -528,12 +631,19 @@
   applyChrome();
   if (document.body) {
     walk(document.body);
+    applyFaq();
     observe();
   } else {
     document.addEventListener("DOMContentLoaded", function () {
       walk(document.body);
+      applyFaq();
       observe();
     });
   }
+  document.addEventListener("DOMContentLoaded", function () {
+    applyChrome();
+    applyFaq();
+  });
   document.addEventListener("stelnote:lang", paintPicker);
+  document.addEventListener("stelnote:fav", applyChrome);
 })();
