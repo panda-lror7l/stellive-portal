@@ -1123,10 +1123,13 @@ body.admin-open{overflow:hidden}
 .admin-revoke[data-armed]{background:#ff5c7a;border-color:#ff5c7a;color:#1a0710}
 .admin-revoke:disabled{opacity:.55;cursor:progress}
 /* 다시 로그인 안내 */
-.auth-note{position:relative;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
-  padding:11px clamp(14px,4vw,22px);background:rgba(255,180,107,.14);
-  border-bottom:1px solid rgba(255,180,107,.38);color:var(--text);font-size:13px;line-height:1.5}
-[data-theme="light"] .auth-note{background:#fff4e4;border-bottom-color:#f2d5ac}
+.auth-note{position:fixed;left:0;right:0;bottom:0;z-index:140;
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:11px clamp(14px,4vw,22px) calc(11px + env(safe-area-inset-bottom));
+  background:rgba(48,32,18,.96);border-top:1px solid rgba(255,180,107,.45);
+  box-shadow:0 -6px 24px rgba(0,0,0,.35);backdrop-filter:blur(10px);
+  color:var(--text);font-size:13px;line-height:1.5}
+[data-theme="light"] .auth-note{background:#fff4e4;border-top-color:#f2d5ac;box-shadow:0 -6px 24px rgba(60,40,10,.12)}
 .auth-note__text{flex:1 1 180px;margin:0}
 .auth-note__btn{flex:0 0 auto;padding:6px 12px;border-radius:9px;border:1px solid rgba(255,180,107,.6);
   background:rgba(255,180,107,.18);color:var(--text);font-weight:700;text-decoration:none}

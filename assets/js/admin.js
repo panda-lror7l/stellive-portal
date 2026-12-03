@@ -331,7 +331,7 @@
           revokeBtn.textContent = "한 번 더 누르면 로그아웃";
           setMsg("모든 기기에서 관리자 로그아웃할까요? 한 번 더 눌러 주세요.", "");
           clearTimeout(armTimer);
-          armTimer = setTimeout(disarm, 5000);
+          armTimer = setTimeout(disarm, 8000);
           return;
         }
         disarm();
