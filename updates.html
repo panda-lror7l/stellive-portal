@@ -31,10 +31,16 @@
 <meta name="twitter:image" content="https://panda-lror7l.github.io/stellive-portal/assets/img/og.png?v=20261201k">
 
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23a9e5ff'/%3E%3Cstop offset='0.5' stop-color='%23ad97f3'/%3E%3Cstop offset='1' stop-color='%23f4a5c2'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23070a18'/%3E%3Cpath d='M32 10l5.2 14.8L52 30l-14.8 5.2L32 50l-5.2-14.8L12 30l14.8-5.2z' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="스텔 노트">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="assets/css/style.css?v=20261203k">
+<link rel="stylesheet" href="assets/css/style.css?v=20261203n">
 </head>
 <body>
 <div class="sky" aria-hidden="true">
@@ -130,24 +136,48 @@
         <p class="head__eyebrow">RELEASE NOTES</p>
         <h2 class="head__title">버전별 업데이트</h2>
         <p class="head__desc">
-          릴리스 <strong>15</strong>회 · 최신 <strong class="mono">v1.6.5</strong> (2026.12.03).
+          릴리스 <strong>16</strong>회 · 최신 <strong class="mono">v1.6.6</strong> (2026.12.03).
           날짜는 사이트 기준 날짜이고, 각 항목의 커밋 링크에서 실제 커밋과 시각을 확인할 수 있어요.
         </p>
       </header>
 
       <ol class="releases">
+        <!-- v1.6.6 -->
+        <li class="rel reveal">
+          <div class="rel__rail">
+            <span class="rel__dot" aria-hidden="true"></span>
+            <span class="rel__version rel__version--latest">v1.6.6</span>
+            <span class="rel__when mono">2026.12.03</span>
+          </div>
+          <article class="rel__card">
+            <header class="rel__head">
+              <h3 class="rel__title">홈 화면에 앱처럼 설치 · 내 뱃지 · 배경 효과</h3>
+              <span class="rel__tag">최신</span>
+            </header>
+            <p class="rel__sum">스텔 노트를 홈 화면에 앱처럼 담고, 내 기록 페이지에서 모은 뱃지를 보고, 페이지 뒤로 눈·별빛·최애 컬러를 띄워 봐요.</p>
+            <ul class="rel__items">
+              <li class="upd"><span class="upd__kind" data-kind="new">신규</span><p><strong>홈 화면에 앱처럼 설치</strong> — 아이폰 사파리는 공유 → <strong>홈 화면에 추가</strong>, 안드로이드 크롬은 <strong>앱 설치</strong>로 주소창 없이 열려요. 이름은 <strong>스텔 노트</strong>, 시작 화면은 메인</p></li>
+              <li class="upd"><span class="upd__kind" data-kind="improve">개선</span><p>방문할 때마다 다시 받던 화면·스타일·스크립트를 브라우저에 담아 두어 <strong>두 번째부터 더 빨리</strong> 열려요. 로그인과 팔로우·구독 기록은 <strong>저장하지 않고 항상 새로</strong> 확인해요</p></li>
+              <li class="upd"><span class="upd__kind" data-kind="new">신규</span><p><strong>내 뱃지 · 마일스톤</strong> — 내 기록 페이지에 🌱 첫 발걸음부터 💯 100일, 🎉 200일, 🎂 1주년, 💜 첫 구독, 💎 3개월, 👑 6개월 단골까지 8종. 달성한 뱃지는 멤버 상징색으로 빛나고, 아직이면 <span class="mono">D-70</span> · <span class="mono">2명 더</span>처럼 다음 목표를 보여 줘요</p></li>
+              <li class="upd"><span class="upd__kind" data-kind="new">신규</span><p><strong>배경 효과</strong> — 헤더 팔레트 버튼의 <strong>꾸미기</strong> 창에서 <strong>끄기 · ❄️ 눈 · ✨ 별빛 · 🎨 최애 컬러</strong> 중 골라요. 고른 효과는 이 브라우저에 남아 페이지를 옮겨도 이어지고, 최애 컬러는 지금 테마 색을 따라가요</p></li>
+              <li class="upd"><span class="upd__kind" data-kind="improve">개선</span><p>기기에서 <strong>움직임 줄이기</strong>를 켜 두면 배경 효과가 움직이지 않고 한 장면만 보여요</p></li>
+            </ul>
+            <p class="rel__commits">
+              <a href="https://github.com/panda-lror7l/stellive-portal/commits/main" target="_blank" rel="noopener">커밋 기록</a>
+            </p>
+          </article>
+        </li>
 
         <!-- v1.6.5 -->
         <li class="rel reveal">
           <div class="rel__rail">
             <span class="rel__dot" aria-hidden="true"></span>
-            <span class="rel__version rel__version--latest">v1.6.5</span>
+            <span class="rel__version">v1.6.5</span>
             <span class="rel__when mono">2026.12.03</span>
           </div>
           <article class="rel__card">
             <header class="rel__head">
               <h3 class="rel__title">노션 안내 가이드 · 업데이트 기록 페이지를 새로 열었어요</h3>
-              <span class="rel__tag">최신</span>
             </header>
             <p class="rel__sum">스텔 노트 사용법과 개인정보 안내를 한눈에 볼 수 있는 노션 가이드를 열었어요.</p>
             <ul class="rel__items">
@@ -567,7 +597,7 @@
 </footer>
 
 <script src="assets/js/data.js?v=20261203c"></script>
-<script src="assets/js/chrome.js?v=20261203k"></script>
+<script src="assets/js/chrome.js?v=20261203n"></script>
 <script src="assets/js/admin.js?v=20261203m"></script>
 </body>
 </html>

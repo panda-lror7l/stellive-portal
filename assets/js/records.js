@@ -22,6 +22,10 @@
     count: $("#recCount"),
     sort: $("#recSort"),
     grid: $("#recGrid"),
+    badges: $("#recBadges"),
+    badgeGrid: $("#recBadgeGrid"),
+    badgeCount: $("#recBadgeCount"),
+    badgeNote: $("#recBadgeNote"),
     loading: $("#recLoading"),
     guest: $("#recGuest"),
     error: $("#recError"),
@@ -100,6 +104,94 @@
     if (el.loading) el.loading.hidden = which !== "loading";
     if (el.guest) el.guest.hidden = which !== "guest";
     if (el.error) el.error.hidden = which !== "error";
+    if (el.badges) el.badges.hidden = which !== "ready" && which !== "guest";
+    if (which === "ready") renderBadges(false);
+    else if (which === "guest") renderBadges(true);
+  }
+
+  /* ---------------- 뱃지 · 마일스톤 ----------------
+     이미 불러온 팔로우 일수·구독 개월 수만으로 계산한다(추가 요청 없음).
+     가장 오래 팔로우한 멤버·가장 오래 구독한 멤버를 기준으로 다음 목표까지 남은 양을 보여 준다. */
+  const BADGES = [
+    { id: "first", icon: "🌱", name: "첫 발걸음", kind: "follows", target: 1 },
+    { id: "ten", icon: "🌟", name: "스텔라이브 컬렉터", kind: "follows", target: 10 },
+    { id: "d100", icon: "💯", name: "100일", kind: "days", target: 100 },
+    { id: "d200", icon: "🎉", name: "200일", kind: "days", target: 200 },
+    { id: "year", icon: "🎂", name: "1주년", kind: "days", target: 365 },
+    { id: "sub1", icon: "💜", name: "첫 구독", kind: "months", target: 1 },
+    { id: "sub3", icon: "💎", name: "3개월 구독", kind: "months", target: 3 },
+    { id: "sub6", icon: "👑", name: "6개월 단골", kind: "months", target: 6 }
+  ];
+
+  function badgeStats() {
+    const followed = rows.filter((x) => x.result && x.result.following);
+    const subs = rows.filter((x) => x.result && x.result.subscription);
+    let bestDays = null;
+    followed.forEach((x) => {
+      const d = Number((x.result.following || {}).days || 0);
+      if (!bestDays || d > bestDays.days) bestDays = { member: x.member, days: d };
+    });
+    let bestSub = null;
+    subs.forEach((x) => {
+      const m = Number((x.result.subscription || {}).months || 0);
+      if (!bestSub || m > bestSub.months) bestSub = { member: x.member, months: m };
+    });
+    return { follows: followed.length, subs: subs.length, bestDays: bestDays, bestSub: bestSub };
+  }
+
+  function badgeValue(b, stats) {
+    if (!stats) return { value: 0, who: "", color: "" };
+    if (b.kind === "follows") return { value: stats.follows, who: "", color: "" };
+    const best = b.kind === "days" ? stats.bestDays : stats.bestSub;
+    if (!best) return { value: 0, who: "", color: "" };
+    return {
+      value: b.kind === "days" ? best.days : best.months,
+      who: best.member.name,
+      color: best.member.color || ""
+    };
+  }
+
+  function renderBadges(guest) {
+    if (!el.badges) return;
+    const stats = guest ? null : badgeStats();
+    let got = 0;
+    if (el.badgeGrid) {
+      el.badgeGrid.innerHTML = BADGES.map((b) => {
+        const v = badgeValue(b, stats);
+        const on = v.value >= b.target;
+        if (on) got += 1;
+        const pct = Math.min(100, Math.round((v.value / b.target) * 100));
+        let meta;
+        if (on) {
+          meta = b.kind === "follows" ? num(v.value) + "명 팔로우"
+            : b.kind === "days" ? v.who + " · D+" + num(v.value)
+            : v.who + " · " + num(v.value) + "개월";
+        } else if (guest) {
+          meta = b.kind === "follows" ? b.target + "명 팔로우"
+            : b.kind === "days" ? b.target + "일 팔로우"
+            : b.target + "개월 구독";
+        } else {
+          meta = b.kind === "follows" ? b.target - v.value + "명 더"
+            : b.kind === "days" ? "D-" + num(b.target - v.value) + " 남았어요"
+            : b.target - v.value + "개월 더";
+        }
+        return '<article class="badge' + (on ? " badge--on" : "") + '" style="--c:' + escapeHtml(v.color || "var(--p2)") + '">' +
+            '<span class="badge__ico" aria-hidden="true">' + b.icon + "</span>" +
+            '<div class="badge__main">' +
+              '<p class="badge__name">' + b.name + "</p>" +
+              '<p class="badge__meta">' + escapeHtml(meta) + "</p>" +
+              '<span class="badge__bar" aria-hidden="true"><span style="width:' + pct + '%"></span></span>' +
+            "</div>" +
+            (on ? "" : '<span class="badge__lock" aria-hidden="true">🔒</span>') +
+          "</article>";
+      }).join("");
+    }
+    if (el.badgeCount) el.badgeCount.textContent = guest ? "미리보기" : "획득 " + got + " / " + BADGES.length;
+    if (el.badgeNote) {
+      el.badgeNote.textContent = guest
+        ? "치지직으로 로그인하면 내 팔로우·구독 기록으로 뱃지가 하나씩 채워져요."
+        : "달성한 뱃지는 멤버 상징색으로 빛나요. 기록이 바뀌면 다음 목표도 다시 계산돼요.";
+    }
   }
 
   function renderSummary() {

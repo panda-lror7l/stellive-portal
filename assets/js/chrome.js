@@ -21,6 +21,7 @@
   const BG_DARK = [5 / 255, 6 / 255, 15 / 255];
   const BG_LIGHT = [246 / 255, 247 / 255, 252 / 255];
   let favPicker = null;
+  let fxRepaint = null;
 
   function hexToRgb(hex) {
     const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ""));
@@ -118,6 +119,7 @@
       root.removeAttribute("data-fav");
       ["--p1", "--p2", "--p3", "--accent"].forEach((k) => root.style.removeProperty(k));
       paintFavMark(null);
+      if (fxRepaint) fxRepaint();
       return;
     }
     const mode = root.getAttribute("data-theme") === "light" ? "light" : "dark";
@@ -128,6 +130,7 @@
     root.style.setProperty("--accent", p.p2);
     root.setAttribute("data-fav", v.id);
     paintFavMark(v.id);
+    if (fxRepaint) fxRepaint();
   }
   function setFav(id) {
     if (!id) { writeFav(null); applyFavPalette(); return; }
@@ -141,8 +144,10 @@
     const btn = $("#favBtn");
     const color = id ? (favMembers().find((x) => x.id === id) || {}).color : "";
     if (btn) {
+      const name = id ? ((favMembers().find((x) => x.id === id) || {}).name || id) : "";
       btn.classList.toggle("is-on", !!id);
-      btn.setAttribute("aria-label", id ? "최애 상징색 테마 · " + ((favMembers().find((x) => x.id === id) || {}).name || id) : "최애 상징색 테마");
+      btn.setAttribute("aria-label", id ? "꾸미기 — 최애 상징색 " + name + " · 배경 효과" : "꾸미기 — 배경 효과 · 최애 상징색");
+      btn.title = "꾸미기 — 배경 효과 · 최애 상징색";
       btn.style.setProperty("--fav-dot", color || "var(--text-3)");
     }
     if (!picker) return;
@@ -190,10 +195,10 @@
     btn.type = "button";
     btn.id = "favBtn";
     btn.className = "icon-btn fav-btn";
-    btn.setAttribute("aria-label", "최애 상징색 테마");
+    btn.setAttribute("aria-label", "꾸미기 — 배경 효과 · 최애 상징색");
     btn.setAttribute("aria-haspopup", "dialog");
     btn.setAttribute("aria-expanded", "false");
-    btn.title = "최애 상징색 테마";
+    btn.title = "꾸미기 — 배경 효과 · 최애 상징색";
     btn.innerHTML =
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">' +
         '<circle cx="12" cy="12" r="8.5"/>' +
@@ -208,14 +213,17 @@
     pop.id = "favPop";
     pop.hidden = true;
     pop.setAttribute("role", "dialog");
-    pop.setAttribute("aria-label", "최애 상징색 테마");
+    pop.setAttribute("aria-label", "꾸미기 — 배경 효과 · 최애 상징색");
     pop.innerHTML =
       '<div class="fav-pop__head">' +
-        '<p class="fav-pop__title">최애 상징색 테마</p>' +
-        '<p class="fav-pop__sub">멤버 상징색으로 사이트 포인트 컬러를 바꿔요.</p>' +
+        '<p class="fav-pop__title">꾸미기</p>' +
+        '<p class="fav-pop__sub">배경 효과와 최애 상징색을 여기서 바꿔요. 고른 값은 이 브라우저에 남아요.</p>' +
       "</div>" +
+      '<p class="fav-pop__label">최애 상징색 테마</p>' +
       '<div class="fav-pop__grid"></div>' +
-      '<button class="fav-pop__reset" type="button" data-fav="">기본 테마로 되돌리기</button>';
+      '<button class="fav-pop__reset" type="button" data-fav="">기본 테마로 되돌리기</button>' +
+      '<p class="fav-pop__label fav-pop__label--fx">배경 효과</p>' +
+      '<div class="fx-pick" role="radiogroup" aria-label="배경 효과"></div>';
     document.body.appendChild(pop);
 
     const grid = $(".fav-pop__grid", pop);
@@ -244,6 +252,14 @@
       open(false);
       btn.focus();
     });
+    const fxBox = $(".fx-pick", pop);
+    if (fxBox) {
+      fxBox.addEventListener("click", (e) => {
+        const pick = e.target.closest("[data-fx]");
+        if (!pick) return;
+        applyFx(pick.getAttribute("data-fx") || "off", true);
+      });
+    }
     document.addEventListener("click", (e) => {
       if (pop.hidden) return;
       if (e.target === btn || btn.contains(e.target) || pop.contains(e.target)) return;
@@ -254,6 +270,272 @@
     });
     paintFavMark((readFav() || {}).id || null);
   })();
+
+  /* ---------------- 배경 효과 ----------------
+     눈 · 별빛 · 최애 컬러 파티클을 .sky 안 캔버스 하나에 그린다.
+     고른 효과는 localStorage에 남아 페이지를 옮겨도 이어지고,
+     움직임 줄이기(prefers-reduced-motion)를 켰다면 한 장면만 그리고 멈춘다. */
+  const FX_KEY = "stellive-portal-fx";
+  const FX_LIST = [
+    { id: "off", icon: "◌", label: "끄기" },
+    { id: "snow", icon: "❄️", label: "눈" },
+    { id: "stars", icon: "✨", label: "별빛" },
+    { id: "fav", icon: "🎨", label: "최애 컬러" }
+  ];
+  const FX_REDUCE = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const fxLayer = document.createElement("canvas");
+  fxLayer.id = "fxLayer";
+  fxLayer.setAttribute("aria-hidden", "true");
+  (function mountFxLayer() {
+    const sky = $(".sky");
+    if (sky) sky.appendChild(fxLayer);
+    else document.body.insertBefore(fxLayer, document.body.firstChild);
+  })();
+
+  const fx = {
+    mode: "off",
+    ctx: fxLayer.getContext("2d"),
+    w: 0, h: 0, dpr: 1,
+    items: [], raf: 0, running: false, last: 0,
+    light: false, colors: ["#a9e5ff", "#ad97f3", "#f4a5c2"],
+    sprites: {}
+  };
+  try {
+    const saved = localStorage.getItem(FX_KEY);
+    if (FX_LIST.some((f) => f.id === saved)) fx.mode = saved;
+  } catch (e) {}
+
+  function fxHexA(hex, a) {
+    const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(hex || ""));
+    if (!m) return "rgba(173,151,243," + a + ")";
+    let h = m[1];
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    const n = parseInt(h, 16);
+    return "rgba(" + ((n >> 16) & 255) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a + ")";
+  }
+
+  function fxSprite(hex) {
+    if (fx.sprites[hex]) return fx.sprites[hex];
+    const size = 64;
+    const c = document.createElement("canvas");
+    c.width = c.height = size;
+    const g2 = c.getContext("2d");
+    if (!g2) return null;
+    const g = g2.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+    g.addColorStop(0, fxHexA(hex, 0.95));
+    g.addColorStop(0.4, fxHexA(hex, 0.5));
+    g.addColorStop(1, fxHexA(hex, 0));
+    g2.fillStyle = g;
+    g2.fillRect(0, 0, size, size);
+    fx.sprites[hex] = c;
+    return c;
+  }
+
+  function fxPalette() {
+    if (!fx.ctx) return;
+    const cs = getComputedStyle(root);
+    const read = (name, fallback) => {
+      const v = String(cs.getPropertyValue(name) || "").trim();
+      return /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v) ? v : fallback;
+    };
+    fx.colors = [read("--p1", "#a9e5ff"), read("--p2", "#ad97f3"), read("--p3", "#f4a5c2")];
+    fx.light = root.getAttribute("data-theme") === "light";
+    if (fx.mode === "fav") fxSeed();
+  }
+  fxRepaint = function () {
+    if (fx.mode === "off") return;
+    fxPalette();
+    if (FX_REDUCE) fxDraw(0);
+  };
+
+  function fxResize() {
+    const w = fxLayer.clientWidth || window.innerWidth;
+    const h = fxLayer.clientHeight || window.innerHeight;
+    fx.dpr = Math.min(window.devicePixelRatio || 1, 1.6);
+    fx.w = w;
+    fx.h = h;
+    fxLayer.width = Math.round(w * fx.dpr);
+    fxLayer.height = Math.round(h * fx.dpr);
+    fx.ctx.setTransform(fx.dpr, 0, 0, fx.dpr, 0, 0);
+  }
+
+  function fxCount(share, min, max) {
+    return Math.max(min, Math.min(max, Math.round((fx.w * fx.h) / 15000 * share)));
+  }
+
+  function fxSeed() {
+    if (!fx.ctx || !fx.w) return;
+    fx.items = [];
+    if (fx.mode === "snow") {
+      const n = fxCount(1, 22, 84);
+      for (let i = 0; i < n; i++) {
+        const r = 0.7 + Math.random() * 1.9;
+        fx.items.push({
+          x: Math.random() * fx.w, y: Math.random() * fx.h, r: r,
+          vy: 14 + Math.random() * 30, sway: 4 + Math.random() * 14,
+          spin: 0.4 + Math.random() * 1.1, ph: Math.random() * Math.PI * 2,
+          a: 0.3 + Math.random() * 0.5
+        });
+      }
+    } else if (fx.mode === "stars") {
+      const n = fxCount(0.5, 12, 42);
+      for (let i = 0; i < n; i++) {
+        fx.items.push({
+          x: Math.random() * fx.w, y: Math.random() * fx.h,
+          r: 1.6 + Math.random() * 3.2, rise: 3 + Math.random() * 8,
+          tw: 0.6 + Math.random() * 1.6, ph: Math.random() * Math.PI * 2,
+          alpha: 0.5
+        });
+      }
+    } else if (fx.mode === "fav") {
+      const n = fxCount(0.6, 14, 50);
+      for (let i = 0; i < n; i++) {
+        fx.items.push({
+          x: Math.random() * fx.w, y: Math.random() * fx.h,
+          r: 2 + Math.random() * 4.2, vy: -(5 + Math.random() * 14),
+          sway: 5 + Math.random() * 16, spin: 0.3 + Math.random() * 0.9,
+          ph: Math.random() * Math.PI * 2, a: 0.35 + Math.random() * 0.45,
+          ci: Math.floor(Math.random() * 3)
+        });
+      }
+    }
+  }
+
+  function fxDraw(dt) {
+    const c = fx.ctx;
+    if (!c || fx.mode === "off") return;
+    c.clearRect(0, 0, fx.w, fx.h);
+    const flake = fx.light ? "104,124,178" : "233,240,255";
+    const spark = fx.light ? "116,104,196" : "236,240,255";
+
+    fx.items.forEach((p) => {
+      if (fx.mode === "snow") {
+        if (dt) {
+          p.y += p.vy * dt;
+          p.ph += p.spin * dt;
+          p.x += Math.sin(p.ph) * p.sway * dt;
+          if (p.y - p.r > fx.h) { p.y = -p.r * 2; p.x = Math.random() * fx.w; }
+          if (p.x < -12) p.x = fx.w + 12;
+          else if (p.x > fx.w + 12) p.x = -12;
+        }
+        c.beginPath();
+        c.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        c.fillStyle = "rgba(" + flake + "," + p.a + ")";
+        c.fill();
+        return;
+      }
+
+      if (fx.mode === "stars") {
+        if (dt) {
+          p.y -= p.rise * dt;
+          p.ph += p.tw * dt;
+          p.alpha = 0.28 + 0.72 * (0.5 + 0.5 * Math.sin(p.ph));
+          if (p.y < -p.r * 3) { p.y = fx.h + p.r * 3; p.x = Math.random() * fx.w; }
+        }
+        const a = p.alpha;
+        c.strokeStyle = "rgba(" + spark + "," + (a * 0.85).toFixed(3) + ")";
+        c.lineWidth = 1.05;
+        c.beginPath();
+        c.moveTo(p.x, p.y - p.r * 2.4);
+        c.lineTo(p.x, p.y + p.r * 2.4);
+        c.moveTo(p.x - p.r * 2.4, p.y);
+        c.lineTo(p.x + p.r * 2.4, p.y);
+        c.stroke();
+        c.beginPath();
+        c.arc(p.x, p.y, p.r * 0.62, 0, Math.PI * 2);
+        c.fillStyle = "rgba(" + spark + "," + (a * 0.5).toFixed(3) + ")";
+        c.fill();
+        return;
+      }
+
+      if (dt) {
+        p.y += p.vy * dt;
+        p.ph += p.spin * dt;
+        p.x += Math.sin(p.ph) * p.sway * dt;
+        if (p.y + p.r * 3 < 0) { p.y = fx.h + p.r * 3; p.x = Math.random() * fx.w; }
+      }
+      const sprite = fxSprite(fx.colors[p.ci] || "#ad97f3");
+      if (!sprite) return;
+      const size = p.r * 5.4;
+      c.globalAlpha = p.a;
+      c.drawImage(sprite, p.x - size / 2, p.y - size / 2, size, size);
+      c.globalAlpha = 1;
+    });
+  }
+
+  function fxFrame(t) {
+    if (!fx.running) return;
+    const dt = fx.last ? Math.min(0.05, (t - fx.last) / 1000) : 0.016;
+    fx.last = t;
+    fxDraw(dt);
+    fx.raf = requestAnimationFrame(fxFrame);
+  }
+
+  function fxStop() {
+    fx.running = false;
+    fx.last = 0;
+    if (fx.raf) cancelAnimationFrame(fx.raf);
+    fx.raf = 0;
+    if (fx.ctx) fx.ctx.clearRect(0, 0, fx.w, fx.h);
+  }
+
+  function fxPaintChips() {
+    const box = $(".fx-pick");
+    if (!box) return;
+    if (!box.childElementCount) {
+      box.innerHTML = FX_LIST.map((f) =>
+        '<button class="fx-pick__btn" type="button" role="radio" data-fx="' + f.id + '" aria-checked="false">' +
+          '<span class="fx-pick__ico" aria-hidden="true">' + f.icon + "</span>" +
+          '<span class="fx-pick__txt">' + f.label + "</span>" +
+        "</button>"
+      ).join("");
+    }
+    Array.from(box.querySelectorAll("[data-fx]")).forEach((b) => {
+      const on = b.getAttribute("data-fx") === fx.mode;
+      b.classList.toggle("is-on", on);
+      b.setAttribute("aria-checked", String(on));
+    });
+  }
+
+  function applyFx(mode, remember) {
+    fx.mode = FX_LIST.some((f) => f.id === mode) ? mode : "off";
+    if (remember) {
+      try { localStorage.setItem(FX_KEY, fx.mode); } catch (e) {}
+    }
+    fxPaintChips();
+    fxStop();
+    fxLayer.style.display = fx.mode === "off" || !fx.ctx ? "none" : "block";
+    if (fx.mode === "off" || !fx.ctx) return;
+    fxResize();
+    fxPalette();
+    fxSeed();
+    if (FX_REDUCE) { fxDraw(0); return; }
+    fx.running = true;
+    fx.last = 0;
+    fx.raf = requestAnimationFrame(fxFrame);
+  }
+
+  window.addEventListener("resize", debounce(() => {
+    if (fx.mode === "off") return;
+    fxResize();
+    fxSeed();
+    if (FX_REDUCE) fxDraw(0);
+  }, 200));
+
+  document.addEventListener("visibilitychange", () => {
+    if (fx.mode === "off" || FX_REDUCE) return;
+    if (document.hidden) {
+      fx.running = false;
+      if (fx.raf) cancelAnimationFrame(fx.raf);
+      fx.raf = 0;
+    } else if (!fx.running) {
+      fx.running = true;
+      fx.last = 0;
+      fx.raf = requestAnimationFrame(fxFrame);
+    }
+  });
+
+  applyFx(fx.mode, false);
 
   /* ---------------- 페이지 · 메뉴 이름 ---------------- */
   const NAV_DEFAULT = {
@@ -812,6 +1094,14 @@
       else raf = requestAnimationFrame(draw);
     });
   })();
+
+  /* ---------------- 홈 화면 앱 (PWA) ----------------
+     sw.js 는 정적 파일만 캐시한다. 등록에 실패해도 사이트는 평소대로 동작한다. */
+  if ("serviceWorker" in navigator && location.protocol === "https:") {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").catch(function () {});
+    });
+  }
 
   /* ---------------- utils ---------------- */
   function debounce(fn, ms) {

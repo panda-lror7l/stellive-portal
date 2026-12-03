@@ -1,0 +1,101 @@
+/* 스텔 노트 (StelNote) — sw.js
+   홈 화면 앱(PWA)용 Service Worker.
+   같은 사이트의 정적 파일만 캐시하고, 로그인·기록 API(stelnote-auth · /api/*)는
+   캐시하지 않고 항상 네트워크로 보낸다. */
+
+const VERSION = "1.6.6";
+const CACHE = "stelnote-static-" + VERSION;
+const PRECACHE = [
+  "./",
+  "index.html",
+  "live.html",
+  "records.html",
+  "updates.html",
+  "manifest.webmanifest",
+  "assets/css/style.css",
+  "assets/js/data.js",
+  "assets/js/chrome.js",
+  "assets/js/admin.js",
+  "assets/js/app.js",
+  "assets/js/live.js",
+  "assets/js/records.js",
+  "assets/img/icon-192.png",
+  "assets/img/icon-512.png",
+  "assets/img/apple-touch-icon.png"
+];
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(CACHE)
+      .then((cache) => Promise.all(PRECACHE.map((url) =>
+        fetch(new Request(url, { cache: "reload" }))
+          .then((res) => (res && res.ok ? cache.put(url, res) : null))
+          .catch(() => null)
+      )))
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys
+        .filter((key) => key.indexOf("stelnote-static-") === 0 && key !== CACHE)
+        .map((key) => caches.delete(key))))
+      .then(() => self.clients.claim())
+  );
+});
+
+function storable(res) {
+  if (!res || !res.ok || res.type === "opaque" || res.type === "opaqueredirect") return false;
+  const cc = res.headers.get("cache-control") || "";
+  return !/(no-store|private)/i.test(cc);
+}
+
+async function networkFirst(req) {
+  const cache = await caches.open(CACHE);
+  try {
+    const res = await fetch(req);
+    if (storable(res)) cache.put(req, res.clone());
+    return res;
+  } catch (e) {
+    const hit = await cache.match(req, { ignoreSearch: true });
+    if (hit) return hit;
+    const shell = await cache.match("index.html");
+    if (shell) return shell;
+    return new Response("오프라인 상태예요. 연결을 확인하고 다시 열어 주세요.", {
+      status: 503,
+      headers: { "content-type": "text/plain; charset=utf-8" }
+    });
+  }
+}
+
+async function staleWhileRevalidate(req) {
+  const cache = await caches.open(CACHE);
+  const cached = await cache.match(req, { ignoreSearch: true });
+  const update = fetch(req)
+    .then((res) => {
+      if (storable(res)) cache.put(req, res.clone());
+      return res;
+    })
+    .catch(() => null);
+  if (cached) return cached;
+  const fresh = await update;
+  return fresh || new Response("", { status: 504 });
+}
+
+self.addEventListener("fetch", (event) => {
+  const req = event.request;
+  if (req.method !== "GET") return;
+
+  let url;
+  try { url = new URL(req.url); } catch (e) { return; }
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname.indexOf("/api/") !== -1) return;
+
+  if (req.mode === "navigate") {
+    event.respondWith(networkFirst(req));
+    return;
+  }
+  event.respondWith(staleWhileRevalidate(req));
+});

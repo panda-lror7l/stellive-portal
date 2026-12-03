@@ -1164,3 +1164,60 @@ body.admin-open{overflow:hidden}
   .astat-foot .admin-note{flex:1 1 100%}
   .astat-refresh{align-self:flex-end}
 }
+
+/* =========================================================
+   배경 효과 (눈 · 별빛 · 최애 컬러 파티클)
+   ========================================================= */
+#fxLayer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none}
+.fav-pop__label{margin-top:14px;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--text-3)}
+.fav-pop__label--fx{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.fx-pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+.fx-pick__btn{display:flex;align-items:center;gap:7px;padding:9px 10px;border-radius:11px;cursor:pointer;
+  border:1px solid var(--line);background:var(--surface);color:var(--text-2);
+  font-family:var(--font);font-size:12px;font-weight:600;text-align:left;
+  transition:background .16s,border-color .16s,color .16s}
+.fx-pick__btn:hover{background:var(--surface-2);color:var(--text);border-color:var(--line-strong)}
+.fx-pick__btn.is-on{color:var(--text);border-color:color-mix(in srgb,var(--p1) 55%,transparent);
+  background:color-mix(in srgb,var(--p1) 13%,var(--surface))}
+.fx-pick__ico{flex:none;font-size:13px;line-height:1;width:16px;text-align:center}
+.fx-pick__txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* =========================================================
+   내 뱃지 · 마일스톤 컬렉션 (records.html)
+   ========================================================= */
+.rec-badges{margin-top:26px}
+.rec-badges[hidden]{display:none}
+.rec-badges__head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.rec-badges__title{font-size:16px;font-weight:800;letter-spacing:-.02em}
+.rec-badges__count{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--p2)}
+.rec-badges__note{margin-top:10px;font-size:11.5px;line-height:1.6;color:var(--text-3)}
+.rec-badges__note a{color:var(--p1);text-decoration:underline;text-underline-offset:2px}
+.badge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(152px,1fr));gap:8px}
+.badge{position:relative;display:flex;gap:10px;align-items:flex-start;padding:12px 13px;border-radius:15px;
+  border:1px solid var(--line);background:var(--surface);overflow:hidden;
+  transition:transform .18s,border-color .18s,background .18s}
+.badge__ico{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:11px;
+  font-size:16px;line-height:1;background:var(--surface-2);border:1px solid var(--line);
+  filter:grayscale(1);opacity:.55}
+.badge__main{min-width:0;flex:1}
+.badge__name{padding-right:14px;font-size:12.5px;font-weight:700;color:var(--text-3);letter-spacing:-.01em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge__meta{margin-top:2px;font-size:10.5px;line-height:1.45;color:var(--text-3);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge__bar{margin-top:7px;height:3px;border-radius:3px;background:var(--surface-3);overflow:hidden}
+.badge__bar span{display:block;height:100%;border-radius:3px;background:var(--line-strong)}
+.badge--on{border-color:color-mix(in srgb,var(--c,var(--p2)) 42%,transparent);
+  background:linear-gradient(150deg,color-mix(in srgb,var(--c,var(--p2)) 16%,var(--surface)),var(--surface) 72%);
+  box-shadow:0 12px 26px -20px color-mix(in srgb,var(--c,var(--p2)) 80%,transparent)}
+[data-theme="light"] .badge--on{background:linear-gradient(150deg,color-mix(in srgb,var(--c,var(--p2)) 12%,#fff),#fff 72%)}
+.badge--on .badge__ico{filter:none;opacity:1;background:color-mix(in srgb,var(--c,var(--p2)) 20%,var(--surface-2));
+  border-color:color-mix(in srgb,var(--c,var(--p2)) 38%,transparent);
+  box-shadow:0 0 16px -4px color-mix(in srgb,var(--c,var(--p2)) 65%,transparent)}
+.badge--on .badge__name{color:var(--text)}
+.badge--on .badge__meta{color:color-mix(in srgb,var(--c,var(--p2)) 55%,var(--text-2))}
+.badge--on .badge__bar span{background:linear-gradient(90deg,var(--c,var(--p2)),color-mix(in srgb,var(--c,var(--p2)) 55%,var(--p3)))}
+.badge__lock{position:absolute;right:10px;top:9px;font-size:10px;color:var(--text-3);opacity:.75}
+@media (max-width:620px){
+  .badge{padding:11px 12px}
+  .badge__ico{width:31px;height:31px;font-size:15px}
+}
