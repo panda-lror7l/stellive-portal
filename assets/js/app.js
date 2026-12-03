@@ -453,6 +453,20 @@
   }
   const fanDate = (d) => String(d || "").replace(/-/g, ".");
 
+  // 팔로우 기념일 — 100일 단위 · 1주년(365일) · 2주년(730일)… 중 가장 가까운 날
+  const annivLabel = (n) => (n >= 365 && n % 365 === 0 ? n / 365 + "주년" : n.toLocaleString("ko-KR") + "일");
+  function followAnniv(following) {
+    if (!following) return null;
+    const raw = following.days;
+    const days = typeof raw === "number" && isFinite(raw) ? Math.max(0, Math.floor(raw)) : null;
+    if (days === null) return null;
+    const base = Math.max(days, 1);
+    const next = Math.min(Math.ceil(base / 100) * 100, Math.ceil(base / 365) * 365);
+    const label = annivLabel(next);
+    if (next === days) return { text: "🎉 오늘 팔로우 " + label + "!", today: true };
+    return { text: "다음 기념일 · " + label + "까지 D-" + (next - days).toLocaleString("ko-KR"), today: false };
+  }
+
   function paintFan(m, state) {
     if (!fanBox) return;
     fanBox.hidden = false;
@@ -492,6 +506,7 @@
           : "")
       : '아직 팔로우하지 않았어요';
     const sub = d.subscription;
+    const anniv = followAnniv(d.following);
     const subCell = sub
       ? '<b>' + Number(sub.months || 0) + '개월</b>' +
         (sub.tierName ? ' · ' + escapeHtml(sub.tierName) : sub.tier ? ' · 티어 ' + sub.tier : "")
@@ -502,6 +517,7 @@
         '<div class="fanbox__row"><dt>팔로우</dt><dd' + (d.following ? ' class="fanbox__on"' : '') + '>' + followCell + '</dd></div>' +
         '<div class="fanbox__row"><dt>구독</dt><dd' + (sub ? ' class="fanbox__on"' : '') + '>' + subCell + '</dd></div>' +
       '</dl>' +
+      (anniv ? '<p class="fanbox__anniv"' + (anniv.today ? ' data-today="1"' : '') + '>' + escapeHtml(anniv.text) + '</p>' : '') +
       (d.following ? "" : '<a class="fanbox__go" href="' + escapeHtml(m.chzzk || "https://chzzk.naver.com/") + '" target="_blank" rel="noopener">치지직에서 팔로우하러 가기 ↗</a>');
   }
 

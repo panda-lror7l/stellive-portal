@@ -439,6 +439,45 @@
     });    mountAuth(chip);
   }
 
+  /* ---------------- 사이트 오류 알림 ----------------
+     처리되지 않은 JS 오류만 운영자에게 알린다. 한 세션에 최대 3건, 메시지·페이지 경로만 보낸다.
+     (닉네임·토큰·주소 쿼리 등 개인정보는 보내지 않고, 내부 네트워크 취소는 오류로 치지 않는다) */
+  const ERR_API = "https://stelnote-auth.stelnote.workers.dev/api/log-error";
+  const ERR_KEY = "stelnote_err_sent";
+  let errSent = 0;
+  try { errSent = Number(sessionStorage.getItem(ERR_KEY) || 0) || 0; } catch (e) { errSent = 0; }
+
+  function reportError(kind, message) {
+    const msg = String(message == null ? "" : message).replace(/\s+/g, " ").trim().slice(0, 200);
+    if (!msg) return;
+    if (/^(Failed to fetch|NetworkError|Load failed|The operation was aborted|AbortError|QuotaExceededError)/i.test(msg)) return;
+    if (errSent >= 3) return;
+    errSent += 1;
+    try { sessionStorage.setItem(ERR_KEY, String(errSent)); } catch (e) {}
+    try {
+      fetch(ERR_API, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ kind: kind, message: msg, page: location.pathname }),
+        mode: "cors",
+        cache: "no-store",
+        credentials: "omit",
+        keepalive: true,
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
+  window.addEventListener("error", function (e) {
+    // 이미지·스크립트 로드 실패(message 없음)는 오류가 아니라서 뺄다
+    if (!e || !e.message) return;
+    reportError("error", e.message);
+  });
+  window.addEventListener("unhandledrejection", function (e) {
+    const r = e && e.reason;
+    const msg = r && (r.message || (typeof r.toString === "function" ? r.toString() : "")) || (r ? String(r) : "");
+    reportError("promise", msg);
+  });
+
   /* ---------------- 접속 수 세기 (익명 숫자만) ----------------
      서버에는 방문·로그인 횟수만 넘긴다. 누가 왔는지(닉네임·채널 ID)는 보내지 않는다. */
   const STATS_HIT = "https://stelnote-auth.stelnote.workers.dev/api/stats/hit";

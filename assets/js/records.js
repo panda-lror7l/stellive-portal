@@ -54,6 +54,23 @@
   const num = (n) => Number(n || 0).toLocaleString("ko-KR");
   const fmtDate = (d) => String(d || "").replace(/-/g, ".");
 
+  /* ---------------- 팔로우 기념일 ----------------
+     팔로우한 날부터 오늘까지 일수(KST)로 100일 단위·1주년(365일)·2주년(730일)… 중
+     가장 가까운 다가오는 기념일을 계산한다. 오늘이 기념일이면 축하 문구를 보여 준다. */
+  const annivLabel = (n) => (n >= 365 && n % 365 === 0 ? n / 365 + "주년" : num(n) + "일");
+
+  function followAnniv(following) {
+    if (!following) return null;
+    const raw = following.days;
+    const days = typeof raw === "number" && isFinite(raw) ? Math.max(0, Math.floor(raw)) : null;
+    if (days === null) return null;
+    const base = Math.max(days, 1);
+    const next = Math.min(Math.ceil(base / 100) * 100, Math.ceil(base / 365) * 365);
+    const label = annivLabel(next);
+    if (next === days) return { label: label, text: "🎉 오늘 팔로우 " + label + "!", today: true };
+    return { label: label, text: "다음 기념일 · " + label + "까지 D-" + num(next - days), today: false };
+  }
+
   function chzzkUser() {
     const api = window.STELNOTE;
     try { return api && typeof api.getUser === "function" ? api.getUser() : null; } catch (e) { return null; }
@@ -131,6 +148,7 @@
 
     const gen = [m.gen, m.unit && m.unit !== "스텔라이브" ? m.unit : ""].filter(Boolean).join(" · ");
     const url = m.chzzk || ("https://chzzk.naver.com/" + (m.id || ""));
+    const anniv = r ? followAnniv(r.following) : null;
 
     return (
       '<article class="rec-card' + (off ? " is-off" : "") + '" style="--c:' + escapeHtml(color) + '">' +
@@ -143,6 +161,7 @@
             '<span class="rec-card__val">' + followCell + "</span></p>" +
           '<p class="rec-card__row"><span class="rec-card__label">구독</span>' +
             '<span class="rec-card__val">' + subCell + "</span></p>" +
+          (anniv ? '<p class="rec-card__anniv"' + (anniv.today ? ' data-today="1"' : "") + ">" + escapeHtml(anniv.text) + "</p>" : "") +
         "</div>" +
         '<a class="rec-card__go" href="' + escapeHtml(url) + '" target="_blank" rel="noopener" ' +
           'aria-label="' + escapeHtml(m.name) + ' 치지직 채널">' +
