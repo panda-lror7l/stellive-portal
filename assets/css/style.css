@@ -1706,3 +1706,140 @@ html.is-mini:not(.song-in-view) body{padding-bottom:78px}
   .wk__day b{font-size:10.5px}
   .wk__day span{font-size:9px}
 }
+
+/* ---------- 퀵 전환 바 (스텔 노트 · 뮤직 · 도구 모음) ---------- */
+:root{
+  --qs-h:44px;
+  --qs-top:env(safe-area-inset-top,0px);
+}
+body{padding-top:calc(var(--qs-h) + var(--qs-top))}
+.qs{
+  position:fixed;top:0;left:0;right:0;z-index:45;
+  height:calc(var(--qs-h) + var(--qs-top));padding-top:var(--qs-top);
+  display:flex;align-items:center;justify-content:center;
+  background:color-mix(in srgb, var(--bg) 84%, transparent);
+  border-bottom:1px solid var(--line);
+  backdrop-filter:blur(16px) saturate(150%);
+  -webkit-backdrop-filter:blur(16px) saturate(150%);
+}
+.qs__inner{
+  display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;
+  border:1px solid var(--line);
+  background:color-mix(in srgb, var(--surface-2) 72%, transparent);
+}
+.qs__item{
+  display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:999px;
+  font-size:12.5px;font-weight:700;letter-spacing:-.01em;line-height:1;
+  color:var(--text-3);text-decoration:none;white-space:nowrap;
+  transition:color .18s,background .18s,box-shadow .18s;
+  -webkit-tap-highlight-color:transparent;
+}
+.qs__item svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.qs__item:hover{color:var(--text);background:color-mix(in srgb, var(--text) 7%, transparent)}
+.qs__item.is-current{
+  color:var(--text);
+  background:linear-gradient(100deg, color-mix(in srgb, var(--p1) 20%, transparent), color-mix(in srgb, var(--p2) 22%, transparent));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--p2) 34%, transparent);
+}
+.qs__item.is-current svg{stroke-width:2.1}
+[data-theme="light"] .qs__item.is-current{
+  color:color-mix(in srgb, var(--p2) 84%, #12142c);
+  background:color-mix(in srgb, var(--p2) 12%, #ffffff);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--p2) 34%, transparent);
+}
+@media (max-width:520px){
+  .qs__item{padding:0 9px;font-size:12px;gap:4px}
+  .qs__item svg{width:12px;height:12px}
+}
+
+/* 바 아래로 자리 비우기 */
+.nav{top:calc(var(--qs-h) + var(--qs-top))}
+.progress{top:calc(var(--qs-h) + var(--qs-top))}
+.fav-pop{top:calc(var(--qs-h) + var(--qs-top) + var(--nav-h) + 2px)}
+.hero{min-height:calc(100svh - var(--qs-h) - var(--qs-top))}
+html.has-notice .notice{top:calc(var(--qs-h) + var(--qs-top))}
+html.has-notice .nav{top:calc(var(--qs-h) + var(--qs-top) + 38px)}
+
+/* ---------- 확정 일정 → 캘린더 ---------- */
+.sched__cal{align-self:flex-start;display:inline-flex;align-items:center;gap:5px;margin-top:5px;
+  height:26px;padding:0 10px;border-radius:999px;border:1px solid var(--line);
+  background:color-mix(in srgb,var(--c) 10%,transparent);color:var(--text-2);
+  font-size:11.5px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;
+  transition:color .18s,background .18s,border-color .18s}
+[data-theme="light"] .sched__cal{background:#fffdfa}
+.sched__cal svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sched__cal:hover{color:var(--text);border-color:var(--line-strong);background:color-mix(in srgb,var(--c) 18%,transparent)}
+
+/* ---------- 업데이트 기록 검색 · 필터 ---------- */
+.upsearch{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-6px 0 22px}
+.upsearch__box{position:relative;flex:1 1 260px;min-width:0;display:flex;align-items:center}
+.upsearch__box svg{position:absolute;left:14px;width:16px;height:16px;fill:none;stroke:var(--text-3);
+  stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.upsearch__input{width:100%;height:44px;padding:0 38px 0 40px;border-radius:999px;
+  border:1px solid var(--line);background:var(--surface);color:var(--text);
+  font:inherit;font-size:13.5px;font-weight:600;letter-spacing:-.01em;outline:none;
+  transition:border-color .2s,background .2s}
+.upsearch__input::placeholder{color:var(--text-3);font-weight:500}
+.upsearch__input:focus{border-color:var(--line-strong);background:var(--surface-2)}
+.upsearch__clear{position:absolute;right:8px;display:grid;place-items:center;width:26px;height:26px;
+  border-radius:50%;border:0;background:var(--surface-2);color:var(--text-2);cursor:pointer}
+.upsearch__clear svg{position:static;width:12px;height:12px;stroke:currentColor}
+.upsearch__clear[hidden]{display:none}
+.upsearch__count{margin-left:auto;font-family:var(--mono);font-size:11.5px;color:var(--text-3);white-space:nowrap}
+.upsearch__chips{display:flex;gap:6px;flex-wrap:wrap;width:100%}
+.upsearch__chips .chip{padding:7px 13px;font-size:12.5px}
+.rel-empty{margin:8px 0 0;padding:26px 20px;text-align:center;font-size:13px;color:var(--text-3);
+  border:1px dashed var(--line-strong);border-radius:18px}
+.rel[hidden]{display:none}
+
+/* ---------- 자주 묻는 질문 ---------- */
+.faq{display:grid;gap:10px;max-width:860px;margin-inline:auto}
+.faq__item{border:1px solid var(--line);border-radius:18px;background:var(--surface);
+  overflow:hidden;transition:border-color .2s,background .2s}
+.faq__item:hover{border-color:var(--line-strong)}
+.faq__item[open]{background:var(--surface-2)}
+.faq__q{display:flex;align-items:center;gap:12px;padding:16px 18px;cursor:pointer;
+  font-size:14px;font-weight:700;letter-spacing:-.01em;list-style:none}
+.faq__q::-webkit-details-marker{display:none}
+.faq__q::marker{content:""}
+.faq__mark{flex:0 0 auto;display:grid;place-items:center;width:24px;height:24px;border-radius:8px;
+  background:linear-gradient(140deg,color-mix(in srgb,var(--p1) 22%,transparent),color-mix(in srgb,var(--p3) 22%,transparent));
+  border:1px solid var(--line-strong);font-family:var(--mono);font-size:11px;font-weight:800;color:var(--p1)}
+.faq__plus{margin-left:auto;flex:0 0 auto;width:16px;height:16px;position:relative;color:var(--text-3)}
+.faq__plus::before,.faq__plus::after{content:"";position:absolute;left:50%;top:50%;background:currentColor;
+  border-radius:2px;transform:translate(-50%,-50%);transition:transform .2s,opacity .2s}
+.faq__plus::before{width:12px;height:2px}
+.faq__plus::after{width:2px;height:12px}
+.faq__item[open] .faq__plus::after{transform:translate(-50%,-50%) rotate(90deg);opacity:0}
+.faq__item[open] .faq__plus{color:var(--p2)}
+.faq__a{padding:0 18px 18px 54px;font-size:13px;line-height:1.8;color:var(--text-2)}
+.faq__a b{color:var(--text)}
+.faq__a a{color:var(--p2);text-decoration:underline;text-underline-offset:3px}
+@media (max-width:620px){
+  .faq__q{padding:14px 15px;font-size:13px;gap:10px}
+  .faq__a{padding:0 15px 15px 49px;font-size:12.5px}
+  .upsearch__count{margin-left:0;width:100%}
+}
+
+/* ---------- 잠깐 점검 중 ---------- */
+.maint{position:fixed;left:0;right:0;bottom:0;z-index:90;display:grid;place-items:center;padding:24px;
+  top:calc(var(--qs-h) + var(--qs-top) + var(--nav-h));
+  background:color-mix(in srgb,var(--bg) 92%,#000);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.maint[hidden]{display:none}
+.maint__card{width:min(460px,100%);text-align:center;padding:34px 26px 28px;border-radius:24px;
+  border:1px solid var(--line-strong);background:linear-gradient(160deg,var(--surface-2),var(--surface));
+  box-shadow:var(--shadow-lg)}
+.maint__star{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:14px;
+  margin-bottom:14px;font-size:20px;color:var(--p1);
+  background:linear-gradient(140deg,color-mix(in srgb,var(--p1) 22%,transparent),color-mix(in srgb,var(--p3) 22%,transparent));
+  border:1px solid var(--line-strong)}
+.maint__eyebrow{font-family:var(--mono);font-size:10.5px;font-weight:800;letter-spacing:.18em;color:var(--text-3)}
+.maint__title{margin-top:8px;font-size:19px;font-weight:800;letter-spacing:-.02em;line-height:1.4}
+.maint__msg{margin-top:10px;font-size:13px;line-height:1.8;color:var(--text-2);word-break:keep-all}
+.maint__hint{margin-top:6px;font-size:12px;color:var(--text-3)}
+.maint__actions{display:flex;justify-content:center;gap:8px;margin-top:20px;flex-wrap:wrap}
+.maint__admin{margin-top:14px;border:0;background:none;color:var(--text-3);font-size:11.5px;
+  text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.maint__admin[hidden]{display:none}
+body.is-maint{overflow:hidden}

@@ -37,10 +37,12 @@
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
 
   const emptyNav = () => Object.assign({}, NAV_DEFAULT);
-  let site = { nav: emptyNav(), recordsTitle: NAV_DEFAULT.records, noticeEnabled: false, noticeText: "", noticeSource: "admin", noticeUpdatedAt: "", noticeFromNotion: false, noticeBlockEditedAt: "", noticeStartAt: "", noticeEndAt: "", noticeState: "", noticeNextChangeAt: "" };
+  let site = { nav: emptyNav(), recordsTitle: NAV_DEFAULT.records, noticeEnabled: false, noticeText: "", noticeSource: "admin", noticeUpdatedAt: "", noticeFromNotion: false, noticeBlockEditedAt: "", noticeStartAt: "", noticeEndAt: "", noticeState: "", noticeNextChangeAt: "", maintenanceEnabled: false, maintenanceMessage: "" };
   // 패널 입력칸은 서버(KV)에 저장된 원본을 따로 들고 있는다(예약 대기·만료여도 문구가 보이게).
   let formNotice = { enabled: false, text: "", startAt: "", endAt: "" };
   let adminBtn = null;
+  // 관리자로 확인됐는지 — null 이면 아직 모름, true/false 는 서버 확인 결과
+  let adminVerified = null;
   let modal = null;
   let verifying = false;
   let noticeTimer = 0;
@@ -74,13 +76,74 @@
       if (typeof next.noticeState === "string") site.noticeState = next.noticeState;
       else if (next && typeof next === "object") site.noticeState = noticeStateOf(site.noticeEnabled, site.noticeText, site.noticeStartAt, site.noticeEndAt);
       if (typeof next.noticeNextChangeAt === "string") site.noticeNextChangeAt = next.noticeNextChangeAt;
+      if (typeof next.maintenanceEnabled === "boolean") site.maintenanceEnabled = next.maintenanceEnabled;
+      if (typeof next.maintenanceMessage === "string") site.maintenanceMessage = next.maintenanceMessage;
     }
     const api = window.STELNOTE;
     if (api && typeof api.applySiteConfig === "function") {
       api.applySiteConfig({ nav: site.nav, recordsTitle: site.recordsTitle });
     }
     applyNotice();
+    paintMaintenance();
   }
+
+  /* ---------------- 잠깐 점검 중 -------------
+     켜 두면 관리자로 확인된 브라우저를 뺀 방문자에게 점검 안내가 보인다.
+     메뉴와 왕관 버튼은 안내 위로 그대로 남겨 두어, 점검 중에도 다시 끌 수 있다. */
+
+  const MAINT_TITLE = "잠깐 업데이트 준비 중이에요";
+  const MAINT_DEFAULT = "더 좋은 모습으로 다시 열게요. 조금만 기다려 주세요.";
+  let maintGate = null;
+
+  function buildMaintenance() {
+    const wrap = document.createElement("div");
+    wrap.id = "maintGate";
+    wrap.className = "maint";
+    wrap.setAttribute("data-no-i18n", "");
+    wrap.setAttribute("role", "status");
+    wrap.setAttribute("aria-live", "polite");
+    wrap.hidden = true;
+    wrap.innerHTML =
+      '<div class="maint__card">' +
+        '<span class="maint__star" aria-hidden="true">✦</span>' +
+        '<p class="maint__eyebrow">MAINTENANCE</p>' +
+        '<h2 class="maint__title">' + MAINT_TITLE + "</h2>" +
+        '<p class="maint__msg" id="maintMsg"></p>' +
+        '<p class="maint__hint">준비가 끝나면 새로고침 한 번으로 다시 열려요.</p>' +
+        '<div class="maint__actions"><button class="btn btn--primary btn--sm" type="button" id="maintReload">새로고침</button></div>' +
+        '<button class="maint__admin" type="button" id="maintAdmin" hidden>관리자로 확인</button>' +
+      "</div>";
+    document.body.appendChild(wrap);
+    const reload = $("#maintReload", wrap);
+    if (reload) reload.addEventListener("click", () => location.reload());
+    const admin = $("#maintAdmin", wrap);
+    if (admin) admin.addEventListener("click", () => checkAdmin(true));
+    maintGate = wrap;
+    return wrap;
+  }
+
+  function paintMaintenance() {
+    const on = !!site.maintenanceEnabled;
+    const token = adminToken();
+    const cached = readVerified();
+    const trusted = !!(token && cached && cached.token === token);
+    const hide = !on || adminVerified === true || (adminVerified === null && trusted);
+    if (hide) {
+      if (maintGate) maintGate.hidden = true;
+      document.body.classList.remove("is-maint");
+      return;
+    }
+    const gate = maintGate || buildMaintenance();
+    const msg = $("#maintMsg", gate);
+    if (msg) msg.textContent = String(site.maintenanceMessage || "").trim() || MAINT_DEFAULT;
+    const admin = $("#maintAdmin", gate);
+    if (admin) admin.hidden = !token;
+    gate.hidden = false;
+    document.body.classList.add("is-maint");
+  }
+
+  window.STELNOTE = window.STELNOTE || {};
+  window.STELNOTE.paintMaintenance = paintMaintenance;
 
   /* ---------------- 공지 예약 기간 ----------------
      시작·종료 일시는 한국 시간(KST) 기준으로 입력·표시한다. 비우면 지금처럼 바로/계속 보인다. */
@@ -263,14 +326,14 @@
     else unmountAdminBtn();
   }
 
-  function checkAdmin() {
+  function checkAdmin(force) {
     const token = adminToken();
-    if (!token) { clearVerified(); setAdmin(false); return; }
+    if (!token) { clearVerified(); adminVerified = false; setAdmin(false); paintMaintenance(); return; }
     const cached = readVerified();
     const trusted = !!(cached && cached.token === token);
     // 확인된 적이 있는 토큰이면 먼저 보여 주고, 서버 확인은 뒤에서 다시 한다.
     if (trusted) setAdmin(true);
-    if (verifying) return;
+    if (verifying && !force) return;
     verifying = true;
     fetch(API + "/api/admin/me", {
       headers: { Authorization: "Bearer " + token },
@@ -282,20 +345,23 @@
       })
       .then((out) => {
         if (out.ok) {
+          adminVerified = true;
           writeVerified(token, out.data && out.data.expiresAt);
           setAdmin(true);
         } else if (out.status === 401) {
+          adminVerified = false;
           clearVerified();
           setAdmin(false);
         } else if (!trusted) {
+          adminVerified = false;
           setAdmin(false);
         }
       })
       .catch(() => {
         // 연결이 잠깐 끊긴 것만으로 관리자 버튼을 지우지는 않는다.
-        if (!trusted) setAdmin(false);
+        if (!trusted) { adminVerified = false; setAdmin(false); }
       })
-      .then(() => { verifying = false; });
+      .then(() => { verifying = false; paintMaintenance(); });
   }
 
   /* ---------------- 관리자 패널 ---------------- */
@@ -373,6 +439,15 @@
               "</div>" +
             "</div>" +
           "</fieldset>" +
+          '<fieldset class="admin-set"><legend>잠깐 점검 중</legend>' +
+            '<label class="admin-check"><input id="adminMaintOn" type="checkbox"><span>방문자에게 점검 안내 보여 주기</span></label>' +
+            '<div class="admin-field" style="margin-top:10px">' +
+              '<label for="adminMaintMsg">안내 문구 (선택)</label>' +
+              '<input id="adminMaintMsg" type="text" maxlength="120" autocomplete="off" spellcheck="false" placeholder="비우면 기본 문구로 보여요">' +
+              '<small class="admin-count"><b id="adminMaintCount">0</b> / 120자</small>' +
+            "</div>" +
+            '<small class="admin-note">켜 두면 관리자로 로그인한 이 브라우저를 뺀 방문자에게 점검 안내가 떠요. 상단 메뉴와 왕관 버튼은 안내 위에 그대로 남아서, 점검 중에도 여기서 다시 끌 수 있어요.</small>' +
+          "</fieldset>" +
           '<fieldset class="admin-set"><legend>공지 출처</legend>' +
             '<div class="notice-src">' +
               '<span class="notice-src__badge" id="noticeSrcBadge">왕관 패널</span>' +
@@ -432,6 +507,8 @@
         noticeSource: $("#adminNoticeNotion", wrap).checked ? "notion" : "admin",
         noticeStartAt: isFinite(s) ? new Date(s + 9 * 3600 * 1000).toISOString().slice(0, 19) + "+09:00" : "",
         noticeEndAt: isFinite(t) ? new Date(t + 9 * 3600 * 1000).toISOString().slice(0, 19) + "+09:00" : "",
+        maintenanceEnabled: $("#adminMaintOn", wrap).checked,
+        maintenanceMessage: $("#adminMaintMsg", wrap).value,
       });
     });
     $("#adminReset", wrap).addEventListener("click", () => saveConfig({ reset: true }));
@@ -473,6 +550,15 @@
       $("#adminNoticeText", wrap).disabled = !e.target.checked;
       paintNoticeState();
     });
+    const maintOn = $("#adminMaintOn", wrap);
+    const maintMsg = $("#adminMaintMsg", wrap);
+    if (maintOn && maintMsg) {
+      maintMsg.disabled = !maintOn.checked;
+      maintOn.addEventListener("change", () => { maintMsg.disabled = !maintOn.checked; });
+      maintMsg.addEventListener("input", () => {
+        $("#adminMaintCount", wrap).textContent = String(maintMsg.value.length);
+      });
+    }
     ["#adminNoticeText", "#adminNoticeStart", "#adminNoticeEnd"].forEach((sel) => {
       const el = $(sel, wrap);
       if (el) el.addEventListener("input", paintNoticeState);
@@ -565,7 +651,10 @@
           startAt: cfg.noticeStartAt || "",
           endAt: cfg.noticeEndAt || ""
         };
+        if (typeof cfg.maintenanceEnabled === "boolean") site.maintenanceEnabled = cfg.maintenanceEnabled;
+        if (typeof cfg.maintenanceMessage === "string") site.maintenanceMessage = cfg.maintenanceMessage;
         fillNoticeForm();
+        fillMaintenanceForm();
         return true;
       })
       .catch(() => false);
@@ -579,6 +668,7 @@
       input.placeholder = NAV_DEFAULT[key];
     });
     fillNoticeForm();
+    fillMaintenanceForm();
     $("#adminNoticeNotion", modal).checked = site.noticeSource === "notion";
     setNoticeSourceBadge(site.noticeFromNotion ? "notion" : "admin", site.noticeFromNotion ? site.noticeBlockEditedAt : site.noticeUpdatedAt);
     setMsg("");
@@ -594,6 +684,20 @@
     $("#adminNoticeStart", modal).value = toKstInput(formNotice.startAt);
     $("#adminNoticeEnd", modal).value = toKstInput(formNotice.endAt);
     paintNoticeState();
+  }
+
+  // 점검 중 칸 — 서버에 저장된 값 그대로 채운다.
+  function fillMaintenanceForm() {
+    if (!modal) return;
+    const on = $("#adminMaintOn", modal);
+    const msg = $("#adminMaintMsg", modal);
+    const cnt = $("#adminMaintCount", modal);
+    if (on) on.checked = !!site.maintenanceEnabled;
+    if (msg) {
+      msg.value = site.maintenanceMessage || "";
+      msg.disabled = !site.maintenanceEnabled;
+    }
+    if (cnt) cnt.textContent = String((site.maintenanceMessage || "").length);
   }
 
   function paintNoticeState() {
@@ -902,8 +1006,7 @@
         };
         fillForm();
         setBusy(false);
-        setMsg(body && body.reset === true ? "전체 기본값으로 되돌렸어요." : "저장했어요.", "ok");
-      })
+        setMsg(body && body.reset === true ? "전체 기본값으로 되돌렸어요." : "저장했어요.", "ok");      })
       .catch(() => {
         setBusy(false);
         setMsg("연결이 불안정해요. 다시 시도해 주세요.", "error");

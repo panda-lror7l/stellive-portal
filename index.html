@@ -40,9 +40,26 @@
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="assets/css/style.css?v=20261204n">
+<link rel="stylesheet" href="assets/css/style.css?v=20261204r">
 </head>
 <body>
+<nav class="qs" aria-label="스텔라이브 도구 전환">
+  <div class="qs__inner">
+    <a class="qs__item is-current" href="https://panda-lror7l.github.io/stellive-portal/" aria-current="page">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.3 6.6 6.6 2.3-6.6 2.3L12 20.4l-2.3-6.6L3.1 11.5l6.6-2.3z"/></svg>
+      <span>스텔 노트</span>
+    </a>
+    <a class="qs__item" href="https://panda-lror7l.github.io/stellive-music/">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.6 18.2V6.4l8.6-1.6v11.4"/><circle cx="7" cy="18.2" r="2.6"/><circle cx="15.6" cy="16.2" r="2.6"/></svg>
+      <span>뮤직</span>
+    </a>
+    <a class="qs__item" href="https://panda-lror7l.github.io/stellive-tools/">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.6" y="3.6" width="7" height="7" rx="1.6"/><rect x="13.4" y="3.6" width="7" height="7" rx="1.6"/><rect x="3.6" y="13.4" width="7" height="7" rx="1.6"/><rect x="13.4" y="13.4" width="7" height="7" rx="1.6"/></svg>
+      <span>도구 모음</span>
+    </a>
+  </div>
+</nav>
+
 <div class="sky" aria-hidden="true">
   <canvas id="starfield"></canvas>
   <div class="sky__nebula sky__nebula--1"></div>
@@ -260,6 +277,74 @@
     </div>
   </section>
 
+  <!-- ============ FAQ ============ -->
+  <section class="section" id="faq">
+    <div class="wrap">
+      <header class="head reveal">
+        <p class="head__eyebrow">BEFORE YOU START</p>
+        <h2 class="head__title">자주 묻는 질문</h2>
+        <p class="head__desc">처음 오셨다면 이 네 가지만 보면 돼요. 눌러서 펼쳐 보세요.</p>
+      </header>
+
+      <div class="faq reveal">
+        <details class="faq__item">
+          <summary class="faq__q">
+            <span class="faq__mark" aria-hidden="true">Q</span>
+            비공식 팬 사이트인가요?
+            <span class="faq__plus" aria-hidden="true"></span>
+          </summary>
+          <div class="faq__a">
+            네, <b>스텔라이브를 좋아하는 팬이 혼자 만든 비공식 노트</b>예요. 스텔라이브와 제휴하거나 공식 허락을 받은 사이트가 아니고,
+            설치도 가입도 결제도 없어요. 멤버 정보·사진·일정·곡의 모든 권리는 스텔라이브와 원저작자에게 있고,
+            정보의 원문은 항상 <a href="https://stellive.me/" target="_blank" rel="noopener">stellive.me</a> 공지에서 확인해 주세요.
+            <a href="https://stellive.me/guideline" target="_blank" rel="noopener">2차 창작 가이드라인</a>도 함께 지켜요.
+          </div>
+        </details>
+
+        <details class="faq__item">
+          <summary class="faq__q">
+            <span class="faq__mark" aria-hidden="true">Q</span>
+            내 치지직 정보나 로그인은 안전한가요?
+            <span class="faq__plus" aria-hidden="true"></span>
+          </summary>
+          <div class="faq__a">
+            로그인은 <b>치지직 공식 로그인 화면</b>에서만 하고, 비밀번호는 스텔 노트를 거치지 않아요.
+            돌아온 로그인 결과는 <b>60초 동안 한 번만 쓸 수 있는 코드</b>로 바꿔 받고, 주소창에는 남기지 않아요.
+            사이트가 기억하는 건 <b>닉네임과 채널 ID</b>뿐이고, 그 값은 내 브라우저에만 있어요.
+            팔로우·구독 기록은 볼 때마다 치지직에서 내 계정으로 읽어 오고(최대 3분 캐시), 서버에 따로 쌓아 두지 않아요.
+            접속 수는 <b>숫자만</b> 세고 누가·어디서 왔는지는 남기지 않아요.
+          </div>
+        </details>
+
+        <details class="faq__item">
+          <summary class="faq__q">
+            <span class="faq__mark" aria-hidden="true">Q</span>
+            방송·일정 데이터는 어디서 오나요?
+            <span class="faq__plus" aria-hidden="true"></span>
+          </summary>
+          <div class="faq__a">
+            생방송 상태와 시청자 수는 <b>치지직 공개 API</b>에서 30초 캐시로 받아 오고,
+            확정 방송 일정은 <a href="https://stellight.fans/" target="_blank" rel="noopener">stellight.fans</a>에 올라온 확정 일정을 그대로 가져와요
+            (오늘부터 2주, 최대 12건 · 휴방·졸업자 일정은 빼고).
+            두 곳 모두 사정에 따라 늦거나 비어 있을 수 있고, <b>방송 시간은 바뀔 수 있으니</b> 공식 공지도 함께 확인해 주세요.
+          </div>
+        </details>
+
+        <details class="faq__item">
+          <summary class="faq__q">
+            <span class="faq__mark" aria-hidden="true">Q</span>
+            모바일 홈 화면에 앱처럼 추가할 수 있나요?
+            <span class="faq__plus" aria-hidden="true"></span>
+          </summary>
+          <div class="faq__a">
+            네. <b>아이폰 사파리</b>는 공유 버튼 → <b>홈 화면에 추가</b>, <b>안드로이드 크롬</b>은 메뉴의 <b>앱 설치</b>(또는 홈 화면에 추가)를 누르면 돼요.
+            이름은 <b>스텔 노트</b>로 깔리고, 주소창 없이 열려요. 방송 알림은 사이트를 열어 둔 동안에만 오고, 앱을 완전히 닫으면 오지 않아요.
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
   <!-- ============ SONG ============ -->
   <section class="section" id="song">
     <div class="wrap">
@@ -321,6 +406,7 @@
     <div class="foot__links">
       <a href="live.html">라이브</a>
       <a href="updates.html">업데이트 기록</a>
+      <a href="#faq">자주 묻는 질문</a>
       <a href="https://github.com/panda-lror7l/stellive-portal" target="_blank" rel="noopener">GitHub</a>
       <a href="https://github.com/panda-lror7l/stellive-portal/blob/main/LICENSE" target="_blank" rel="noopener">커스텀 라이선스</a>
       <a href="https://panda-lror7l.github.io/stellive-tools/" target="_blank" rel="noopener">제작자가 만든 도구 모음</a>
@@ -382,7 +468,7 @@
 <script src="assets/js/data.js?v=20261204z"></script>
 <script src="assets/js/i18n.js?v=20261204z"></script>
 <script src="assets/js/chrome.js?v=20261204z"></script>
-<script src="assets/js/admin.js?v=20261204n"></script>
+<script src="assets/js/admin.js?v=20261204r"></script>
 <script src="assets/js/player.js?v=20261204x"></script>
 <script src="assets/js/app.js?v=20261204z"></script>
 <script src="assets/js/search.js?v=20261204x"></script>

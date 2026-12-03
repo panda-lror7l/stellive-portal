@@ -22,6 +22,7 @@ const PRECACHE = [
   "assets/js/live.js",
   "assets/js/records.js",
   "assets/js/search.js",
+  "assets/js/updates.js",
   "assets/img/icon-192.png",
   "assets/img/icon-512.png",
   "assets/img/apple-touch-icon.png"

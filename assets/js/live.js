@@ -32,6 +32,8 @@
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M9 7h8v8"/></svg>';
   const REFRESH =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg>';
+  const CAL =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17M12 13.5v5M9.5 16h5"/></svg>';
 
   const pad = (n) => String(n).padStart(2, "0");
   const T = (text) => {
@@ -96,6 +98,34 @@
   }
 
   const timeStr = (iso) => (iso && iso.length >= 16 ? iso.slice(11, 16) : "");
+
+  /* ---------------- 구글 캘린더 링크 ----------------
+     일정 시작(KST)에서 한 시간짜리 일정으로 만든다. StelLight 에는 끝 시각이 없다. */
+  function calStamp(dateStr, plusMinutes) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(String(dateStr || ""));
+    if (!m) return "";
+    const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) + (plusMinutes || 0) * 60000);
+    return String(d.getUTCFullYear()) + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate()) +
+      "T" + pad(d.getUTCHours()) + pad(d.getUTCMinutes()) + "00";
+  }
+
+  function calUrl(row) {
+    const start = calStamp(row.start, 0);
+    if (!start) return "";
+    const who = row.name && row.name !== row.member ? row.name : row.member;
+    const lines = [
+      who + " 방송",
+      row.remark || "",
+      "치지직: " + (row.url || "https://chzzk.naver.com/"),
+      "확정 일정 출처 StelLight · 스텔 노트에서 추가",
+      "방송 시간은 사정에 따라 바뀔 수 있어요."
+    ];
+    return "https://calendar.google.com/calendar/render?action=TEMPLATE" +
+      "&text=" + encodeURIComponent("스텔라이브 · " + who + " — " + (row.title || "방송")) +
+      "&dates=" + start + "/" + calStamp(row.start, 60) +
+      "&ctz=" + encodeURIComponent("Asia/Seoul") +
+      "&details=" + encodeURIComponent(lines.filter(Boolean).join("\n"));
+  }
 
   /* ---------------- 지금 생방송 ---------------- */
   function renderLive(live) {
@@ -191,6 +221,10 @@
                 (row.name && row.name !== row.member ? " · " + esc(row.name) : "") + "</span>" +
               '<span class="sched__title">' + esc(row.title) + "</span>" +
               (row.remark ? '<span class="sched__remark">' + esc(row.remark) + "</span>" : "") +
+              (calUrl(row)
+                ? '<a class="sched__cal" href="' + esc(calUrl(row)) + '" target="_blank" rel="noopener" title="' + esc(T("구글 캘린더에 추가")) + '">' +
+                  CAL + "<span>" + T("캘린더에 추가") + "</span></a>"
+                : "") +
             "</span>" +
           "</li>"
         );
