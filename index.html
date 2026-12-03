@@ -40,7 +40,7 @@
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="assets/css/style.css?v=20261203u">
+<link rel="stylesheet" href="assets/css/style.css?v=20261204e">
 </head>
 <body>
 <div class="sky" aria-hidden="true">
@@ -135,8 +135,10 @@
       <header class="head reveal">
         <p class="head__eyebrow">REAL-TIME D-DAY</p>
         <h2 class="head__title">다음 별의 날까지</h2>
-        <p class="head__desc">멤버 생일과 기수 기념일을 1초마다 다시 계산해요. 시간은 접속한 기기의 현지 시각 기준입니다.</p>
+        <p class="head__desc">멤버 생일과 데뷔 기념일을 1초마다 다시 계산해요. 시간은 한국 시간(KST) 기준이고, 당일이 되면 축하 배너가 자동으로 떠요.</p>
       </header>
+
+      <div class="celebrate" id="celebrate" hidden aria-live="polite"></div>
 
       <div class="dday reveal">
         <article class="dday__main" id="ddayMain" style="--c:#ad97f3">
@@ -158,12 +160,12 @@
         </article>
 
         <aside class="dday__side">
-          <h3 class="side__title">다음 차례 TOP 3</h3>
+          <h3 class="side__title">다가오는 생일 · 기념일</h3>
           <ol class="upcoming" id="upcoming"></ol>
-          <p class="side__note">생일은 매년, 기념일은 데뷔일·설립 날 기준으로 자동 반복돼요.</p>
+          <p class="side__note">생일은 매년, 데뷔 기념일은 데뷔한 날 기준으로 자동 반복돼요.</p>
         </aside>
       </div>
-      <p class="side__note" id="kannaBirthday" hidden style="margin-top:14px;text-align:center">졸업자 • 아이리 칸나 생일 🎂</p>
+      <p class="side__note" id="graduateNote" hidden style="margin-top:14px;text-align:center"></p>
     </div>
   </section>
 
@@ -356,11 +358,11 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/js/data.js?v=20261203c"></script>
-<script src="assets/js/i18n.js?v=20261203c"></script>
-<script src="assets/js/chrome.js?v=20261203v"></script>
-<script src="assets/js/admin.js?v=20261203t"></script>
-<script src="assets/js/app.js?v=20261203f"></script>
-<script src="assets/js/search.js?v=20261203a"></script>
+<script src="assets/js/data.js?v=20261204b"></script>
+<script src="assets/js/i18n.js?v=20261204b"></script>
+<script src="assets/js/chrome.js?v=20261204f"></script>
+<script src="assets/js/admin.js?v=20261204d"></script>
+<script src="assets/js/app.js?v=20261204c"></script>
+<script src="assets/js/search.js?v=20261204a"></script>
 </body>
 </html>

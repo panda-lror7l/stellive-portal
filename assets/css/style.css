@@ -220,6 +220,18 @@ ul,ol{padding:0;list-style:none}
 .reveal.is-in{opacity:1;transform:none}
 
 /* ---------- D-DAY ---------- */
+.celebrate{position:relative;overflow:hidden;margin-bottom:18px;padding:22px clamp(20px,3vw,30px);border-radius:calc(var(--radius) + 4px);
+  border:1px solid color-mix(in srgb,var(--c,#ad97f3) 55%,var(--line-strong));
+  background:linear-gradient(120deg,color-mix(in srgb,var(--c,#ad97f3) 26%,var(--surface)),var(--surface) 62%,color-mix(in srgb,var(--c,#ad97f3) 16%,var(--surface)));
+  box-shadow:0 18px 50px -30px color-mix(in srgb,var(--c,#ad97f3) 70%,transparent)}
+.celebrate::after{content:"✦ ✧ ✦";position:absolute;top:14px;right:18px;font-size:13px;letter-spacing:.5em;
+  color:color-mix(in srgb,var(--c,#ad97f3) 80%,#fff);opacity:.75;animation:celebrateTwinkle 3.2s ease-in-out infinite}
+@keyframes celebrateTwinkle{0%,100%{opacity:.35;transform:translateY(0)}50%{opacity:.9;transform:translateY(-3px)}}
+.celebrate__badge{margin:0 0 6px;font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.18em;
+  color:color-mix(in srgb,var(--c,#ad97f3) 55%,var(--text))}
+.celebrate__title{margin:0;font-size:clamp(1.1rem,2.8vw,1.45rem);font-weight:800;letter-spacing:-.02em;line-height:1.35}
+.celebrate__desc{margin:6px 0 0;font-size:13px;color:var(--text-2)}
+@media (prefers-reduced-motion:reduce){.celebrate::after{animation:none}}
 .dday{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;align-items:stretch}
 .dday__main{position:relative;overflow:hidden;padding:clamp(26px,4vw,44px);border-radius:calc(var(--radius) + 6px);
   border:1px solid var(--line-strong);background:linear-gradient(160deg,var(--surface-2),var(--surface));

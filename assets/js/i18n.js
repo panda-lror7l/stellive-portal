@@ -66,9 +66,9 @@
 
     /* D-DAY */
     "다음 별의 날까지": ["Until the next star day", "次の星の日まで"],
-    "멤버 생일과 기수 기념일을 1초마다 다시 계산해요. 시간은 접속한 기기의 현지 시각 기준입니다.": [
-      "Birthdays and debut anniversaries, recalculated every second in your device's local time.",
-      "メンバーの誕生日と期の記念日を1秒ごとに計算。時刻は端末の現地時間が基準です。"
+    "멤버 생일과 데뷔 기념일을 1초마다 다시 계산해요. 시간은 한국 시간(KST) 기준이고, 당일이 되면 축하 배너가 자동으로 떠요.": [
+      "Birthdays and debut anniversaries, recalculated every second. Times are in KST, and a celebration banner appears on the day itself.",
+      "メンバーの誕生日とデビュー記念日を1秒ごとに計算。時刻は韓国時間（KST）基準で、当日になるとお祝いバナーが自動で表示されます。"
     ],
     "가장 가까운 일정": ["Next up", "いちばん近い予定"],
     "일": ["d", "日"],
@@ -76,14 +76,21 @@
     "분": ["m", "分"],
     "초": ["s", "秒"],
     "올해의 별자리": ["This year's constellation", "今年の星座"],
-    "다음 차례 TOP 3": ["Next up · TOP 3", "次の予定 TOP 3"],
-    "생일은 매년, 기념일은 데뷔일·설립 날 기준으로 자동 반복돼요.": [
-      "Birthdays repeat every year; anniversaries follow debut and founding dates.",
-      "誕生日は毎年、記念日はデビュー日・設立日を基準に繰り返します。"
+    "다가오는 생일 · 기념일": ["Upcoming birthdays · anniversaries", "これからの誕生日・記念日"],
+    "생일은 매년, 데뷔 기념일은 데뷔한 날 기준으로 자동 반복돼요.": [
+      "Birthdays and debut anniversaries repeat every year from the original date.",
+      "誕生日とデビュー記念日は、その日を基準に毎年繰り返します。"
     ],
     "다음 생일 · BIRTHDAY": ["Next birthday · BIRTHDAY", "次の誕生日 · BIRTHDAY"],
+    "다음 데뷔 기념일 · DEBUT ANNIVERSARY": ["Next debut anniversary · DEBUT ANNIVERSARY", "次のデビュー記念日 · DEBUT ANNIVERSARY"],
     "다음 기념일 · ANNIVERSARY": ["Next anniversary · ANNIVERSARY", "次の記念日 · ANNIVERSARY"],
     "생일": ["Birthday", "誕生日"],
+    "데뷔 기념일": ["Debut anniversary", "デビュー記念日"],
+    "스텔라이브 설립 기념일": ["STELLIVE founding anniversary", "STELLIVE設立記念日"],
+    "졸업자": ["Graduated", "卒業生"],
+    "오늘 생일이에요. 축하해 주세요! 🎂": ["It's their birthday today — send some love! 🎂", "今日は誕生日です。お祝いしてください！🎂"],
+    "오늘 데뷔 기념일이에요. 함께 축하해요! ✨": ["It's a debut anniversary today — celebrate together! ✨", "今日はデビュー記念日です。一緒にお祝いしましょう！✨"],
+    "오늘은 스텔라이브 설립 기념일이에요. ✨": ["It's STELLIVE's founding anniversary today. ✨", "今日はSTELLIVEの設立記念日です。✨"],
     "오늘은 그 날!": ["It's today!", "今日です！"],
 
     /* 링크 */

@@ -2,7 +2,7 @@
  * 값은 공식 출처(stellive.me · 공식 유튜브 · 공식 X · KINTEX)와 한국어 위키백과를
  * 교차 확인해 정리했습니다. (2026-12-01 기준) 비공식 팬 제작 프로젝트입니다. */
 window.PORTAL_DATA = {
- "updated": "2026-12-01",
+ "updated": "2026-12-04",
  "site": {
   "name": "스텔 노트",
   "recordsTitle": "내 스텔라이브 기록"
@@ -300,6 +300,19 @@ window.PORTAL_DATA = {
   "emoji": "🥔",
   "chzzk": "https://chzzk.naver.com/b5ed5db484d04faf4d150aedd362f34b"
  },
+ "graduates": [
+  {
+   "id": "kanna",
+   "name": "아이리 칸나",
+   "nameEn": "Airi Kanna",
+   "gen": "1기",
+   "unit": "미스틱",
+   "birthday": "12-02",
+   "debut": "2023-01-07",
+   "graduated": "2024-12-02",
+   "color": "#8b93b3"
+  }
+ ],
  "units": [
   {
    "id": "stellive",

@@ -56,93 +56,132 @@
     toastTimer = setTimeout(() => el.classList.remove("is-on"), 2000);
   }
 
-  /* ---------------- dates ---------------- */
+  /* ---------------- dates (KST 기준) ---------------- */
+  // 기기 시간대와 상관없이 한국 시간(Asia/Seoul)의 오늘 날짜로 계산한다.
+  const KST_MS = 9 * 3600000;
   const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 
-  function nextBirthday(mmdd, from) {
+  function kstParts() {
+    try {
+      const parts = new Intl.DateTimeFormat("en-US", {
+        timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit"
+      }).formatToParts(new Date());
+      const pick = (type) => Number((parts.find((p) => p.type === type) || {}).value);
+      const y = pick("year"), m = pick("month"), d = pick("day");
+      if (y && m && d) return { y, m, d };
+    } catch (e) { /* Intl 시간대를 못 쓰는 브라우저 */ }
+    const shifted = new Date(Date.now() + KST_MS);
+    return { y: shifted.getUTCFullYear(), m: shifted.getUTCMonth() + 1, d: shifted.getUTCDate() };
+  }
+  // KST 오늘의 0시를 기기의 로컬 날짜 객체로 (표시할 때 그대로 쓰는 값)
+  function kstToday() {
+    const p = kstParts();
+    return new Date(p.y, p.m - 1, p.d);
+  }
+  // 그 날짜의 KST 0시가 실제로 몇 ms 뒤인지 (초 단위 카운트다운용)
+  function kstMidnightMs(day) {
+    return Date.UTC(day.getFullYear(), day.getMonth(), day.getDate()) - KST_MS;
+  }
+  // 당일이면 그날이 끝나는 자정까지, 아니면 그날 0시까지 남은 시간을 센다.
+  function countdownTargetMs(day) {
+    const dayMs = kstMidnightMs(day);
+    return dayMs <= kstMidnightMs(kstToday()) ? dayMs + DAY : dayMs;
+  }
+
+  // 올해(또는 내년) 같은 월·일에 오는 날. 당일이면 오늘을 그대로 돌려준다(D-0).
+  function nextOnDate(mmdd, from) {
     const [m, d] = mmdd.split("-").map(Number);
-    const now = from || new Date();
+    const now = startOfDay(from || kstToday());
     let target = new Date(now.getFullYear(), m - 1, d, 0, 0, 0, 0);
-    if (target.getTime() <= now.getTime()) target = new Date(now.getFullYear() + 1, m - 1, d, 0, 0, 0, 0);
+    if (target.getTime() < now.getTime()) target = new Date(now.getFullYear() + 1, m - 1, d, 0, 0, 0, 0);
     return target;
   }
+  const nextBirthday = (mmdd, from) => nextOnDate(mmdd, from);
   function nextAnniversary(iso, from) {
-    const [y, m, d] = iso.split("-").map(Number);
-    const now = from || new Date();
-    let target = new Date(now.getFullYear(), m - 1, d, 0, 0, 0, 0);
-    if (target.getTime() <= now.getTime()) target = new Date(now.getFullYear() + 1, m - 1, d, 0, 0, 0, 0);
-    target._origin = y;
+    const target = nextOnDate(iso.slice(5), from);
+    target._origin = Number(iso.slice(0, 4));
     return target;
   }
-  const daysUntil = (target, now) => Math.max(0, Math.ceil((startOfDay(target) - startOfDay(now || new Date())) / DAY));
+  const daysUntil = (target, now) => Math.max(0, Math.round((startOfDay(target) - startOfDay(now || kstToday())) / DAY));
   const fmtDate = (d) => d.getFullYear() + ". " + pad(d.getMonth() + 1) + ". " + pad(d.getDate());
   const fmtKD = (d, withYear) => (withYear ? d.getFullYear() + "년 " : "") + (d.getMonth() + 1) + "월 " + d.getDate() + "일";
   const fmtISO = (d) => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  const mdIndex = (mmdd) => Number(mmdd.slice(0, 2)) * 100 + Number(mmdd.slice(3));
 
-  /* ---------------- countdown ---------------- */
-  const CENTER = (() => {
-    const items = [];
+  /* ---------------- 기념일 목록 ---------------- */
+  // 생일(14명) + 데뷔 기념일(같은 날 데뷔한 멤버끼리 묶음) + 설립 기념일
+  function anniversaryEvents() {
+    const list = [];
     DATA.members.forEach((m) => {
-      items.push({
-        kind: "birthday",
-        title: m.name + " 생일",
-        short: m.name,
-        color: m.color,
-        target: nextBirthday(m.birthday),
-        memberId: m.id
+      list.push({ kind: "birthday", md: m.birthday, members: [m], color: m.color });
+    });
+    const debuts = new Map();
+    DATA.members.forEach((m) => {
+      const md = m.debut.slice(5);
+      if (!debuts.has(md)) debuts.set(md, []);
+      debuts.get(md).push(m);
+    });
+    debuts.forEach((members, md) => {
+      members.sort((a, b) => (a.debut === b.debut ? 0 : a.debut < b.debut ? -1 : 1));
+      list.push({
+        kind: "debut",
+        md: md,
+        members: members,
+        color: members[0].color,
+        originYear: Number(members[0].debut.slice(0, 4))
       });
     });
-    DATA.units.forEach((u) => {
-      const t = nextAnniversary(u.date);
-      items.push({
-        kind: "anniversary",
-        title: u.name,
-        short: u.short,
-        color: "#ad97f3",
-        target: t,
-        originYear: t._origin
+    const founding = (DATA.units || []).find((u) => u.id === "stellive");
+    if (founding) {
+      list.push({
+        kind: "founding",
+        md: founding.date.slice(5),
+        members: [],
+        color: "#cbb6ff",
+        originYear: Number(founding.date.slice(0, 4)),
+        label: "스텔라이브 설립 기념일"
       });
-    });
-    return items;
-  })();
-
-  // 날짜가 바뀌면 target 을 다시 계산합니다.
-  let lastDayKey = "";
-  function recompute() {
-    const now = new Date();
-    const key = fmtISO(now);
-    if (key === lastDayKey) return;
-    lastDayKey = key;
-    CENTER.forEach((it) => {
-      if (it.kind === "birthday") {
-        const m = DATA.members.find((x) => x.id === it.memberId);
-        it.target = nextBirthday(m.birthday, now);
-      } else {
-        const u = DATA.units.find((x) => x.name === it.title);
-        const t = nextAnniversary(u.date, now);
-        it.target = t;
-      }
-    });
+    }
+    return list;
+  }
+  function eventLabel(ev) {
+    const names = (ev.members || []).map(nameOf).join(" · ");
+    if (ev.kind === "birthday") return names + " " + T("생일");
+    if (ev.kind === "debut") return names + " " + T("데뷔 기념일");
+    return T(ev.label);
+  }
+  function upcomingEvents(limit) {
+    const now = kstToday();
+    return anniversaryEvents()
+      .map((ev) => Object.assign({}, ev, { target: nextOnDate(ev.md, now) }))
+      .sort((a, b) => a.target - b.target || mdIndex(a.md) - mdIndex(b.md))
+      .slice(0, limit || 5);
   }
 
-  const upcomingEl = $("#upcoming");
+  /* ---------------- countdown ---------------- */
   let activeTarget = null;
+  const upcomingEl = $("#upcoming");
+
+  let lastDayKey = "";
 
   function renderCountdown() {
-    recompute();
-    const now = new Date();
-    const sorted = CENTER.slice().sort((a, b) => a.target - b.target);
+    const p = kstParts();
+    lastDayKey = p.y + "-" + pad(p.m) + "-" + pad(p.d);
+    const sorted = upcomingEvents(6);
     const main = sorted[0];
     activeTarget = main.target;
-    const mainMember = main.kind === "birthday" ? DATA.members.find((x) => x.id === main.memberId) : null;
-    const mainName = mainMember ? nameOf(mainMember) : main.title;
 
     const mainEl = $("#ddayMain");
     mainEl.style.setProperty("--c", main.color);
 
-    const isBirthday = main.kind === "birthday";
-    $("#ddayLabel").textContent = isBirthday ? T("다음 생일 · BIRTHDAY") : T("다음 기념일 · ANNIVERSARY");
-    $("#ddayName").textContent = isBirthday ? mainName + " " + T("생일") : main.title;
+    const eyebrow = main.kind === "birthday"
+      ? T("다음 생일 · BIRTHDAY")
+      : main.kind === "debut"
+        ? T("다음 데뷔 기념일 · DEBUT ANNIVERSARY")
+        : T("다음 기념일 · ANNIVERSARY");
+    $("#ddayLabel").textContent = eyebrow;
+    $("#ddayName").textContent = eventLabel(main);
+
     const y = main.target.getFullYear();
     const weekdayList = langOf() === "ja"
       ? ["日", "月", "火", "水", "木", "金", "土"]
@@ -155,39 +194,82 @@
       : langOf() === "ja"
         ? y + "年" + (main.target.getMonth() + 1) + "月" + main.target.getDate() + "日（" + weekday + "）"
         : fmtKD(main.target, true) + " (" + weekday + "요일)";
-    const detail = isBirthday
-      ? dateText
-      : y + (langOf() === "en" ? " · " + (y - main.originYear) + (y - main.originYear === 1 ? "st" : "th") + " anniversary · " : langOf() === "ja" ? "年・" + (y - main.originYear) + "周年・" : "년 " + (y - main.originYear) + "주년 · ") + dateText;
-    $("#ddayDate").textContent = detail;
+    const years = main.originYear ? y - main.originYear : 0;
+    const ord = (n) => (n === 1 ? "1st" : n === 2 ? "2nd" : n === 3 ? "3rd" : n + "th");
+    const since = years > 0
+      ? (langOf() === "en"
+        ? years + " " + ord(years) + " anniversary · " + dateText
+        : langOf() === "ja"
+          ? years + "周年・" + dateText
+          : years + "주년 · " + dateText)
+      : dateText;
+    $("#ddayDate").textContent = main.kind === "birthday" ? dateText : since;
 
     const d = daysUntil(main.target);
-    $("#ddayPct").textContent = d === 0 ? "오늘은 그 날!" : "D-" + d;
+    $("#ddayPct").textContent = d === 0 ? T("오늘은 그 날!") : "D-" + d;
 
-    // 다음 3개
-    const next3 = sorted.slice(0, 3);
-    upcomingEl.innerHTML = next3.map((it, i) => {
+    upcomingEl.innerHTML = sorted.map((it, i) => {
       const dd = daysUntil(it.target);
-      const member = it.kind === "birthday" ? DATA.members.find((x) => x.id === it.memberId) : null;
-      const label = member ? nameOf(member) + " " + T("생일") : T(it.title);
       return (
         '<li style="--c:' + it.color + '">' +
           '<span class="rank">' + pad(i + 1) + "</span>" +
           '<span class="u-dot"></span>' +
           '<span class="u-body">' +
-            '<span class="u-name">' + escapeHtml(label) + "</span>" +
+            '<span class="u-name">' + escapeHtml(eventLabel(it)) + "</span>" +
             '<span class="u-date">' + fmtDate(it.target) + "</span>" +
           "</span>" +
           '<span class="u-dday">' + (dd === 0 ? "TODAY" : "D-" + dd) + "</span>" +
         "</li>"
       );
     }).join("");
+
+    renderCelebrate(p);
+  }
+
+  /* ---------------- 오늘 축하 배너 ---------------- */
+  function renderCelebrate(p) {
+    const box = $("#celebrate");
+    const note = $("#graduateNote");
+    const md = pad(p.m) + "-" + pad(p.d);
+    const today = anniversaryEvents().filter((ev) => ev.md === md && (ev.originYear || 0) <= p.y);
+
+    if (box) {
+      if (!today.length) {
+        box.hidden = true;
+        box.innerHTML = "";
+      } else {
+        const descs = [];
+        if (today.some((ev) => ev.kind === "birthday")) descs.push(T("오늘 생일이에요. 축하해 주세요! 🎂"));
+        if (today.some((ev) => ev.kind === "debut")) descs.push(T("오늘 데뷔 기념일이에요. 함께 축하해요! ✨"));
+        if (today.some((ev) => ev.kind === "founding")) descs.push(T("오늘은 스텔라이브 설립 기념일이에요. ✨"));
+        box.hidden = false;
+        box.style.setProperty("--c", today[0].color);
+        box.innerHTML =
+          '<p class="celebrate__badge">TODAY · KST</p>' +
+          '<p class="celebrate__title">' + escapeHtml(today.map(eventLabel).join(" · ")) + "</p>" +
+          '<p class="celebrate__desc">' + escapeHtml(descs.join(" ")) + "</p>";
+      }
+    }
+
+    if (note) {
+      const items = [];
+      (DATA.graduates || []).forEach((g) => {
+        if (g.birthday === md) items.push(nameOf(g) + " " + T("생일"));
+        if (g.debut.slice(5) === md) items.push(nameOf(g) + " " + T("데뷔 기념일"));
+      });
+      note.hidden = !items.length;
+      note.textContent = items.length ? T("졸업자") + " · " + items.join(" · ") + " 🎂" : "";
+    }
   }
 
   function tick() {
     if (!activeTarget) return;
     const now = new Date();
-    let diff = activeTarget - now;
-    if (diff < 0) { renderCountdown(); diff = activeTarget - now; }
+    const p = kstParts();
+    const dayKey = p.y + "-" + pad(p.m) + "-" + pad(p.d);
+    // KST 자정을 지나 날짜가 바뀌면 목록과 축하 배너를 다시 계산한다.
+    if (dayKey !== lastDayKey) renderCountdown();
+    const diff = Math.max(0, countdownTargetMs(activeTarget) - now.getTime());
     const d = Math.floor(diff / DAY);
     const h = Math.floor((diff % DAY) / 3600000);
     const m = Math.floor((diff % 3600000) / 60000);
@@ -197,7 +279,19 @@
     setNum("#cdMins", pad(m));
     setNum("#cdSecs", pad(s));
     const clock = $("#ddayClock");
-    if (clock) clock.textContent = pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds());
+    if (clock) clock.textContent = kstClock();
+  }
+
+  // 지금 한국 시간을 HH:MM:SS 로
+  function kstClock() {
+    try {
+      return new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
+      }).format(new Date());
+    } catch (e) {
+      const shifted = new Date(Date.now() + KST_MS);
+      return pad(shifted.getUTCHours()) + ":" + pad(shifted.getUTCMinutes()) + ":" + pad(shifted.getUTCSeconds());
+    }
   }
   function setNum(sel, val) {
     const el = $(sel);
@@ -216,7 +310,7 @@
 
   /* ---------------- unit bar ---------------- */
   function renderUnits() {
-    const now = new Date();
+    const now = kstToday();
     $("#unitbar").innerHTML = DATA.units.map((u) => {
       const t = nextAnniversary(u.date, now);
       const dd = daysUntil(t, now);
@@ -338,8 +432,8 @@
     const next = nextBirthday(m.birthday);
     const dd = daysUntil(next);
     const debut = new Date(m.debut + "T00:00:00");
-    const days = Math.max(0, Math.floor((startOfDay(new Date()) - startOfDay(debut)) / DAY));
-    const yearsSinceDebut = (new Date().getFullYear() - debut.getFullYear());
+    const days = Math.max(0, Math.floor((startOfDay(kstToday()) - startOfDay(debut)) / DAY));
+    const yearsSinceDebut = (kstToday().getFullYear() - debut.getFullYear());
 
     const cells = [
       ["생일", fmtBirthdayField(m), dd === 0 ? "오늘!" : "D-" + dd],
@@ -734,7 +828,6 @@
     for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) % 100000;
     return h % songs.length;
   }
-
   function renderSong(idx, isToday) {
     currentSong = idx;
     const s = songs[idx];
@@ -775,23 +868,6 @@
     while (idx === currentSong) idx = Math.floor(Math.random() * songs.length);
     renderSong(idx, false);
   });
-
-  /* ---------------- kanna birthday (KST 12/02 only) ---------------- */
-  (function kannaBirthday() {
-    const el = $("#kannaBirthday");
-    if (!el) return;
-    let month, day;
-    try {
-      const parts = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Seoul", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
-      month = +parts.find((p) => p.type === "month").value;
-      day = +parts.find((p) => p.type === "day").value;
-    } catch (e) {
-      const d = new Date(Date.now() + 9 * 3600000);
-      month = d.getUTCMonth() + 1;
-      day = d.getUTCDate();
-    }
-    el.hidden = !(month === 12 && day === 2);
-  })();
 
   /* ---------------- utils ---------------- */
   function escapeHtml(str) {
