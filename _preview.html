@@ -4,62 +4,32 @@
 <meta charset="utf-8">
 <title>화면 폭 확인용 임시 페이지</title>
 <style>
-  body{margin:0;background:#ddd;font-family:system-ui,sans-serif}
-  .row{display:flex;gap:10px;padding:10px;align-items:flex-start}
-  .cell{background:#fff;border:1px solid #999}
-  .cell h2{margin:0;padding:4px 8px;font-size:12px;background:#eee}
-  iframe{display:block;width:390px;height:900px;border:0}
-  .wide iframe{width:1920px;height:960px}
-  #report{font:12px/1.6 monospace;white-space:pre-wrap;padding:10px;background:#111;color:#0f0}
+  html,body{margin:0;background:#20242e;font-family:system-ui,sans-serif}
+  .bar{height:24px;display:flex;align-items:center;padding:0 8px;font-size:12px;color:#cfe;background:#111}
+  iframe{display:block;width:390px;height:844px;border:0;background:#000}
 </style>
 </head>
 <body>
-<div class="row" id="row"></div>
-<div id="report"></div>
+<div class="bar" id="bar">390</div>
+<iframe id="f" src="./index.html"></iframe>
 <script>
-  const pages = ["index.html", "live.html", "records.html", "updates.html"];
-  const row = document.getElementById("row");
-  const out = [];
-  pages.forEach((p) => {
-    const cell = document.createElement("div");
-    cell.className = "cell";
-    cell.innerHTML = '<h2>' + p + ' · 390</h2>';
-    const f = document.createElement("iframe");
-    f.src = "./" + p + "?qa=" + Date.now();
-    f.setAttribute("data-page", p);
-    cell.appendChild(f);
-    row.appendChild(cell);
+  const q = new URLSearchParams(location.search);
+  const page = q.get("p") || "index.html";
+  const y = Number(q.get("y") || 0);
+  const f = document.getElementById("f");
+  document.getElementById("bar").textContent = page + " · 390" + (y ? " · y=" + y : "");
+  f.src = "./" + page + "?qa=" + Date.now();
+  f.addEventListener("load", () => {
+    if (y) setTimeout(() => { try { f.contentWindow.scrollTo(0, y); } catch (e) {} }, 900);
+    setTimeout(() => {
+      try {
+        const d = f.contentDocument, w = f.contentWindow;
+        const de = d.documentElement;
+        document.getElementById("bar").textContent =
+          page + " · 390 / scrollWidth " + de.scrollWidth + " / overflow " + (de.scrollWidth > w.innerWidth + 1 ? "YES" : "no");
+      } catch (e) {}
+    }, 5000);
   });
-
-  function audit() {
-    document.querySelectorAll("iframe").forEach((f) => {
-      const d = f.contentDocument;
-      if (!d || !d.documentElement) { out.push(f.dataset.page + " : no document"); return; }
-      const de = d.documentElement;
-      const lines = [];
-      lines.push("[" + f.dataset.page + "]");
-      lines.push("  viewport " + f.contentWindow.innerWidth + "x" + f.contentWindow.innerHeight);
-      lines.push("  scrollWidth " + de.scrollWidth + " (overflow " + (de.scrollWidth > f.contentWindow.innerWidth ? "YES" : "no") + ")");
-      const wide = [];
-      d.querySelectorAll("body *").forEach((el) => {
-        const r = el.getBoundingClientRect();
-        if (r.width > 0 && (r.right > f.contentWindow.innerWidth + 1 || r.left < -1)) {
-          const cs = f.contentWindow.getComputedStyle(el);
-          if (cs.position === "fixed" && cs.overflow === "visible") return;
-          wide.push((el.className || el.tagName) + " [" + Math.round(r.left) + "," + Math.round(r.right) + "]");
-        }
-      });
-      lines.push("  wide elements " + (wide.length ? wide.slice(0, 6).join(" / ") : "none"));
-      lines.push("  qs items " + d.querySelectorAll(".qs__item").length + ", current " + d.querySelectorAll(".qs__item.is-current").length);
-      lines.push("  nav top " + (d.getElementById("nav") ? f.contentWindow.getComputedStyle(d.getElementById("nav")).top : "-"));
-      lines.push("  notice top " + (d.querySelector(".notice") ? f.contentWindow.getComputedStyle(d.querySelector(".notice")).top : "-"));
-      lines.push("  maint " + (d.getElementById("maintGate") ? (d.getElementById("maintGate").hidden ? "hidden" : "shown") : "none"));
-      lines.push("  STELNOTE " + Object.keys(f.contentWindow.STELNOTE || {}).join(","));
-      out.push(lines.join("\n"));
-    });
-    document.getElementById("report").textContent = out.join("\n\n");
-  }
-  window.addEventListener("load", () => setTimeout(audit, 6000));
 </script>
 </body>
 </html>
