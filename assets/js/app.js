@@ -198,7 +198,7 @@
     const ord = (n) => (n === 1 ? "1st" : n === 2 ? "2nd" : n === 3 ? "3rd" : n + "th");
     const since = years > 0
       ? (langOf() === "en"
-        ? years + " " + ord(years) + " anniversary · " + dateText
+        ? ord(years) + " anniversary · " + dateText
         : langOf() === "ja"
           ? years + "周年・" + dateText
           : years + "주년 · " + dateText)
@@ -319,7 +319,7 @@
       return (
         '<div class="unit">' +
           '<div><div class="unit__name">' + escapeHtml(T(u.short)) + "</div>" +
-          '<div class="unit__when">' + u.date.replace(/-/g, ".") + " · " + years + (langOf() === "en" ? " " + ord(years) + " anniversary" : langOf() === "ja" ? "周年" : "주년") + "</div></div>" +
+          '<div class="unit__when">' + u.date.replace(/-/g, ".") + " · " + (langOf() === "en" ? ord(years) + " anniversary" : years + (langOf() === "ja" ? "周年" : "주년")) + "</div></div>" +
           '<div class="unit__dday">' + (dd === 0 ? "TODAY" : "D-" + dd) + "</div>" +
         "</div>"
       );
