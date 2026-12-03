@@ -205,6 +205,10 @@
       "活動メンバー14人と設立者ガンジのCHZZKチャンネルを30秒ごとに確認し、いま配信中の番組と確定スケジュールを1ページにまとめました。見たい配信は押すとすぐCHZZKで開きます。"
     ],
     "새로고침": ["Refresh", "更新"],
+    "스텔 노트 메인으로": ["Back to StelNote", "StelNoteメインへ"],
+    "명": ["", "人"],
+    "건": ["", "件"],
+    "알림받을 멤버": ["Members to alert", "通知するメンバー"],
     "지금 생방송": ["On air now", "いま配信中"],
     "치지직 채널 상태를 직접 확인한 결과예요. 새로고침을 누르면 바로 다시 확인해요.": [
       "Checked directly on CHZZK. Press refresh to check again right away.",
