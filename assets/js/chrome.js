@@ -246,8 +246,9 @@
       open(pop.hidden);
     });
     pop.addEventListener("click", (e) => {
+      // html 요소에도 data-fav(지금 테마)가 붙어 있어서, 창 안쪽 요소만 고른다.
       const pick = e.target.closest("[data-fav]");
-      if (!pick) return;
+      if (!pick || !pop.contains(pick)) return;
       setFav(pick.getAttribute("data-fav") || "");
       open(false);
       btn.focus();

@@ -114,7 +114,7 @@
      가장 오래 팔로우한 멤버·가장 오래 구독한 멤버를 기준으로 다음 목표까지 남은 양을 보여 준다. */
   const BADGES = [
     { id: "first", icon: "🌱", name: "첫 발걸음", kind: "follows", target: 1 },
-    { id: "ten", icon: "🌟", name: "스텔라이브 컬렉터", kind: "follows", target: 10 },
+    { id: "ten", icon: "🌟", name: "스텔 컬렉터", kind: "follows", target: 10 },
     { id: "d100", icon: "💯", name: "100일", kind: "days", target: 100 },
     { id: "d200", icon: "🎉", name: "200일", kind: "days", target: 200 },
     { id: "year", icon: "🎂", name: "1주년", kind: "days", target: 365 },
