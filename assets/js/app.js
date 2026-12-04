@@ -589,7 +589,7 @@
     // 대표곡 바로듣기 — 뮤직 플레이어에서 이 멤버만 골라 열린다.
     const listen = $("#modalListen");
     if (listen) {
-      listen.href = "https://panda-lror7l.github.io/stellive-music/?member=" + encodeURIComponent(m.name);
+      listen.href = "https://panda-lror7l.github.io/stelnote-music/?member=" + encodeURIComponent(m.name);
       listen.setAttribute("aria-label", m.name + " " + T("대표곡 듣기"));
     }
 
@@ -946,7 +946,7 @@
         ? '<a class="btn btn--primary btn--sm" href="' + escapeHtml(m.chzzk) + '" target="_blank" rel="noopener">' + T("치지직 채널") + "</a>"
         : "";
     const music = m.name && DATA.songs.some((s) => s.artist.split("·").map((x) => x.trim()).indexOf(m.name) !== -1)
-      ? '<a class="btn btn--ghost btn--sm" href="https://panda-lror7l.github.io/stellive-music/?member=' + encodeURIComponent(m.name) + '" target="_blank" rel="noopener">🎧 ' + T("대표곡 듣기") + "</a>"
+      ? '<a class="btn btn--ghost btn--sm" href="https://panda-lror7l.github.io/stelnote-music/?member=' + encodeURIComponent(m.name) + '" target="_blank" rel="noopener">🎧 ' + T("대표곡 듣기") + "</a>"
       : "";
 
     spotCard.style.setProperty("--c", m.color);

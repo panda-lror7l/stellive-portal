@@ -3,7 +3,7 @@
 스텔라이브(STELLIVE)를 좋아하는 마음으로 혼자 만든 **비공식 팬 노트**입니다.
 별도 회원가입이나 유료 결제 없이 링크만 열면 바로 쓸 수 있어요. 내 팔로우·구독 기록을 볼 때만 선택으로 치지직 로그인을 연결하면 돼요.
 
-**▶ 바로 열기 — <https://panda-lror7l.github.io/stellive-portal/>**
+**▶ 바로 열기 — <https://panda-lror7l.github.io/stelnote/>**
 
 > ⚠️ **비공식 프로젝트입니다.** 스텔라이브 공식 서비스가 아니며, 스텔라이브 및 각 원저작자와 제휴 관계가 없습니다.
 > 멤버 프로필 사진은 스텔라이브 공식 프로필 이미지를 비영리 팬 목적으로 인용한 것이고, 멤버 정보·사진·일정·음원의 모든 권리는 스텔라이브와 원저작자에게 있습니다.
@@ -32,7 +32,7 @@
 | 🌐 **한국어 · English · 日本語** | 꾸미기 창에서 KO / EN / JA 를 고르면 메뉴 · 히어로 · D-DAY · 라이브 · 기록 · 푸터까지 그 언어로 바뀌어요. |
 | 🔔 **방송 알림** | 라이브 페이지에서 켜 두면 최애가 방송을 켜는 순간 브라우저 알림이 와요. (사이트를 열어 둔 동안 동작) |
 | 🎧 **대표곡 바로듣기** | 멤버 프로필 창에서 그 멤버 곡만 모아 뮤직 플레이어로 이어져요. |
-| 📝 **업데이트 기록** | 만든 날짜(2026.11.30)부터 무엇이 바뀌었는지 버전·시간 순으로 남긴 [기록 페이지](https://panda-lror7l.github.io/stellive-portal/updates.html). |
+| 📝 **업데이트 기록** | 만든 날짜(2026.11.30)부터 무엇이 바뀌었는지 버전·시간 순으로 남긴 [기록 페이지](https://panda-lror7l.github.io/stelnote/updates.html). |
 
 ### 이런 것도 있어요
 
@@ -56,12 +56,12 @@
 | 상징색 HEX | 공식 멤버 페이지의 포인트 컬러(프로필 카드 하단 보더 색) | 2026-12-01 |
 | 데뷔일·기수 출범일·설립 날 | 공식 공지 + 한국어 위키백과 교차 확인 | 2026-12-01 |
 | 음원·콘서트 날짜 | [stellive.me 공지](https://stellive.me/news) · [stellive.me MUSIC](https://stellive.me/music) · KINTEX 행사 안내 | 2026-12-01 |
-| 수록곡 76곡 | [stellive-music](https://github.com/panda-lror7l/stellive-music)에서 YouTube oEmbed로 영상 존재·제목을 하나씩 확인한 목록 | 2026-12-01 |
+| 수록곡 76곡 | [stelnote-music](https://github.com/panda-lror7l/stelnote-music)에서 YouTube oEmbed로 영상 존재·제목을 하나씩 확인한 목록 | 2026-12-01 |
 
 - **지금 활동 중인 14명**만 도감과 D-DAY에 넣었습니다. 해체한 유닛의 기념일은 D-DAY에 넣지 않았고, 1기는 현재 유닛명인 **에버리스** 기준으로 표시합니다. 졸업한 아이리 칸나도 도감·D-DAY에는 없지만, 연혁에는 그대로 기록했습니다.
 - 나이가 공식 설정상 2000살 이상(공허시간의 영향으로 계산 불가)·불명인 멤버는 추측하지 않고 공식 표기를 그대로 적었습니다.
 - 생일·기념일은 매년 같은 날짜로 자동 반복되며, 기념일은 설립 날·데뷔일 기준으로 주년을 계산합니다.
-- 날짜가 실제와 다르면 [Issues](https://github.com/panda-lror7l/stellive-portal/issues)로 알려 주세요. 출처와 함께 고치겠습니다.
+- 날짜가 실제와 다르면 [Issues](https://github.com/panda-lror7l/stelnote/issues)로 알려 주세요. 출처와 함께 고치겠습니다.
 
 ---
 
@@ -70,9 +70,9 @@
 | 도구 | 사이트 | 설명 |
 | --- | --- | --- |
 | 📅 일정 캘린더 | [열기](https://panda-lror7l.github.io/stellive-calendar/) | 생일·기념일·굿즈 일정을 내 캘린더에 자동 구독 |
-| 🎧 뮤직 플레이어 | [열기](https://panda-lror7l.github.io/stellive-music/) | 공식 유튜브 76곡을 테마·멤버별로 |
+| 🎧 뮤직 플레이어 | [열기](https://panda-lror7l.github.io/stelnote-music/) | 공식 유튜브 76곡을 테마·멤버별로 |
 | 🤖 카페 알림 봇 | [저장소](https://github.com/panda-lror7l/naver-cafe-discord-watch) | 네이버 카페 새 글을 디스코드로 |
-| 🧰 툴 모음 | [저장소](https://github.com/panda-lror7l/stellive-tools) | 캘린더·뮤직·봇 저장소를 한곳에 |
+| 🧰 툴 모음 | [저장소](https://github.com/panda-lror7l/stelnote-tools) | 캘린더·뮤직·봇 저장소를 한곳에 |
 
 ---
 
@@ -106,8 +106,8 @@ tools/make_icons.py           앱 아이콘 생성 스크립트
 ### 로컬에서 열기
 
 ```bash
-git clone https://github.com/panda-lror7l/stellive-portal.git
-cd stellive-portal
+git clone https://github.com/panda-lror7l/stelnote.git
+cd stelnote
 python3 -m http.server 8000   # → http://localhost:8000
 ```
 

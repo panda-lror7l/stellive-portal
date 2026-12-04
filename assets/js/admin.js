@@ -8,7 +8,7 @@
   "use strict";
 
   const API = "https://stelnote-auth.stelnote.workers.dev";
-  const SITE_BASE = "https://panda-lror7l.github.io/stellive-portal/";
+  const SITE_BASE = "https://panda-lror7l.github.io/stelnote/";
   const NAV_ORDER = ["dday", "links", "members", "timeline", "live", "updates"];
   const NAV_DEFAULT = {
     dday: "D-DAY",

@@ -10,15 +10,15 @@
 <meta name="author" content="panda-lror7l">
 <meta name="theme-color" content="#05060f">
 <script>try{var tc=localStorage.getItem("stellive-portal-theme")||((window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark");var fc=JSON.parse(localStorage.getItem("stellive-portal-fav")||"null");var bgc=tc==="light"?[246,247,252]:[5,6,15],tw=tc==="light"?0.26:0.34,mt=document.querySelector('meta[name="theme-color"]');if(mt){var rc=bgc;if(fc&&/^#[0-9a-f]{6}$/i.test(fc.color||"")){var n=parseInt(fc.color.slice(1),16);rc=[0,1,2].map(function(i){return Math.round(bgc[i]+(((n>>(16-i*8))&255)-bgc[i])*tw)})}mt.setAttribute("content","#"+rc.map(function(v){return("0"+v.toString(16)).slice(-2)}).join(""))}}catch(e){}</script>
-<link rel="canonical" href="https://panda-lror7l.github.io/stellive-portal/updates.html">
+<link rel="canonical" href="https://panda-lror7l.github.io/stelnote/updates.html">
 
 <!-- Open Graph -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="스텔 노트 (StelNote)">
 <meta property="og:title" content="업데이트 기록 · StelNote">
 <meta property="og:description" content="2026.11.30 처음 만든 날부터의 스텔 노트 업데이트 기록. 버전·시간 순으로 정리했어요.">
-<meta property="og:url" content="https://panda-lror7l.github.io/stellive-portal/updates.html">
-<meta property="og:image" content="https://panda-lror7l.github.io/stellive-portal/assets/img/og.png?v=20261202d">
+<meta property="og:url" content="https://panda-lror7l.github.io/stelnote/updates.html">
+<meta property="og:image" content="https://panda-lror7l.github.io/stelnote/assets/img/og.png?v=20261212c">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="별이 빛나는 밤하늘 위에 놓인 StelNote 타이틀">
@@ -28,7 +28,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="업데이트 기록 · StelNote">
 <meta name="twitter:description" content="2026.11.30 처음 만든 날부터의 스텔 노트 업데이트 기록.">
-<meta name="twitter:image" content="https://panda-lror7l.github.io/stellive-portal/assets/img/og.png?v=20261202d">
+<meta name="twitter:image" content="https://panda-lror7l.github.io/stelnote/assets/img/og.png?v=20261212c">
 
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23a9e5ff'/%3E%3Cstop offset='0.5' stop-color='%23ad97f3'/%3E%3Cstop offset='1' stop-color='%23f4a5c2'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23070a18'/%3E%3Cpath d='M32 10l5.2 14.8L52 30l-14.8 5.2L32 50l-5.2-14.8L12 30l14.8-5.2z' fill='url(%23g)'/%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.webmanifest">
@@ -40,20 +40,20 @@
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="assets/css/style.css?v=20261212b">
+<link rel="stylesheet" href="assets/css/style.css?v=20261212c">
 </head>
 <body>
 <nav class="qs" aria-label="스텔라이브 도구 전환">
   <div class="qs__inner">
-    <a class="qs__item is-current" href="https://panda-lror7l.github.io/stellive-portal/" aria-current="page">
+    <a class="qs__item is-current" href="https://panda-lror7l.github.io/stelnote/" aria-current="page">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.3 6.6 6.6 2.3-6.6 2.3L12 20.4l-2.3-6.6L3.1 11.5l6.6-2.3z"/></svg>
       <span>스텔 노트</span>
     </a>
-    <a class="qs__item" href="https://panda-lror7l.github.io/stellive-music/">
+    <a class="qs__item" href="https://panda-lror7l.github.io/stelnote-music/">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.6 18.2V6.4l8.6-1.6v11.4"/><circle cx="7" cy="18.2" r="2.6"/><circle cx="15.6" cy="16.2" r="2.6"/></svg>
       <span>뮤직</span>
     </a>
-    <a class="qs__item" href="https://panda-lror7l.github.io/stellive-tools/">
+    <a class="qs__item" href="https://panda-lror7l.github.io/stelnote-tools/">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.6" y="3.6" width="7" height="7" rx="1.6"/><rect x="13.4" y="3.6" width="7" height="7" rx="1.6"/><rect x="3.6" y="13.4" width="7" height="7" rx="1.6"/><rect x="13.4" y="13.4" width="7" height="7" rx="1.6"/></svg>
       <span>도구 모음</span>
     </a>
@@ -87,10 +87,10 @@
       <a href="updates.html" class="is-active" aria-current="page" data-nav-key="updates">업데이트</a>
     </nav>
     <div class="nav__actions">
-      <a class="icon-btn nav__repo" href="https://github.com/panda-lror7l/stellive-portal" target="_blank" rel="noopener" aria-label="GitHub 저장소" title="GitHub 저장소">
+      <a class="icon-btn nav__repo" href="https://github.com/panda-lror7l/stelnote" target="_blank" rel="noopener" aria-label="GitHub 저장소" title="GitHub 저장소">
         <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
       </a>
-      <a class="auth-chip" id="chzzkAuth" href="https://stelnote-auth.stelnote.workers.dev/auth/login?returnTo=https%3A%2F%2Fpanda-lror7l.github.io%2Fstellive-portal%2Fupdates.html" rel="nofollow" title="치지직 계정으로 로그인"><span class="auth-chip__dot" aria-hidden="true"></span><span class="auth-chip__label">치지직 로그인</span></a>
+      <a class="auth-chip" id="chzzkAuth" href="https://stelnote-auth.stelnote.workers.dev/auth/login?returnTo=https%3A%2F%2Fpanda-lror7l.github.io%2Fstelnote%2Fupdates.html" rel="nofollow" title="치지직 계정으로 로그인"><span class="auth-chip__dot" aria-hidden="true"></span><span class="auth-chip__label">치지직 로그인</span></a>
       <button class="icon-btn theme-toggle" id="themeToggle" type="button" aria-label="테마 바꾸기" aria-pressed="false" title="다크 / 라이트 테마">
         <svg class="ico-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
         <svg class="ico-sun" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0-13.5a1 1 0 0 1 1 1V6a1 1 0 0 1-2 0V4.5a1 1 0 0 1 1-1zm0 15a1 1 0 0 1 1 1V21a1 1 0 0 1-2 0v-1.5a1 1 0 0 1 1-1zM3.5 12a1 1 0 0 1 1-1H6a1 1 0 0 1 0 2H4.5a1 1 0 0 1-1-1zm15 0a1 1 0 0 1 1-1H21a1 1 0 0 1 0 2h-1.5a1 1 0 0 1-1-1zM5.6 5.6a1 1 0 0 1 1.4 0l1 1A1 1 0 1 1 6.7 8l-1-1a1 1 0 0 1 0-1.4zm11.4 11.4a1 1 0 0 1 1.4 0l1 1a1 1 0 0 1-1.4 1.4l-1-1a1 1 0 0 1 0-1.4zm2.4-11.4a1 1 0 0 1 0 1.4l-1 1A1 1 0 0 1 17 6.7l1-1a1 1 0 0 1 1.4-.1zM7 18l-1 1a1 1 0 0 1-1.4-1.4l1-1A1 1 0 0 1 7 18z"/></svg>
@@ -122,7 +122,7 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
               스텔 노트 메인으로
             </a>
-            <a class="btn btn--ghost" href="https://github.com/panda-lror7l/stellive-portal/commits/main" target="_blank" rel="noopener">커밋 기록 보기</a>
+            <a class="btn btn--ghost" href="https://github.com/panda-lror7l/stelnote/commits/main" target="_blank" rel="noopener">커밋 기록 보기</a>
           </div>
         </div>
 
@@ -211,7 +211,7 @@
               <li class="upd"><span class="upd__kind" data-kind="new">신규</span><p><strong>문의 · 오류 제보 창 추가</strong> — 사이트 아래 <strong>오류 · 문의 제보</strong>를 누르면 <strong>오류 제보 · 기능 건의 · 기타 문의</strong> 중에서 종류를 고르고, 내용과 답변 받을 곳(선택)을 적어 바로 보낼 수 있어요. 지금 보고 있는 페이지와 화면 크기는 자동으로 함께 전달돼요</p></li>
             </ul>
             <p class="rel__commits">
-              <a href="https://github.com/panda-lror7l/stellive-portal/commits/main" target="_blank" rel="noopener">커밋 기록</a>
+              <a href="https://github.com/panda-lror7l/stelnote/commits/main" target="_blank" rel="noopener">커밋 기록</a>
             </p>
           </article>
         </li>
@@ -234,7 +234,7 @@
               <li class="upd"><span class="upd__kind" data-kind="improve">개선</span><p><strong>세 언어 · 테마 그대로</strong> — 요약 카드의 제목과 라벨은 <strong>한국어 · English · 日本語</strong>로 함께 바뀌고, 다크·라이트 테마와 최애 상징색, 휴대폰 화면에서도 같은 결로 보여요</p></li>
             </ul>
             <p class="rel__commits">
-              <a href="https://github.com/panda-lror7l/stellive-portal/commits/main" target="_blank" rel="noopener">커밋 기록</a>
+              <a href="https://github.com/panda-lror7l/stelnote/commits/main" target="_blank" rel="noopener">커밋 기록</a>
             </p>
           </article>
         </li>
@@ -273,7 +273,7 @@
               <li class="upd"><span class="upd__kind" data-kind="fix">수정</span><p><strong>접은 메뉴 배경</strong> — 휴대폰에서 ☰ 메뉴를 폈을 때 뒤 화면 글자가 비쳐 보이지 않게, 메뉴 판을 또렷하게 깔았어요</p></li>
             </ul>
             <p class="rel__commits">
-              <a href="https://github.com/panda-lror7l/stellive-portal/commits/main" target="_blank" rel="noopener">커밋 기록</a>
+              <a href="https://github.com/panda-lror7l/stelnote/commits/main" target="_blank" rel="noopener">커밋 기록</a>
             </p>
           </article>
         </li>
@@ -298,7 +298,7 @@
               <li class="upd"><span class="upd__kind" data-kind="improve">개선</span><p>새로 생긴 화면의 문구도 <strong>한국어 · English · 日本語</strong> 세 언어로 같이 맞췄어요</p></li>
             </ul>
             <p class="rel__commits">
-              <a href="https://github.com/panda-lror7l/stellive-portal/commits/main" target="_blank" rel="noopener">커밋 기록</a>
+              <a href="https://github.com/panda-lror7l/stelnote/commits/main" target="_blank" rel="noopener">커밋 기록</a>
             </p>
           </article>
         </li>
@@ -323,7 +323,7 @@
               <li class="upd"><span class="upd__kind" data-kind="improve">개선</span><p><strong>퀵 바에 맞춘 여백</strong> — 상단 메뉴·한 줄 공지·진행선이 퀵 바 아래로 가지런히 내려가고, 첫 화면 높이도 바만큼 자연스럽게 맞춰졌어요</p></li>
             </ul>
             <p class="rel__commits">
-              <a href="https://github.com/panda-lror7l/stellive-portal/commits/main" target="_blank" rel="noopener">커밋 기록</a>
+              <a href="https://github.com/panda-lror7l/stelnote/commits/main" target="_blank" rel="noopener">커밋 기록</a>
             </p>
           </article>
         </li>
@@ -349,7 +349,7 @@
               <li class="upd"><span class="upd__kind" data-kind="improve">개선</span><p>푸터와 링크 허브의 <strong>툴 모음</strong> 링크를 저장소 대신 <strong>도구 모음 사이트</strong>로 연결했어요</p></li>
             </ul>
             <p class="rel__commits">
-              <a href="https://github.com/panda-lror7l/stellive-portal/commits/main" target="_blank" rel="noopener">커밋 기록</a>
+              <a href="https://github.com/panda-lror7l/stelnote/commits/main" target="_blank" rel="noopener">커밋 기록</a>
             </p>
           </article>
         </li>
@@ -376,7 +376,7 @@
               <li class="upd"><span class="upd__kind" data-kind="copy">문구</span><p>푸터 출처에 <strong>전신 비주얼·타이틀 로고도 공식 프로필 이미지 인용</strong>이라는 안내를 더했어요</p></li>
             </ul>
             <p class="rel__commits">
-              <a href="https://github.com/panda-lror7l/stellive-portal/commits/main" target="_blank" rel="noopener">커밋 기록</a>
+              <a href="https://github.com/panda-lror7l/stelnote/commits/main" target="_blank" rel="noopener">커밋 기록</a>
             </p>
           </article>
         </li>
@@ -402,7 +402,7 @@
               <li class="upd"><span class="upd__kind" data-kind="new">신규</span><p><strong>일정 캘린더에도 생일·기념일</strong> — 확정 방송 캘린더(<span class="mono">schedules.ics</span>)를 구독하면 멤버 생일과 데뷔 기념일도 매년 반복되는 하루 종일 일정으로 함께 들어와요. 캘린더를 새로 고쳐도 빠지지 않아요</p></li>
             </ul>
             <p class="rel__commits">
-              <a href="https://github.com/panda-lror7l/stellive-portal/commits/main" target="_blank" rel="noopener">커밋 기록</a>
+              <a href="https://github.com/panda-lror7l/stelnote/commits/main" target="_blank" rel="noopener">커밋 기록</a>
             </p>
           </article>
         </li>
@@ -428,7 +428,7 @@
               <li class="upd"><span class="upd__kind" data-kind="improve">개선</span><p>홈 화면 앱(PWA)이 새 버전 파일을 미리 받아 두어, 업데이트 뒤에도 예전 화면이 남지 않게 했어요 (ios 버전이에요!) </p></li>
             </ul>
             <p class="rel__commits">
-              <a href="https://github.com/panda-lror7l/stellive-portal/commits/main" target="_blank" rel="noopener">커밋 기록</a>
+              <a href="https://github.com/panda-lror7l/stelnote/commits/main" target="_blank" rel="noopener">커밋 기록</a>
             </p>
           </article>
         </li>
@@ -453,7 +453,7 @@
               <li class="upd"><span class="upd__kind" data-kind="improve">개선</span><p>기기에서 <strong>움직임 줄이기</strong>를 켜 두면 배경 효과가 움직이지 않고 한 장면만 보여요</p></li>
             </ul>
             <p class="rel__commits">
-              <a href="https://github.com/panda-lror7l/stellive-portal/commits/main" target="_blank" rel="noopener">커밋 기록</a>
+              <a href="https://github.com/panda-lror7l/stelnote/commits/main" target="_blank" rel="noopener">커밋 기록</a>
             </p>
           </article>
         </li>
@@ -475,7 +475,7 @@
               <li class="upd"><span class="upd__kind" data-kind="new">신규</span><p><strong>노션 전용 업데이트 기록 페이지</strong> 연결 — 새 버전이 나오면 업데이트 기록이 노션에도 자동으로 함께 정리돼요</p></li>
             </ul>
             <p class="rel__commits">
-              <a href="https://github.com/panda-lror7l/stellive-portal/commits/main" target="_blank" rel="noopener">커밋 기록</a>
+              <a href="https://github.com/panda-lror7l/stelnote/commits/main" target="_blank" rel="noopener">커밋 기록</a>
             </p>
           </article>
         </li>
@@ -499,7 +499,7 @@
               <li class="upd"><span class="upd__kind" data-kind="improve">개선</span><p>오늘이 기념일이면 <strong>🎉 오늘 팔로우 200일!</strong>처럼 축하 문구로 바뀌고, 날짜가 바뀌면 다시 세어요 (한국 시간 기준)</p></li>
             </ul>
             <p class="rel__commits">
-              <a href="https://github.com/panda-lror7l/stellive-portal/commits/main" target="_blank" rel="noopener">커밋 기록</a>
+              <a href="https://github.com/panda-lror7l/stelnote/commits/main" target="_blank" rel="noopener">커밋 기록</a>
             </p>
           </article>
         </li>
@@ -524,7 +524,7 @@
               <li class="upd"><span class="upd__kind" data-kind="copy">문구</span><p>내 스텔라이브 기록의 안내 문구를 실제 동작에 맞게 고쳤어요 — 로그인 정보는 이 브라우저에만 남고, 기록은 볼 때마다 치지직에서 읽어 와요(<strong>최대 3분 캐시</strong>)</p></li>
             </ul>
             <p class="rel__commits">
-              <a href="https://github.com/panda-lror7l/stellive-portal/commits/main" target="_blank" rel="noopener">커밋 기록</a>
+              <a href="https://github.com/panda-lror7l/stelnote/commits/main" target="_blank" rel="noopener">커밋 기록</a>
             </p>
           </article>
         </li>
@@ -547,7 +547,7 @@
               <li class="upd"><span class="upd__kind" data-kind="improve">개선</span><p>관리자인지는 로그인할 때 서버가 서명해 준 토큰으로 확인해요. 토큰이 없거나 서명·만료가 맞지 않으면 저장 요청이 거절되고, 관리자 버튼도 나타나지 않아요</p></li>
             </ul>
             <p class="rel__commits">
-              <a href="https://github.com/panda-lror7l/stellive-portal/commits/main" target="_blank" rel="noopener">커밋 기록</a>
+              <a href="https://github.com/panda-lror7l/stelnote/commits/main" target="_blank" rel="noopener">커밋 기록</a>
             </p>
           </article>
         </li>
@@ -573,7 +573,7 @@
               <li class="upd"><span class="upd__kind" data-kind="improve">개선</span><p>로그인 전에는 기록 대신 <strong>치지직 로그인</strong> 안내를, 불러오지 못했을 때는 <strong>다시 시도</strong> 버튼을 보여 줌</p></li>
             </ul>
             <p class="rel__commits">
-              <a href="https://github.com/panda-lror7l/stellive-portal/commits/main" target="_blank" rel="noopener">커밋 기록</a>
+              <a href="https://github.com/panda-lror7l/stelnote/commits/main" target="_blank" rel="noopener">커밋 기록</a>
             </p>
           </article>
         </li>
@@ -597,7 +597,7 @@
               <li class="upd"><span class="upd__kind" data-kind="improve">개선</span><p>한 번 열어 본 멤버는 다시 열 때 바로 표시되고, 불러오기에 실패하면 <strong>다시 시도</strong> 버튼 제공</p></li>
             </ul>
             <p class="rel__commits">
-              <a href="https://github.com/panda-lror7l/stellive-portal/commits/main" target="_blank" rel="noopener">커밋 기록</a>
+              <a href="https://github.com/panda-lror7l/stelnote/commits/main" target="_blank" rel="noopener">커밋 기록</a>
             </p>
           </article>
         </li>
@@ -622,8 +622,8 @@
               <li class="upd"><span class="upd__kind" data-kind="improve">개선</span><p>치지직 생방송 상태(활동 멤버 14명 + 설립자 강지)와 일정을 <span class="mono">stelnote-auth</span> Worker의 <span class="mono">/live</span>가 30초 캐시로 중계 — 페이지는 한 번만 요청</p></li>
             </ul>
             <p class="rel__commits">
-              <a href="https://github.com/panda-lror7l/stellive-portal/commit/7739fe1" target="_blank" rel="noopener">7739fe1</a>
-              <a href="https://github.com/panda-lror7l/stellive-portal/commit/d77374e" target="_blank" rel="noopener">d77374e</a>
+              <a href="https://github.com/panda-lror7l/stelnote/commit/7739fe1" target="_blank" rel="noopener">7739fe1</a>
+              <a href="https://github.com/panda-lror7l/stelnote/commit/d77374e" target="_blank" rel="noopener">d77374e</a>
             </p>
           </article>
         </li>
@@ -647,10 +647,10 @@
               <li class="upd"><span class="upd__kind" data-kind="copy">문구</span><p>지나온 연대기 2022-12-28 기록과 캘린더(<span class="mono">stellive-calendar</span>) 기념일도 '스텔라이브 설립 날'로 맞춤 — 구독 중인 .ics UID는 그대로라 일정이 겹치지 않아요</p></li>
             </ul>
             <p class="rel__commits">
-              <a href="https://github.com/panda-lror7l/stellive-portal/commit/e22f2ec" target="_blank" rel="noopener">e22f2ec</a>
-              <a href="https://github.com/panda-lror7l/stellive-portal/commit/ed94567" target="_blank" rel="noopener">ed94567</a>
-              <a href="https://github.com/panda-lror7l/stellive-portal/commit/aee114f" target="_blank" rel="noopener">aee114f</a>
-              <a href="https://github.com/panda-lror7l/stellive-portal/commit/33771f9" target="_blank" rel="noopener">33771f9</a>
+              <a href="https://github.com/panda-lror7l/stelnote/commit/e22f2ec" target="_blank" rel="noopener">e22f2ec</a>
+              <a href="https://github.com/panda-lror7l/stelnote/commit/ed94567" target="_blank" rel="noopener">ed94567</a>
+              <a href="https://github.com/panda-lror7l/stelnote/commit/aee114f" target="_blank" rel="noopener">aee114f</a>
+              <a href="https://github.com/panda-lror7l/stelnote/commit/33771f9" target="_blank" rel="noopener">33771f9</a>
             </p>
           </article>
         </li>
@@ -713,9 +713,9 @@
               <li class="upd"><span class="upd__kind" data-kind="copy">문구</span><p>히어로에 '웹사이트 제작자가 만든 도구도 여기서 바로!' 안내 한 줄 추가</p></li>
             </ul>
             <p class="rel__commits">
-              <a href="https://github.com/panda-lror7l/stellive-portal/commit/9623a2a" target="_blank" rel="noopener">9623a2a</a>
-              <a href="https://github.com/panda-lror7l/stellive-portal/commit/87079cf" target="_blank" rel="noopener">87079cf</a>
-              <a href="https://github.com/panda-lror7l/stellive-portal/commit/17127be" target="_blank" rel="noopener">17127be</a>
+              <a href="https://github.com/panda-lror7l/stelnote/commit/9623a2a" target="_blank" rel="noopener">9623a2a</a>
+              <a href="https://github.com/panda-lror7l/stelnote/commit/87079cf" target="_blank" rel="noopener">87079cf</a>
+              <a href="https://github.com/panda-lror7l/stelnote/commit/17127be" target="_blank" rel="noopener">17127be</a>
             </p>
           </article>
         </li>
@@ -738,8 +738,8 @@
               <li class="upd"><span class="upd__kind" data-kind="docs">문서</span><p>README에서 해체 유닛 언급 정리</p></li>
             </ul>
             <p class="rel__commits">
-              <a href="https://github.com/panda-lror7l/stellive-portal/commit/f4adfbf" target="_blank" rel="noopener">f4adfbf</a>
-              <a href="https://github.com/panda-lror7l/stellive-portal/commit/77ddb95" target="_blank" rel="noopener">77ddb95</a>
+              <a href="https://github.com/panda-lror7l/stelnote/commit/f4adfbf" target="_blank" rel="noopener">f4adfbf</a>
+              <a href="https://github.com/panda-lror7l/stelnote/commit/77ddb95" target="_blank" rel="noopener">77ddb95</a>
             </p>
           </article>
         </li>
@@ -762,7 +762,7 @@
               <li class="upd"><span class="upd__kind" data-kind="fix">수정</span><p>stellive-tools 링크가 GitHub Pages 404라 저장소 주소로 교체</p></li>
             </ul>
             <p class="rel__commits">
-              <a href="https://github.com/panda-lror7l/stellive-portal/commit/77bd54e" target="_blank" rel="noopener">77bd54e</a>
+              <a href="https://github.com/panda-lror7l/stelnote/commit/77bd54e" target="_blank" rel="noopener">77bd54e</a>
             </p>
           </article>
         </li>
@@ -785,11 +785,11 @@
               <li class="upd"><span class="upd__kind" data-kind="improve">개선</span><p>모바일 히어로 여백·배지 정리, 설립자(강지) 안내 문구 추가</p></li>
             </ul>
             <p class="rel__commits">
-              <a href="https://github.com/panda-lror7l/stellive-portal/commit/aa58149" target="_blank" rel="noopener">aa58149</a>
-              <a href="https://github.com/panda-lror7l/stellive-portal/commit/f7e9ccf" target="_blank" rel="noopener">f7e9ccf</a>
-              <a href="https://github.com/panda-lror7l/stellive-portal/commit/904ce8c" target="_blank" rel="noopener">904ce8c</a>
-              <a href="https://github.com/panda-lror7l/stellive-portal/commit/342d25e" target="_blank" rel="noopener">342d25e</a>
-              <a href="https://github.com/panda-lror7l/stellive-portal/commit/42eb752" target="_blank" rel="noopener">42eb752</a>
+              <a href="https://github.com/panda-lror7l/stelnote/commit/aa58149" target="_blank" rel="noopener">aa58149</a>
+              <a href="https://github.com/panda-lror7l/stelnote/commit/f7e9ccf" target="_blank" rel="noopener">f7e9ccf</a>
+              <a href="https://github.com/panda-lror7l/stelnote/commit/904ce8c" target="_blank" rel="noopener">904ce8c</a>
+              <a href="https://github.com/panda-lror7l/stelnote/commit/342d25e" target="_blank" rel="noopener">342d25e</a>
+              <a href="https://github.com/panda-lror7l/stelnote/commit/42eb752" target="_blank" rel="noopener">42eb752</a>
             </p>
           </article>
         </li>
@@ -814,7 +814,7 @@
               <li class="upd"><span class="upd__kind" data-kind="new">신규</span><p>다크/라이트 테마, 별 배경 캔버스, 모바일 대응, OG/Twitter 카드, MIT 라이선스</p></li>
             </ul>
             <p class="rel__commits">
-              <a href="https://github.com/panda-lror7l/stellive-portal/commit/f85f3cf" target="_blank" rel="noopener">f85f3cf · 첫 커밋</a>
+              <a href="https://github.com/panda-lror7l/stelnote/commit/f85f3cf" target="_blank" rel="noopener">f85f3cf · 첫 커밋</a>
             </p>
           </article>
         </li>
@@ -854,7 +854,7 @@
 
       <div class="uphero__actions reveal" style="margin-top:26px">
         <a class="btn btn--primary" href="index.html">스텔 노트 메인으로</a>
-        <a class="btn btn--ghost" href="https://github.com/panda-lror7l/stellive-portal/issues" target="_blank" rel="noopener">고칠 점 알려 주기</a>
+        <a class="btn btn--ghost" href="https://github.com/panda-lror7l/stelnote/issues" target="_blank" rel="noopener">고칠 점 알려 주기</a>
       </div>
     </div>
   </section>
@@ -891,20 +891,20 @@
       <a href="live.html">라이브</a>
       <a href="records.html" data-records-nav>내 스텔라이브 기록</a>
       <a href="updates.html">업데이트 기록</a>
-      <a href="https://github.com/panda-lror7l/stellive-portal" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://github.com/panda-lror7l/stellive-portal/blob/main/LICENSE" target="_blank" rel="noopener">커스텀 라이선스</a>
-      <a href="https://panda-lror7l.github.io/stellive-tools/" target="_blank" rel="noopener">제작자가 만든 도구 모음</a>
+      <a href="https://github.com/panda-lror7l/stelnote" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/panda-lror7l/stelnote/blob/main/LICENSE" target="_blank" rel="noopener">커스텀 라이선스</a>
+      <a href="https://panda-lror7l.github.io/stelnote-tools/" target="_blank" rel="noopener">제작자가 만든 도구 모음</a>
       <a href="https://stellive.me/guideline" target="_blank" rel="noopener">2차 창작 가이드라인</a>
     </div>
   </div>
 </footer>
 
-<script src="assets/js/data.js?v=20261212b"></script>
-<script src="assets/js/i18n.js?v=20261212b"></script>
-<script src="assets/js/chrome.js?v=20261212b"></script>
-<script src="assets/js/player.js?v=20261212b"></script>
-<script src="assets/js/admin.js?v=20261212b"></script>
-<script src="assets/js/search.js?v=20261212b"></script>
-<script src="assets/js/updates.js?v=20261212b"></script>
+<script src="assets/js/data.js?v=20261212c"></script>
+<script src="assets/js/i18n.js?v=20261212c"></script>
+<script src="assets/js/chrome.js?v=20261212c"></script>
+<script src="assets/js/player.js?v=20261212c"></script>
+<script src="assets/js/admin.js?v=20261212c"></script>
+<script src="assets/js/search.js?v=20261212c"></script>
+<script src="assets/js/updates.js?v=20261212c"></script>
 </body>
 </html>

@@ -132,7 +132,7 @@ def build():
     d.text((x + 22, 550), label, font=f_badge, fill=(232, 236, 255, 240))
 
     # url
-    d.text((W - 92, 556), "panda-lror7l.github.io/stellive-portal", font=ImageFont.truetype(MONO, 20),
+    d.text((W - 92, 556), "panda-lror7l.github.io/stelnote", font=ImageFont.truetype(MONO, 20),
            fill=(180, 186, 214, 170), anchor="ra")
 
     img.convert("RGB").save("assets/img/og.png", optimize=True)

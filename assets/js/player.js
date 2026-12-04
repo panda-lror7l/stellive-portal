@@ -10,7 +10,7 @@
 
   const KEY = "stellnote-player";
   const KEEP_MS = 12 * 3600000; // 12시간이 지난 재생 위치는 이어 붙이지 않는다
-  const MUSIC = "https://panda-lror7l.github.io/stellive-music/";
+  const MUSIC = "https://panda-lror7l.github.io/stelnote-music/";
 
   const $ = (sel, root) => (root || document).querySelector(sel);
   const T = (text) => {

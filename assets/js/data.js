@@ -1563,8 +1563,8 @@ window.PORTAL_DATA = {
    {
     "name": "뮤직 플레이어",
     "desc": "공식 유튜브 76곡을 테마별로",
-    "url": "https://panda-lror7l.github.io/stellive-music/",
-    "repo": "https://github.com/panda-lror7l/stellive-music",
+    "url": "https://panda-lror7l.github.io/stelnote-music/",
+    "repo": "https://github.com/panda-lror7l/stelnote-music",
     "icon": "music",
     "color": "#ff8ca1"
    },
@@ -1579,8 +1579,8 @@ window.PORTAL_DATA = {
    {
     "name": "툴 모음",
     "desc": "캘린더·뮤직·노트 모아 둔 사이트",
-    "url": "https://panda-lror7l.github.io/stellive-tools/",
-    "repo": "https://github.com/panda-lror7l/stellive-tools",
+    "url": "https://panda-lror7l.github.io/stelnote-tools/",
+    "repo": "https://github.com/panda-lror7l/stelnote-tools",
     "icon": "grid",
     "color": "#ffc14b"
    }
