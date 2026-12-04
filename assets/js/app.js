@@ -371,8 +371,8 @@
     const now = new Date();
     const p = kstParts();
     const dayKey = p.y + "-" + pad(p.m) + "-" + pad(p.d);
-    // KST 자정을 지나 날짜가 바뀌면 목록과 축하 배너를 다시 계산한다.
-    if (dayKey !== lastDayKey) renderCountdown();
+    // KST 자정을 지나 날짜가 바뀌면 목록과 축하 배너·기념일 한 줄을 다시 계산한다.
+    if (dayKey !== lastDayKey) { renderCountdown(); renderDdayBar(); }
     const diff = Math.max(0, countdownTargetMs(activeTarget) - now.getTime());
     const d = Math.floor(diff / DAY);
     const h = Math.floor((diff % DAY) / 3600000);
@@ -1008,6 +1008,77 @@
     if (ms != null) el.textContent = api.label(ms, false);
   }, 20000);
 
+  /* ---------------- 홈 맨 위 최애 기념일 한 줄 ----------------
+     고른 최애의 다음 생일·데뷔 기념일까지 남은 날을 맨 위에 얇게 한 줄로 보여 준다.
+     누르면 그 멤버 프로필이 열리고, 닫으면 이 브라우저가 기억한다(꾸미기에서 다시 켬). */
+  const ddayBar = $("#ddayBar");
+  const ddayBarGo = $("#ddayBarGo");
+
+  function ddayBarOn() {
+    const api = window.STELNOTE && window.STELNOTE.ddayBar;
+    return api && typeof api.get === "function" ? api.get() : true;
+  }
+
+  function renderDdayBar() {
+    if (!ddayBar) return;
+    const m = favMember();
+    const d = m ? favDday(m) : null;
+    if (!m || !d || !ddayBarOn()) {
+      ddayBar.hidden = true;
+      return;
+    }
+    const lang = langOf();
+    const isBirthday = String(d.label || "").indexOf("생일") !== -1;
+    const today = d.dd === 0;
+    const who = nameOf(m);
+    const label = isBirthday
+      ? (lang === "en" ? "birthday" : lang === "ja" ? "誕生日" : "생일")
+      : (lang === "en" ? "debut anniversary" : lang === "ja" ? "デビュー記念日" : "데뷔 기념일");
+    const tail = lang === "en" ? "" : lang === "ja" ? "まで" : "까지";
+    const num = today
+      ? (lang === "en" ? "Today!" : lang === "ja" ? "今日！" : "오늘!")
+      : "D-" + d.dd;
+    ddayBar.style.setProperty("--c", m.color);
+    ddayBar.classList.toggle("is-today", today);
+    const ico = $("#ddayBarIco");
+    if (ico) ico.textContent = today ? "🎉" : isBirthday ? "🎂" : "✨";
+    $("#ddayBarWho").textContent = who;
+    $("#ddayBarWhat").textContent = label + tail;
+    $("#ddayBarNum").textContent = num;
+    $("#ddayBarDate").textContent = spotDate(d.date);
+    ddayBar.hidden = false;
+    if (ddayBarClose) ddayBarClose.setAttribute("aria-label", T("기념일 배너 닫기"));
+    if (ddayBarGo) {
+      const say = lang === "en"
+        ? who + " · " + label + (today ? " today" : " in " + d.dd + " days") + " · open profile"
+        : lang === "ja"
+          ? who + " " + label + "まで " + (today ? "今日" : "D-" + d.dd) + " · プロフィールを開く"
+          : who + " " + label + tail + " " + num + " · 프로필 보기";
+      ddayBarGo.setAttribute("aria-label", say);
+      ddayBarGo.title = say;
+    }
+  }
+
+  if (ddayBarGo) {
+    ddayBarGo.addEventListener("click", () => {
+      const m = favMember();
+      if (!m) return;
+      if (DATA.members.indexOf(m) !== -1) openMember(m.id);
+      else if (m.chzzk) window.open(m.chzzk, "_blank", "noopener");
+    });
+  }
+  const ddayBarClose = $("#ddayBarClose");
+  if (ddayBarClose) {
+    ddayBarClose.addEventListener("click", () => {
+      const api = window.STELNOTE && window.STELNOTE.ddayBar;
+      if (api && typeof api.set === "function") api.set(false);
+      toast(T("기념일 배너를 껐어요. 꾸미기에서 다시 켤 수 있어요."));
+    });
+  }
+  document.addEventListener("stelnote:fav", renderDdayBar);
+  document.addEventListener("stelnote:ddaybar", renderDdayBar);
+  renderDdayBar();
+
   /* ---------------- 내 팔로우 · 구독 기록 (치지직 로그인) ---------------- */
   const FOLLOW_API = "https://stelnote-auth.stelnote.workers.dev/api/follow-status";
   const fanCache = new Map(); // memberId -> { loading } | { data } | { error }
@@ -1452,6 +1523,7 @@
     renderYearCalendar();
     paintYearToggle(yearCal && !yearCal.hidden);
     renderSpotlight();
+    renderDdayBar();
     if (openMemberId) openMember(openMemberId);
     if (nowId) paintNow();
   });

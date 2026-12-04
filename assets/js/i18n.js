@@ -495,7 +495,59 @@
     "※ 이번 주(월~일)에 확정된 일정을 모두 담았어요. StelLight에는 종료 시각이 없어서 한 칸을 1시간으로 그렸고, 같은 시간에 겹치면 칸을 옆으로 나눠요.": [
       "※ Every confirmed show this week (Mon–Sun). StelLight has no end time, so each show is drawn as one hour, and overlapping shows split the column.",
       "※ 今週（月〜日）に確定した予定をすべて掲載。StelLightには終了時刻がないため、1番組を1時間として描き、重なる場合は列を横に分けています。"
-    ]
+    ],
+
+    /* 홈 맨 위 기념일 한 줄 */
+    "기념일 배너": ["Anniversary banner", "記念日バナー"],
+    "홈 맨 위에 최애의 다음 생일·기념일까지 남은 날을 한 줄로 보여 줘요.": [
+      "Shows the days left until your favorite's next birthday or anniversary in one line at the top of the home page.",
+      "ホーム上部に推しの次の誕生日・記念日までの残り日数を一行で表示します。"
+    ],
+    "기념일 배너 닫기": ["Close the anniversary banner", "記念日バナーを閉じる"],
+    "기념일 배너를 껐어요. 꾸미기에서 다시 켤 수 있어요.": [
+      "Anniversary banner is off. Turn it back on in Decorate.",
+      "記念日バナーをオフにしました。きせかえから再びオンにできます。"
+    ],
+
+    /* 오류 · 문의 제보 */
+    "오류 · 문의 제보": ["Report a problem or ask", "不具合・問い合わせを送る"],
+    "사이트를 쓰다가 고장 난 곳이나 불편한 점을 알려 주세요. 보낸 내용은 만든 사람에게 바로 전해져요.": [
+      "Tell us what broke or felt awkward while using the site. Your message goes straight to the person who made it.",
+      "サイトを使っていて壊れているところや不便な点を教えてください。送った内容は制作者にすぐ届きます。"
+    ],
+    "고장 난 곳이나 바라는 점을 알려 주시면 만든 사람에게 바로 전해져요.": [
+      "Tell us about anything broken or anything you wish for — it goes straight to the maker.",
+      "壊れているところや、こうなったらいいなという点を教えていただければ制作者にすぐ届きます。"
+    ],
+    "종류": ["Type", "種類"],
+    "오류 제보": ["Report a bug", "不具合の報告"],
+    "기능 건의": ["Suggest a feature", "機能の提案"],
+    "기타 문의": ["Other question", "その他の問い合わせ"],
+    "내용": ["Details", "内容"],
+    "필수": ["required", "必須"],
+    "선택": ["optional", "任意"],
+    "답변 받을 곳": ["Where to reply", "返信先"],
+    "지금 보고 있는 페이지와 화면 크기가 함께 전달돼요.": [
+      "The page you are on and your screen size go along with it.",
+      "今見ているページと画面サイズも一緒に送られます。"
+    ],
+    "로그인 정보·비밀번호·토큰은 보내지 않아요. 연락처를 적으면 답장에만 써요.": [
+      "Your login, password and tokens are never sent. A contact address is used only for a reply.",
+      "ログイン情報・パスワード・トークンは送りません。連絡先は返信にだけ使います。"
+    ],
+    "보내기": ["Send", "送信"],
+    "보내는 중…": ["Sending…", "送信中…"],
+    "잘 보냈어요. 고마워요!": ["All sent — thank you!", "送信しました。ありがとうございます！"],
+    "5자 이상 적어 주세요.": ["Please write at least 5 characters.", "5文字以上で入力してください。"],
+    "너무 자주 보냈어요. 잠시 뒤 다시 보내 주세요.": [
+      "That was a bit too quick. Please try again in a moment.",
+      "送信が続いています。しばらくしてからもう一度お試しください。"
+    ],
+    "보내지 못했어요. 잠시 뒤 다시 시도해 주세요.": [
+      "Couldn't send it. Please try again in a moment.",
+      "送信できませんでした。しばらくしてからもう一度お試しください。"
+    ],
+    "생방송 상태를 불러오는 중…": ["Loading live status…", "配信状況を読み込み中…"]
   };
 
   const ext = (href, text) => '<a href="' + href + '" target="_blank" rel="noopener">' + text + '</a>';

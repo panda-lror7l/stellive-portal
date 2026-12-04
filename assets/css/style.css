@@ -2350,3 +2350,134 @@ body.is-maint{overflow:hidden}
   .qitem__acts{width:100%;margin-left:0}
 }
 .admin-set[hidden]{display:none}
+
+/* ---------- 푸터 · 자주 묻는 질문의 제보 칸 ---------- */
+.foot__fb{display:inline-flex;align-items:center;gap:5px;margin:0;padding:0;border:0;background:none;
+  font:inherit;color:inherit;cursor:pointer;text-align:left}
+.foot__fb::before{content:"✉";font-size:11px;opacity:.8;line-height:1}
+.foot__fb:hover{color:var(--p1)}
+.faq__more{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:22px}
+.faq__more-sub{font-size:12.5px;line-height:1.6;color:var(--text-3)}
+
+/* ---------- 홈 맨 위 최애 기념일 한 줄 ---------- */
+.ddaybar{--c:var(--p2);display:flex;align-items:center;justify-content:center;gap:2px;
+  width:fit-content;max-width:min(100%,580px);margin:0 auto 18px;padding:4px;
+  border-radius:999px;border:1px solid color-mix(in srgb,var(--c) 38%,var(--line-strong));
+  background:color-mix(in srgb,var(--c) 12%,var(--surface));
+  box-shadow:0 14px 34px -26px color-mix(in srgb,var(--c) 75%,transparent);
+  backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);
+  animation:fadeIn .4s ease}
+[data-theme="light"] .ddaybar{background:color-mix(in srgb,var(--c) 10%,#fff);
+  box-shadow:0 12px 26px -24px color-mix(in srgb,var(--c) 55%,transparent)}
+.ddaybar[hidden]{display:none}
+.ddaybar__go{display:flex;align-items:center;gap:7px;min-width:0;padding:5px 11px;border:0;border-radius:999px;
+  background:none;font-size:12.5px;letter-spacing:-.01em;color:var(--text-2);cursor:pointer;text-align:left}
+.ddaybar__go:hover{color:var(--text)}
+.ddaybar__go:hover .ddaybar__who{text-decoration:underline;text-underline-offset:2px}
+.ddaybar__ico{font-size:13px;line-height:1}
+.ddaybar__who{font-weight:800;color:var(--text);white-space:nowrap}
+.ddaybar__what{white-space:nowrap}
+.ddaybar__num{padding:1px 8px;border-radius:999px;white-space:nowrap;font-family:var(--mono);font-weight:800;
+  color:var(--c);background:color-mix(in srgb,var(--c) 20%,transparent)}
+.ddaybar.is-today .ddaybar__num{background:linear-gradient(100deg,var(--p1),var(--p2) 55%,var(--p3));color:#0a0b18}
+.ddaybar__date{font-size:11.5px;color:var(--text-3);white-space:nowrap}
+.ddaybar__close{flex:none;display:grid;place-items:center;width:24px;height:24px;padding:0;border:0;
+  border-radius:50%;background:transparent;color:var(--text-3);cursor:pointer}
+.ddaybar__close svg{width:11px;height:11px}
+.ddaybar__close:hover{background:var(--surface-2);color:var(--text)}
+
+/* ---------- 꾸미기 창의 기념일 배너 스위치 ---------- */
+.fav-pop__row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;
+  padding-top:13px;border-top:1px solid var(--line)}
+.fav-pop__row-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.fav-pop__row-title{font-size:12.5px;font-weight:800;color:var(--text)}
+.fav-pop__row-sub{font-size:10.5px;line-height:1.45;color:var(--text-3)}
+.switch--mini{flex:none}
+.switch--mini .switch__track{width:38px;height:21px}
+.switch--mini .switch__track::after{width:15px;height:15px}
+.switch--mini input:checked + .switch__track::after{transform:translateX(17px)}
+
+/* ---------- 오류 · 문의 제보 창 ---------- */
+.fb{position:fixed;inset:0;z-index:220;display:grid;place-items:center;padding:16px}
+.fb[hidden]{display:none}
+.fb__backdrop{position:absolute;inset:0;background:rgba(4,5,14,.72);backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);animation:fadeIn .22s ease}
+[data-theme="light"] .fb__backdrop{background:rgba(22,24,46,.42)}
+.fb__panel{position:relative;width:min(480px,100%);max-height:min(88svh,760px);overflow-y:auto;
+  padding:24px clamp(17px,4vw,26px) 22px;border-radius:22px;border:1px solid var(--line-strong);
+  background:var(--bg-2);box-shadow:var(--shadow-lg);animation:panelIn .26s cubic-bezier(.2,.8,.3,1)}
+[data-theme="light"] .fb__panel{background:#fbfbff}
+.fb__x{position:absolute;right:12px;top:12px;display:grid;place-items:center;width:30px;height:30px;
+  border-radius:50%;border:1px solid transparent;background:transparent;color:var(--text-3);cursor:pointer}
+.fb__x svg{width:13px;height:13px}
+.fb__x:hover{background:var(--surface-2);color:var(--text)}
+.fb__eyebrow{font-family:var(--mono);font-size:10.5px;font-weight:800;letter-spacing:.22em;color:var(--p2)}
+.fb__title{margin-top:6px;font-size:clamp(18px,2.6vw,21px);font-weight:800;letter-spacing:-.02em}
+.fb__sub{margin-top:7px;font-size:12.5px;line-height:1.7;color:var(--text-2)}
+.fb__form{display:flex;flex-direction:column;gap:12px;margin-top:16px}
+.fb__kinds{display:flex;gap:6px;flex-wrap:wrap;margin:0;padding:0;border:0}
+.fb__legend{display:block;width:100%;margin-bottom:6px;padding:0;font-size:11px;font-weight:700;
+  letter-spacing:.04em;color:var(--text-3)}
+.fb__kind{position:relative;display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;
+  border:1px solid var(--line);background:var(--surface);font-size:12px;font-weight:700;color:var(--text-2);
+  cursor:pointer;transition:border-color .18s,background .18s,color .18s}
+.fb__kind input{position:absolute;opacity:0;width:0;height:0}
+.fb__kind-ico{font-size:12px;line-height:1}
+.fb__kind.is-on{border-color:color-mix(in srgb,var(--p2) 55%,transparent);
+  background:color-mix(in srgb,var(--p2) 16%,transparent);color:var(--text)}
+.fb__kind:focus-within{outline:2px solid var(--p1);outline-offset:2px}
+.fb__field{display:block}
+.fb__label{display:block;margin-bottom:6px;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--text-3)}
+.fb__label em{font-style:normal;font-weight:800;color:color-mix(in srgb,var(--p2) 70%,var(--text-3))}
+.fb__field textarea,.fb__field input{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line-strong);
+  background:var(--surface);color:var(--text);font:inherit;font-size:13px;line-height:1.6}
+.fb__field textarea{min-height:104px;resize:vertical}
+.fb__field textarea::placeholder,.fb__field input::placeholder{color:var(--text-3)}
+.fb__field textarea:focus,.fb__field input:focus{outline:none;border-color:var(--p2);background:var(--surface-2)}
+.fb__count{display:block;margin-top:4px;text-align:right;font-family:var(--mono);font-size:10.5px;color:var(--text-3)}
+.fb__count.is-over{color:#ff9db1}
+.fb__auto{margin-top:-2px;font-size:11px;line-height:1.6;color:var(--text-3)}
+.fb__privacy{font-size:11px;line-height:1.6;color:color-mix(in srgb,var(--text-3) 82%,var(--p2))}
+.fb__state{min-height:1.2em;font-size:12px;font-weight:700}
+.fb__state[data-tone="warn"]{color:#ff9db1}
+.fb__state[data-tone="done"]{color:var(--p5)}
+.fb__state[data-tone="wait"]{color:var(--text-3)}
+.fb__actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
+@media (max-width:420px){
+  .fb__kind{padding:7px 10px;font-size:11.5px}
+  .fb__panel{padding-top:22px}
+}
+
+/* ---------- 라이브 · 불러오는 동안의 스켈레톤 ---------- */
+.skelcard{display:flex;flex-direction:column;overflow:hidden;border-radius:22px;
+  border:1px dashed var(--line-strong);background:var(--surface)}
+.skelcard__thumb{aspect-ratio:16/9;background-color:var(--surface-2);
+  background-image:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.06) 42%,rgba(255,255,255,.06) 58%,transparent 80%);
+  background-size:220% 100%;animation:recShine 1.4s linear infinite}
+[data-theme="light"] .skelcard__thumb{
+  background-image:linear-gradient(100deg,transparent 20%,rgba(20,24,60,.05) 42%,rgba(20,24,60,.05) 58%,transparent 80%)}
+.skelcard__body{display:flex;flex-direction:column;gap:9px;padding:16px 18px 18px}
+.skel-line{display:block;height:10px;border-radius:999px;background-color:var(--surface-2);
+  background-image:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.09) 42%,rgba(255,255,255,.09) 58%,transparent 80%);
+  background-size:220% 100%;animation:recShine 1.4s linear infinite}
+[data-theme="light"] .skel-line{
+  background-image:linear-gradient(100deg,transparent 20%,rgba(20,24,60,.07) 42%,rgba(20,24,60,.07) 58%,transparent 80%)}
+.skel-line--who{width:42%;height:9px}
+.skel-line--title{width:88%}
+.skel-line--sub{width:62%;height:8px}
+.skel-line--btn{width:46%;height:26px;margin-top:4px}
+.skelnote{margin-top:14px;font-size:12px;color:var(--text-3)}
+.sched__group--skel{gap:10px}
+.sched__skel-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sched__skel-head .skel-line--day{width:130px;height:11px}
+.sched__skel-head .skel-line--count{width:30px;height:9px}
+.skelrow{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;padding:15px 16px;
+  border-radius:var(--radius-sm);border:1px dashed var(--line);background:var(--surface)}
+.skelrow .skel-line--time{width:36px;height:10px}
+.skelrow .skel-line--name{width:56%;height:10px}
+.livecard{animation:liveCardIn .4s ease}
+@keyframes liveCardIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  .skelcard__thumb,.skel-line,.livecard,.ddaybar{animation:none}
+  .livecard{opacity:1}
+}

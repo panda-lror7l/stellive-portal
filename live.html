@@ -40,7 +40,7 @@
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="assets/css/style.css?v=20261211a">
+<link rel="stylesheet" href="assets/css/style.css?v=20261212a">
 </head>
 <body>
 <nav class="qs" aria-label="스텔라이브 도구 전환">
@@ -133,9 +133,39 @@
       </header>
 
       <p class="liveerror" id="liveError" hidden>생방송 상태를 불러오지 못했어요. 잠시 뒤 <strong>새로고침</strong>을 눌러 주세요.</p>
+      <div class="livegrid livegrid--skel" id="liveSkel" aria-hidden="true">
+        <div class="skelcard">
+          <div class="skelcard__thumb"></div>
+          <div class="skelcard__body">
+            <span class="skel-line skel-line--who"></span>
+            <span class="skel-line skel-line--title"></span>
+            <span class="skel-line skel-line--sub"></span>
+            <span class="skel-line skel-line--btn"></span>
+          </div>
+        </div>
+        <div class="skelcard">
+          <div class="skelcard__thumb"></div>
+          <div class="skelcard__body">
+            <span class="skel-line skel-line--who"></span>
+            <span class="skel-line skel-line--title"></span>
+            <span class="skel-line skel-line--sub"></span>
+            <span class="skel-line skel-line--btn"></span>
+          </div>
+        </div>
+        <div class="skelcard">
+          <div class="skelcard__thumb"></div>
+          <div class="skelcard__body">
+            <span class="skel-line skel-line--who"></span>
+            <span class="skel-line skel-line--title"></span>
+            <span class="skel-line skel-line--sub"></span>
+            <span class="skel-line skel-line--btn"></span>
+          </div>
+        </div>
+      </div>
+      <p class="skelnote" id="liveSkelNote" role="status" aria-live="polite">생방송 상태를 불러오는 중…</p>
       <div class="livegrid" id="liveGrid" hidden></div>
 
-      <div class="liveempty" id="liveEmpty">
+      <div class="liveempty" id="liveEmpty" hidden>
         <span class="liveempty__moon" aria-hidden="true">🌙</span>
         <p class="liveempty__title">지금은 쉬는 시간</p>
         <p class="liveempty__desc">켜져 있는 방송이 없어요. 방송이 시작되면 이 자리에 바로 올라와요.<br>아래 확정 일정도 확인해 보세요.</p>
@@ -214,7 +244,17 @@
 
       <div id="schedView">
         <div class="sched" id="schedWrap">
-          <p class="sched__none">확정된 일정을 불러오는 중…</p>
+          <div class="sched__group sched__group--skel" aria-hidden="true">
+            <div class="sched__skel-head">
+              <span class="skel-line skel-line--day"></span>
+              <span class="skel-line skel-line--count"></span>
+            </div>
+            <ul class="sched__items">
+              <li class="skelrow"><span class="skel-line skel-line--time"></span><span class="skel-line skel-line--name"></span></li>
+              <li class="skelrow"><span class="skel-line skel-line--time"></span><span class="skel-line skel-line--name"></span></li>
+              <li class="skelrow"><span class="skel-line skel-line--time"></span><span class="skel-line skel-line--name"></span></li>
+            </ul>
+          </div>
         </div>
       </div>
 
@@ -280,12 +320,12 @@
   </div>
 </footer>
 
-<script src="assets/js/data.js?v=20261211a"></script>
-<script src="assets/js/i18n.js?v=20261211a"></script>
-<script src="assets/js/chrome.js?v=20261211a"></script>
-<script src="assets/js/admin.js?v=20261211a"></script>
-<script src="assets/js/player.js?v=20261211a"></script>
-<script src="assets/js/live.js?v=20261211a"></script>
-<script src="assets/js/search.js?v=20261211a"></script>
+<script src="assets/js/data.js?v=20261212a"></script>
+<script src="assets/js/i18n.js?v=20261212a"></script>
+<script src="assets/js/chrome.js?v=20261212a"></script>
+<script src="assets/js/admin.js?v=20261212a"></script>
+<script src="assets/js/player.js?v=20261212a"></script>
+<script src="assets/js/live.js?v=20261212a"></script>
+<script src="assets/js/search.js?v=20261212a"></script>
 </body>
 </html>

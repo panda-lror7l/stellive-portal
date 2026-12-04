@@ -40,7 +40,7 @@
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="assets/css/style.css?v=20261211a">
+<link rel="stylesheet" href="assets/css/style.css?v=20261212a">
 </head>
 <body>
 <nav class="qs" aria-label="스텔라이브 도구 전환">
@@ -107,6 +107,18 @@
   <!-- ============ HERO + D-DAY ============ -->
   <section class="hero" id="home">
     <div class="wrap">
+      <div class="ddaybar" id="ddayBar" hidden>
+        <button class="ddaybar__go" id="ddayBarGo" type="button">
+          <span class="ddaybar__ico" id="ddayBarIco" aria-hidden="true">🎂</span>
+          <span class="ddaybar__who" id="ddayBarWho"></span>
+          <span class="ddaybar__what" id="ddayBarWhat"></span>
+          <span class="ddaybar__num" id="ddayBarNum"></span>
+          <span class="ddaybar__date" id="ddayBarDate"></span>
+        </button>
+        <button class="ddaybar__close" id="ddayBarClose" type="button" aria-label="기념일 배너 닫기">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
       <p class="hero__badge reveal">
         <span class="dot" aria-hidden="true"></span>
         비공식 팬 제작 노트 · UNOFFICIAL FAN PROJECT
@@ -367,6 +379,11 @@
           </div>
         </details>
       </div>
+
+      <p class="faq__more reveal">
+        <button class="btn btn--ghost btn--sm" type="button" data-feedback>오류 · 문의 제보</button>
+        <span class="faq__more-sub">고장 난 곳이나 바라는 점을 알려 주시면 만든 사람에게 바로 전해져요.</span>
+      </p>
     </div>
   </section>
 
@@ -502,12 +519,12 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/js/data.js?v=20261211a"></script>
-<script src="assets/js/i18n.js?v=20261211a"></script>
-<script src="assets/js/chrome.js?v=20261211a"></script>
-<script src="assets/js/admin.js?v=20261211a"></script>
-<script src="assets/js/player.js?v=20261211a"></script>
-<script src="assets/js/app.js?v=20261211a"></script>
-<script src="assets/js/search.js?v=20261211a"></script>
+<script src="assets/js/data.js?v=20261212a"></script>
+<script src="assets/js/i18n.js?v=20261212a"></script>
+<script src="assets/js/chrome.js?v=20261212a"></script>
+<script src="assets/js/admin.js?v=20261212a"></script>
+<script src="assets/js/player.js?v=20261212a"></script>
+<script src="assets/js/app.js?v=20261212a"></script>
+<script src="assets/js/search.js?v=20261212a"></script>
 </body>
 </html>

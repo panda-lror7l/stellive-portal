@@ -11,6 +11,8 @@
 
   const grid = $("#liveGrid");
   const empty = $("#liveEmpty");
+  const skel = $("#liveSkel");
+  const skelNote = $("#liveSkelNote");
   const count = $("#onAirCount");
   const stamp = $("#liveStamp");
   const errBox = $("#liveError");
@@ -217,8 +219,26 @@
       "&details=" + encodeURIComponent(lines.filter(Boolean).join("\n"));
   }
 
+  /* ---------------- 불러오는 동안의 스켈레톤 ----------------
+     처음 데이터가 도착하면 카드 모양 플레이스홀더를 조용히 치우고 진짜 카드를 그린다.
+     응답이 오지 않는 경우에도 영원히 기다리지 않도록 15초 뒤 한 번 정리한다. */
+  let skelDone = false;
+  function dropSkeleton() {
+    if (skelDone) return;
+    skelDone = true;
+    if (skel) skel.hidden = true;
+    if (skelNote) skelNote.hidden = true;
+  }
+  setTimeout(() => {
+    if (skelDone) return;
+    dropSkeleton();
+    if (errBox) errBox.hidden = false;
+    if (empty) empty.hidden = true;
+  }, 15000);
+
   /* ---------------- 지금 생방송 ---------------- */
   function renderLive(live) {
+    dropSkeleton();
     const n = live.length;
     if (count) {
       count.dataset.onair = String(n);
@@ -283,8 +303,10 @@
 
   /* ---------------- 확정 방송 일정 ---------------- */
   let lastSchedules = [];
+  let schedPainted = false;
   function renderSchedules(rows) {
     if (!schedWrap) return;
+    schedPainted = true;
     lastSchedules = rows || [];
     paintTzNotes();
     if (!rows || !rows.length) {
@@ -1040,7 +1062,7 @@
   document.addEventListener("stelnote:alert", (e) => paintAlert(e.detail));
   document.addEventListener("stelnote:lang", () => {
     paintAlert();
-    renderSchedules(lastSchedules);
+    if (schedPainted) renderSchedules(lastSchedules);
     if (weekCache) renderWeek(weekCache.data);
     renderToday(lastLive || {});
     paintTzNotes();

@@ -12,6 +12,7 @@
   /* ---------------- theme ---------------- */
   const THEME_KEY = "stellive-portal-theme";
   const FAV_KEY = "stellive-portal-fav";
+  const DDAYBAR_KEY = "stellive-portal-ddaybar";
   const root = document.documentElement;
   const themeBtn = $("#themeToggle");
   // 탭 아이콘(파비콘)은 head 의 기본 별 아이콘을 기억해 두고, 최애를 고르면 색만 바꿔 끼운다.
@@ -151,6 +152,23 @@
   }
   function notifyFav(id) {
     document.dispatchEvent(new CustomEvent("stelnote:fav", { detail: { id: id || "" } }));
+  }
+
+  /* ---------------- 홈 맨 위 기념일 배너 켜고 끄기 ----------------
+     홈 배너는 기본으로 켜져 있고, 닫기 버튼이나 꾸미기 창의 스위치로 끈다.
+     고른 값은 이 브라우저에만 남기고, 바뀌면 stelnote:ddaybar 로 알린다. */
+  function readDdayBar() {
+    try { return localStorage.getItem(DDAYBAR_KEY) !== "off"; } catch (e) { return true; }
+  }
+  function writeDdayBar(on) {
+    try { localStorage.setItem(DDAYBAR_KEY, on ? "on" : "off"); } catch (e) {}
+    paintDdayBarSwitch();
+    document.dispatchEvent(new CustomEvent("stelnote:ddaybar", { detail: { on: !!on } }));
+    return !!on;
+  }
+  function paintDdayBarSwitch() {
+    const input = $("#ddayBarToggle");
+    if (input) input.checked = readDdayBar();
   }
   function favLabel(name) {
     const i18n = window.STELNOTE && window.STELNOTE.i18n;
@@ -297,6 +315,16 @@
       '</div>' +
       '<p class="fav-pop__label fav-pop__label--theme">최애 상징색 테마</p>' +
       '<div class="fav-pop__grid"></div>' +
+      '<div class="fav-pop__row">' +
+        '<span class="fav-pop__row-txt">' +
+          '<span class="fav-pop__row-title">기념일 배너</span>' +
+          '<span class="fav-pop__row-sub">홈 맨 위에 최애의 다음 생일·기념일까지 남은 날을 한 줄로 보여 줘요.</span>' +
+        '</span>' +
+        '<label class="switch switch--mini">' +
+          '<input type="checkbox" id="ddayBarToggle">' +
+          '<span class="switch__track" aria-hidden="true"></span>' +
+        '</label>' +
+      '</div>' +
       '<p class="fav-pop__hint">고른 최애는 홈 위쪽 스포트라이트 카드에 바로 떠요.</p>' +
       '<button class="fav-pop__reset" type="button" data-fav="">기본 테마로 되돌리기</button>';
     document.body.appendChild(pop);
@@ -314,7 +342,10 @@
       pop.hidden = !open;
       btn.setAttribute("aria-expanded", String(open));
       btn.classList.toggle("is-open", open);
-      if (open) paintFavMark((readFav() || {}).id || null);
+      if (open) {
+        paintFavMark((readFav() || {}).id || null);
+        paintDdayBarSwitch();
+      }
     }
     openFavPop = open;
     btn.addEventListener("click", (e) => {
@@ -338,6 +369,10 @@
       open(false);
       btn.focus();
     });
+    const barToggle = $("#ddayBarToggle", pop);
+    if (barToggle) {
+      barToggle.addEventListener("change", () => writeDdayBar(!!barToggle.checked));
+    }
     const fxBox = $(".fx-pick", pop);
     if (fxBox) {
       fxBox.addEventListener("click", (e) => {
@@ -626,6 +661,215 @@
   });
 
   applyFx(fx.mode, false);
+
+  /* ---------------- 오류 · 문의 제보 창 ----------------
+     사이트 어디서든 푸터의 '오류 · 문의 제보'로 연다. 보내는 것은 종류·내용·
+     지금 페이지 경로·화면 크기와 (적었을 때만) 연락처뿐이고,
+     로그인 정보·토큰·주소 쿼리는 보내지 않는다. */
+  const FB_API = "https://stelnote-auth.stelnote.workers.dev/api/feedback";
+  const FB_MSG_MIN = 5;
+  const FB_MSG_MAX = 500;
+  let fbBox = null;
+  let fbBusy = false;
+  let fbCloseTimer = 0;
+
+  function fbText(text) {
+    const i18n = window.STELNOTE && window.STELNOTE.i18n;
+    return i18n && typeof i18n.t === "function" ? i18n.t(text) : text;
+  }
+
+  function buildFeedback() {
+    // 푸터에 여는 칸을 붙인다. 이미 있으면 다시 만들지 않는다.
+    const links = $(".foot__links");
+    if (links && !$("[data-feedback]", links)) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "foot__fb";
+      btn.setAttribute("data-feedback", "");
+      btn.textContent = "오류 · 문의 제보";
+      links.appendChild(btn);
+    }
+    if (fbBox) return;
+
+    fbBox = document.createElement("div");
+    fbBox.className = "fb";
+    fbBox.id = "fbModal";
+    fbBox.hidden = true;
+    fbBox.innerHTML =
+      '<div class="fb__backdrop" data-fb-close></div>' +
+      '<div class="fb__panel" role="dialog" aria-modal="true" aria-labelledby="fbTitle" tabindex="-1">' +
+        '<button class="fb__x" type="button" data-fb-close aria-label="닫기">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>' +
+        '</button>' +
+        '<p class="fb__eyebrow">FEEDBACK</p>' +
+        '<h2 class="fb__title" id="fbTitle">오류 · 문의 제보</h2>' +
+        '<p class="fb__sub">사이트를 쓰다가 고장 난 곳이나 불편한 점을 알려 주세요. 보낸 내용은 만든 사람에게 바로 전해져요.</p>' +
+        '<form class="fb__form" id="fbForm" novalidate>' +
+          '<fieldset class="fb__kinds">' +
+            '<legend class="fb__legend">종류</legend>' +
+            '<label class="fb__kind"><input type="radio" name="fbKind" value="bug" checked><span class="fb__kind-ico" aria-hidden="true">🐞</span><span class="fb__kind-txt">오류 제보</span></label>' +
+            '<label class="fb__kind"><input type="radio" name="fbKind" value="idea"><span class="fb__kind-ico" aria-hidden="true">💡</span><span class="fb__kind-txt">기능 건의</span></label>' +
+            '<label class="fb__kind"><input type="radio" name="fbKind" value="other"><span class="fb__kind-ico" aria-hidden="true">✉️</span><span class="fb__kind-txt">기타 문의</span></label>' +
+          '</fieldset>' +
+          '<label class="fb__field">' +
+            '<span class="fb__label">내용 <em>필수</em></span>' +
+            '<textarea id="fbMessage" maxlength="500" rows="4"></textarea>' +
+            '<span class="fb__count" id="fbCount">0 / 500</span>' +
+          '</label>' +
+          '<label class="fb__field fb__field--half">' +
+            '<span class="fb__label">답변 받을 곳 <em>선택</em></span>' +
+            '<input id="fbContact" type="text" maxlength="60" autocomplete="off">' +
+          '</label>' +
+          '<p class="fb__auto">지금 보고 있는 페이지와 화면 크기가 함께 전달돼요.</p>' +
+          '<p class="fb__privacy">로그인 정보·비밀번호·토큰은 보내지 않아요. 연락처를 적으면 답장에만 써요.</p>' +
+          '<p class="fb__state" id="fbState" role="status" aria-live="polite"></p>' +
+          '<div class="fb__actions">' +
+            '<button class="btn btn--primary btn--sm" type="submit" id="fbSend">보내기</button>' +
+            '<button class="btn btn--ghost btn--sm" type="button" data-fb-close>닫기</button>' +
+          '</div>' +
+        '</form>' +
+      '</div>';
+    document.body.appendChild(fbBox);
+
+    const form = $("#fbForm", fbBox);
+    const msg = $("#fbMessage", fbBox);
+    const contact = $("#fbContact", fbBox);
+    const counter = $("#fbCount", fbBox);
+    const send = $("#fbSend", fbBox);
+
+    function paintCount() {
+      const n = String(msg.value || "").length;
+      counter.textContent = n + " / " + FB_MSG_MAX;
+      counter.classList.toggle("is-over", n >= FB_MSG_MAX);
+    }
+    msg.addEventListener("input", paintCount);
+
+    const kindBox = $(".fb__kinds", fbBox);
+    function paintKinds() {
+      if (!kindBox) return;
+      Array.from(kindBox.querySelectorAll(".fb__kind")).forEach((lab) => {
+        const input = lab.querySelector("input");
+        lab.classList.toggle("is-on", !!(input && input.checked));
+      });
+    }
+    form.addEventListener("change", (e) => {
+      if (e.target && e.target.name === "fbKind") paintKinds();
+    });
+    paintKinds();
+
+    fbBox.addEventListener("click", (e) => {
+      if (e.target.closest("[data-fb-close]")) closeFeedback();
+    });
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (fbBusy) return;
+      const message = String(msg.value || "").replace(/\s+/g, " ").trim();
+      if (message.length < FB_MSG_MIN) {
+        fbSay(fbText("5자 이상 적어 주세요."), "warn");
+        msg.focus();
+        return;
+      }
+      const picked = form.querySelector('input[name="fbKind"]:checked');
+      const kind = picked ? picked.value : "other";
+      const note = String(contact.value || "").replace(/\s+/g, " ").trim().slice(0, 60);
+      const viewport = Math.round(window.innerWidth) + "x" + Math.round(window.innerHeight);
+
+      fbBusy = true;
+      send.disabled = true;
+      fbSay(fbText("보내는 중…"), "wait");
+      fetch(FB_API, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ kind: kind, message: message, contact: note, page: location.pathname, viewport: viewport }),
+        mode: "cors",
+        cache: "no-store",
+        credentials: "omit",
+      })
+        .then((res) => res.json().then((body) => ({ ok: res.ok, status: res.status, body: body })).catch(() => ({ ok: false, status: res.status, body: null })))
+        .then((r) => {
+          fbBusy = false;
+          if (r.ok && r.body && r.body.ok) {
+            form.reset();
+            paintCount();
+            fbSay(fbText("잘 보냈어요. 고마워요!"), "done");
+            send.disabled = false;
+            clearTimeout(fbCloseTimer);
+            fbCloseTimer = setTimeout(closeFeedback, 1800);
+            return;
+          }
+          send.disabled = false;
+          if (r.status === 429) fbSay(fbText("너무 자주 보냈어요. 잠시 뒤 다시 보내 주세요."), "warn");
+          else fbSay(fbText("보내지 못했어요. 잠시 뒤 다시 시도해 주세요."), "warn");
+        })
+        .catch(() => {
+          fbBusy = false;
+          send.disabled = false;
+          fbSay(fbText("보내지 못했어요. 잠시 뒤 다시 시도해 주세요."), "warn");
+        });
+    });
+
+    paintFbLang();
+  }
+
+  function fbSay(text, tone) {
+    const el = fbBox && $("#fbState", fbBox);
+    if (!el) return;
+    el.textContent = String(text || "");
+    el.dataset.tone = tone || "";
+  }
+
+  // 입력 칸의 안내 글자는 번역 사전이 바꾸지 못하는 자리라 언어에 맞춰 직접 채운다.
+  function paintFbLang() {
+    if (!fbBox) return;
+    const lang = (window.STELNOTE && window.STELNOTE.i18n && typeof window.STELNOTE.i18n.lang === "function")
+      ? window.STELNOTE.i18n.lang() : "ko";
+    const msg = $("#fbMessage", fbBox);
+    const contact = $("#fbContact", fbBox);
+    const x = $(".fb__x", fbBox);
+    if (msg) msg.setAttribute("placeholder", lang === "en" ? "Tell us what went wrong or felt awkward (5+ characters)."
+      : lang === "ja" ? "どこが不便だったか教えてください（5文字以上）"
+      : "어떤 점이 불편했는지 적어 주세요. (5자 이상)");
+    if (contact) contact.setAttribute("placeholder", lang === "en" ? "Discord ID · email (optional)"
+      : lang === "ja" ? "Discord ID・メールなど（任意）"
+      : "디코 ID · 메일 등 (없으면 비워 두세요)");
+    if (x) x.setAttribute("aria-label", fbText("닫기"));
+    if (!fbBusy) fbSay("", "");
+  }
+
+  function openFeedback() {
+    buildFeedback();
+    const panel = $(".fb__panel", fbBox);
+    fbBox.hidden = false;
+    document.body.style.overflow = "hidden";
+    paintFbLang();
+    if (panel) panel.focus();
+  }
+
+  function closeFeedback() {
+    if (!fbBox || fbBox.hidden) return;
+    clearTimeout(fbCloseTimer);
+    fbBox.hidden = true;
+    document.body.style.overflow = "";
+    fbSay("", "");
+    const btn = $(".foot__fb");
+    if (btn) btn.focus();
+  }
+
+  document.addEventListener("click", (e) => {
+    const trigger = e.target.closest && e.target.closest("[data-feedback]");
+    if (!trigger) return;
+    e.preventDefault();
+    openFeedback();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || !fbBox || fbBox.hidden) return;
+    closeFeedback();
+  });
+  document.addEventListener("DOMContentLoaded", () => {
+    buildFeedback();
+  });
+  document.addEventListener("stelnote:lang", paintFbLang);
 
   /* ---------------- 페이지 · 메뉴 이름 ---------------- */
   const NAV_DEFAULT = {
@@ -1268,6 +1512,7 @@
       if (btn) btn.focus();
     }
   };
+  window.STELNOTE.ddayBar = { get: readDdayBar, set: writeDdayBar };
   window.STELNOTE.applySiteConfig = applySiteConfig;
   window.STELNOTE.activeNotice = activeNotice;
   window.STELNOTE.NAV_DEFAULT = NAV_DEFAULT;
