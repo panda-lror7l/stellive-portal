@@ -70,6 +70,7 @@
 
     /* D-DAY */
     "다음 별의 날까지": ["Until the next star day", "次の星の日まで"],
+    "다음 별의 날": ["Next star day", "次の星の日"],
     "멤버 생일과 데뷔 기념일을 1초마다 다시 계산해요. 시간은 한국 시간(KST) 기준이고, 당일이 되면 축하 배너가 자동으로 떠요.": [
       "Birthdays and debut anniversaries, recalculated every second. Times are in KST, and a celebration banner appears on the day itself.",
       "メンバーの誕生日とデビュー記念日を1秒ごとに計算。時刻は韓国時間（KST）基準で、当日になるとお祝いバナーが自動で表示されます。"
@@ -99,6 +100,7 @@
 
     /* 한 해 달력 */
     "1~12월 전체 보기": ["Full-year view", "1〜12月をまとめて見る"],
+    "1~12월 전체 달력": ["Full-year calendar", "1〜12月のカレンダー"],
     "전체 달력 접기": ["Close the year view", "年間カレンダーを閉じる"],
     "한 해의 별의 날": ["Star days of the year", "一年の星の日"],
     "1월부터 12월까지, 멤버 14명과 기수의 생일·데뷔 기념일을 달력처럼 모았어요. 오늘 날짜는 표시해 두었어요.": [
@@ -325,6 +327,10 @@
       "サイトを開いている間は60秒ごとに新しい配信を確認します。アプリを完全に閉じていると通知は届きません。"
     ],
     "이 브라우저는 알림을 지원하지 않아요.": ["This browser doesn't support notifications.", "このブラウザは通知に対応していません。"],
+    "아이폰에서는 공유 버튼 → ‘홈 화면에 추가’로 연 뒤에 방송 알림을 켤 수 있어요.": [
+      "On iPhone, open this page from Share → Add to Home Screen first — live alerts can be turned on there.",
+      "iPhoneでは共有 → 「ホーム画面に追加」で開いてから配信通知をオンにできます。"
+    ],
     "켜짐": ["On", "オン"],
     "꺼짐": ["Off", "オフ"],
     "지금 켜져 있는 방송": ["On air now", "いま配信中"],

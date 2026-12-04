@@ -187,7 +187,12 @@
         const tip = '<span class="badge__tip" role="tooltip">' + escapeHtml(T(b.hint)) + "</span>";
         const ask = on ? ""
           : '<button class="badge__q" type="button" aria-expanded="false" aria-label="' +
-            escapeHtml(b.name) + " " + escapeHtml(T("해금 조건 보기")) + '" title="' + escapeHtml(T("해금 조건 보기")) + '">ⓘ</button>';
+            escapeHtml(b.name) + " " + escapeHtml(T("해금 조건 보기")) + '" title="' + escapeHtml(T("해금 조건 보기")) + '">' +
+            '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.1"/>' +
+            '<path d="M12 10.9v6.1" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.15" fill="currentColor" stroke="none"/></svg>' +
+            "</button>";
+        const lock = on ? "" : '<span class="badge__lock" aria-hidden="true">🔒</span>';
+        const corner = ask || lock ? '<span class="badge__corner">' + ask + lock + "</span>" : "";
         return '<article class="badge' + (on ? " badge--on" : "") + '" style="--c:' + escapeHtml(v.color || "var(--p2)") + '">' +
             '<span class="badge__ico" aria-hidden="true">' + b.icon + "</span>" +
             '<div class="badge__main">' +
@@ -195,8 +200,7 @@
               '<p class="badge__meta">' + escapeHtml(meta) + "</p>" +
               '<span class="badge__bar" aria-hidden="true"><span style="width:' + pct + '%"></span></span>' +
             "</div>" +
-            ask +
-            (on ? "" : '<span class="badge__lock" aria-hidden="true">🔒</span>') +
+            corner +
             tip +
           "</article>";
       }).join("");

@@ -40,7 +40,7 @@
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="assets/css/style.css?v=20261208a">
+<link rel="stylesheet" href="assets/css/style.css?v=20261209a">
 </head>
 <body>
 <nav class="qs" aria-label="스텔라이브 도구 전환">
@@ -84,8 +84,6 @@
       <a href="#members" data-spy data-nav-key="members">멤버</a>
       <a href="#timeline" data-spy data-nav-key="timeline">연혁</a>
       <a href="live.html" data-live-nav="라이브" data-nav-key="live">라이브<span class="live-badge" aria-hidden="true"></span></a>
-      <a href="records.html" data-records-nav data-nav-key="records">내 스텔라이브 기록</a>
-      <a href="#song" data-spy data-nav-key="song">추천곡</a>
       <a href="updates.html" data-nav-key="updates">업데이트</a>
     </nav>
     <div class="nav__actions">
@@ -172,6 +170,17 @@
 
       <div class="celebrate" id="celebrate" hidden aria-live="polite"></div>
 
+      <div class="dday-tabs reveal" role="tablist" aria-label="D-DAY 보기 방식">
+        <button class="dday-tab is-on" id="soonTab" type="button" role="tab" aria-selected="true" aria-controls="ddayMain">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.6V12l3 1.9"/></svg>
+          <span>다음 별의 날</span>
+        </button>
+        <button class="dday-tab dday-tab--cal" id="yearToggle" type="button" role="tab" aria-selected="false" aria-expanded="false" aria-controls="yearCal">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17M8 14h2M14 14h2M8 17.5h2M14 17.5h2"/></svg>
+          <span id="yearToggleText">1~12월 전체 달력</span>
+        </button>
+      </div>
+
       <div class="dday reveal">
         <article class="dday__main" id="ddayMain" style="--c:#ad97f3">
           <div class="dday__glow" aria-hidden="true"></div>
@@ -194,10 +203,6 @@
         <aside class="dday__side">
           <div class="side__head">
             <h3 class="side__title">다가오는 생일 · 기념일</h3>
-            <button class="side__yearbtn" id="yearToggle" type="button" aria-expanded="false" aria-controls="yearCal">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17M8 14h2M14 14h2M8 17.5h2M14 17.5h2"/></svg>
-              <span id="yearToggleText">1~12월 전체 보기</span>
-            </button>
           </div>
           <ol class="upcoming" id="upcoming"></ol>
           <p class="side__note">생일은 매년, 데뷔 기념일은 데뷔한 날 기준으로 자동 반복돼요.</p>
@@ -435,6 +440,7 @@
     </p>
     <div class="foot__links">
       <a href="live.html">라이브</a>
+      <a href="records.html" data-records-nav>내 스텔라이브 기록</a>
       <a href="updates.html">업데이트 기록</a>
       <a href="#faq">자주 묻는 질문</a>
       <a href="https://github.com/panda-lror7l/stellive-portal" target="_blank" rel="noopener">GitHub</a>
@@ -496,12 +502,12 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/js/data.js?v=20261208a"></script>
-<script src="assets/js/i18n.js?v=20261208c"></script>
-<script src="assets/js/chrome.js?v=20261208a"></script>
-<script src="assets/js/admin.js?v=20261208a"></script>
-<script src="assets/js/player.js?v=20261204x"></script>
-<script src="assets/js/app.js?v=20261208a"></script>
-<script src="assets/js/search.js?v=20261204x"></script>
+<script src="assets/js/data.js?v=20261209a"></script>
+<script src="assets/js/i18n.js?v=20261209a"></script>
+<script src="assets/js/chrome.js?v=20261209a"></script>
+<script src="assets/js/admin.js?v=20261209a"></script>
+<script src="assets/js/player.js?v=20261209a"></script>
+<script src="assets/js/app.js?v=20261209a"></script>
+<script src="assets/js/search.js?v=20261209a"></script>
 </body>
 </html>

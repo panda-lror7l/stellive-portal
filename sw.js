@@ -3,7 +3,7 @@
    같은 사이트의 정적 파일만 캐시하고, 로그인·기록 API(stelnote-auth · /api/*)는
    캐시하지 않고 항상 네트워크로 보낸다. */
 
-const VERSION = "1.7.6g";
+const VERSION = "1.7.6h";
 const CACHE = "stelnote-static-" + VERSION;
 const PRECACHE = [
   "./",
@@ -60,7 +60,8 @@ function storable(res) {
 async function networkFirst(req) {
   const cache = await caches.open(CACHE);
   try {
-    const res = await fetch(req);
+    // 배포 직후에도 예전 파일이 남지 않게, 캐시에 있는 사본 대신 서버에 새로 물어본다.
+    const res = await fetch(req, { cache: "no-cache" });
     if (storable(res)) cache.put(req, res.clone());
     return res;
   } catch (e) {

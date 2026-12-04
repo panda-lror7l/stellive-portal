@@ -15,6 +15,13 @@
     background:radial-gradient(120% 90% at 20% 0%,#121838 0%,#080b1a 46%,#05060f 100%);
     color:#eef1ff;text-align:center}
   .box{max-width:420px;display:flex;flex-direction:column;align-items:center;gap:16px}
+  .offbadge{display:inline-flex;align-items:center;gap:8px;margin-bottom:-2px;padding:7px 15px;
+    border-radius:999px;font-size:11.5px;font-weight:800;letter-spacing:.1em;
+    color:#ffc0cb;background:rgba(255,92,122,.14);border:1px solid rgba(255,92,122,.46);
+    box-shadow:0 0 0 4px rgba(255,92,122,.07)}
+  .offbadge__dot{width:7px;height:7px;border-radius:50%;background:#ff5c7a;
+    box-shadow:0 0 8px rgba(255,92,122,.9);animation:offPulse 1.8s ease-in-out infinite}
+  @keyframes offPulse{0%,100%{opacity:1}50%{opacity:.35}}
   .mark{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;
     border:1px solid rgba(255,255,255,.18);
     background:linear-gradient(140deg,rgba(169,229,255,.16),rgba(244,165,194,.16))}
@@ -32,12 +39,15 @@
     body{background:radial-gradient(120% 90% at 20% 0%,#ffffff 0%,#eef0fa 55%,#f6f7fc 100%);color:#151830}
     p{color:#434b70}
     .mark{border-color:rgba(20,24,60,.16);background:linear-gradient(140deg,rgba(24,136,176,.14),rgba(194,80,127,.14))}
+    .offbadge{color:#b8203f;background:rgba(214,38,74,.09);border-color:rgba(214,38,74,.38);
+      box-shadow:0 0 0 4px rgba(214,38,74,.05)}
     .hint{color:#5f6789}
   }
 </style>
 </head>
 <body>
 <main class="box">
+  <p class="offbadge"><span class="offbadge__dot" aria-hidden="true"></span><span>오프라인 상태 · OFFLINE</span></p>
   <span class="mark" aria-hidden="true">
     <svg viewBox="0 0 24 24"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a9e5ff"/><stop offset="0.5" stop-color="#ad97f3"/><stop offset="1" stop-color="#f4a5c2"/></linearGradient></defs><path d="M12 2.6l2.3 6.6 6.6 2.3-6.6 2.3L12 20.4l-2.3-6.6L3.1 11.5l6.6-2.3z"/></svg>
   </span>

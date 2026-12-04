@@ -9,7 +9,7 @@
 
   const API = "https://stelnote-auth.stelnote.workers.dev";
   const SITE_BASE = "https://panda-lror7l.github.io/stellive-portal/";
-  const NAV_ORDER = ["dday", "links", "members", "timeline", "live", "records", "song", "updates"];
+  const NAV_ORDER = ["dday", "links", "members", "timeline", "live", "updates"];
   const NAV_DEFAULT = {
     dday: "D-DAY",
     links: "링크",
@@ -26,9 +26,8 @@
     members: { label: "멤버 칸", hint: "" },
     timeline: { label: "연혁 칸", hint: "" },
     live: { label: "라이브 칸", hint: "ON AIR 숫자 배지는 그대로 붙어요." },
-    records: { label: "기록 칸", hint: "이 이름은 기록 페이지 큰 제목과 탭 제목에도 함께 쓰여요." },
-    song: { label: "추천곡 칸", hint: "" },
-    updates: { label: "업데이트 칸", hint: "" }
+    updates: { label: "업데이트 칸", hint: "" },
+    records: { label: "기록 페이지 이름", hint: "계정 메뉴와 기록 페이지 큰 제목·탭 제목에 함께 쓰여요." }
   };
   const MAX_NAV = 20;
   const MAX_NOTICE = 160;
@@ -480,12 +479,32 @@
       '<div class="admin-card" role="dialog" aria-modal="true" aria-labelledby="adminPanelTitle">' +
         '<header class="admin-card__head">' +
           '<div><h2 id="adminPanelTitle">관리자 설정</h2>' +
-          '<p>상단 메뉴 이름과 한 줄 공지예요. 저장하면 사이트에 바로 반영돼요.</p></div>' +
+          '<p>지금 사이트 상태와 한 줄 공지, 상단 메뉴 이름이에요. 아래로 내리면 점검과 시스템 상태도 있어요.</p></div>' +
           '<button class="admin-card__x" type="button" data-admin-close aria-label="닫기">' +
             '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"/></svg>' +
           "</button>" +
         "</header>" +
         '<form id="adminForm" novalidate>' +
+          '<fieldset class="admin-set admin-set--glance">' +
+            '<legend>지금 상태</legend>' +
+            '<div class="aglance">' +
+              '<div class="aglance__row">' +
+                '<span class="aglance__label">사이트 공지</span>' +
+                '<span class="notice-sched__badge" data-notice-state>비어 있음</span>' +
+                '<span class="notice-sched__when" data-notice-when></span>' +
+              "</div>" +
+              '<div class="notice-preview" id="noticePreviewBox">' +
+                '<div class="notice-preview__head"><span>사이트 상단 미리보기</span><span class="notice-preview__state" id="noticePreviewState"></span></div>' +
+                '<div class="notice notice--preview" id="noticePreview">' +
+                  '<span class="notice__dot" aria-hidden="true"></span>' +
+                  '<p class="notice__text" id="noticePreviewText"></p>' +
+                  '<span class="notice__more" id="noticePreviewMore" hidden aria-hidden="true">바로가기 ›</span>' +
+                "</div>" +
+                '<small class="notice-preview__link" id="noticePreviewLink"></small>' +
+              "</div>" +
+              '<p class="admin-session" id="adminSession"></p>' +
+            "</div>" +
+          "</fieldset>" +
           '<fieldset class="admin-set admin-set--stats">' +
             '<legend>접속 통계</legend>' +
             '<div class="astat-grid">' +
@@ -503,6 +522,10 @@
           '<fieldset class="admin-set"><legend>상단 메뉴 이름</legend>' +
             '<div class="admin-grid">' + NAV_ORDER.map(fieldHtml).join("") + "</div>" +
             '<small class="admin-note">비우고 저장하면 그 칸은 기본 이름으로 돌아가요.</small>' +
+          "</fieldset>" +
+          '<fieldset class="admin-set"><legend>기록 페이지 이름</legend>' +
+            '<div class="admin-grid">' + fieldHtml("records") + "</div>" +
+            '<small class="admin-note">상단 바 대신 닉네임 계정 메뉴로 들어가는 페이지 이름이에요. 비우면 기본 이름으로 돌아가요.</small>' +
           "</fieldset>" +
           '<fieldset class="admin-set"><legend>한 줄 공지</legend>' +
             '<div class="notice-tpl" role="group" aria-label="빠른 공지 템플릿">' +
@@ -528,19 +551,10 @@
                   '<i aria-hidden="true"></i>' + NOTICE_TONES[k].label + "</button>"
               ).join("") +
             "</div>" +
-            '<div class="notice-preview" id="noticePreviewBox">' +
-              '<div class="notice-preview__head"><span>사이트 상단 미리보기</span><span class="notice-preview__state" id="noticePreviewState"></span></div>' +
-              '<div class="notice notice--preview" id="noticePreview">' +
-                '<span class="notice__dot" aria-hidden="true"></span>' +
-                '<p class="notice__text" id="noticePreviewText"></p>' +
-                '<span class="notice__more" id="noticePreviewMore" hidden aria-hidden="true">바로가기 ›</span>' +
-              "</div>" +
-              '<small class="notice-preview__link" id="noticePreviewLink"></small>' +
-            "</div>" +
             '<div class="notice-sched">' +
               '<div class="notice-sched__head">' +
-                '<span class="notice-sched__badge" id="adminNoticeState">비어 있음</span>' +
-                '<span class="notice-sched__when" id="adminNoticeWhen"></span>' +
+                '<span class="notice-sched__badge" data-notice-state>비어 있음</span>' +
+                '<span class="notice-sched__when" data-notice-when></span>' +
               "</div>" +
               '<div class="notice-sched__grid">' +
                 '<div class="admin-field admin-field--time">' +
@@ -600,7 +614,6 @@
           '<div class="admin-danger">' +
             '<button class="admin-revoke" type="button" id="adminRevoke">모든 기기 관리자 로그아웃</button>' +
             '<small class="admin-note">이 기기를 포함해 지금까지 발급한 관리자 권한을 모두 끊어요. 다시 쓰려면 치지직 로그인이 필요해요.</small>' +
-            '<small class="admin-session" id="adminSession"></small>' +
           "</div>" +
         "</form>" +
       "</div>";
@@ -611,7 +624,7 @@
     });
     $("#adminForm", wrap).addEventListener("submit", (e) => {
       e.preventDefault();
-      const nav = {};
+      const nav = Object.assign({}, site.nav);
       $$("[data-nav]", wrap).forEach((input) => {
         const key = input.getAttribute("data-nav");
         const value = input.value.trim();
@@ -915,9 +928,9 @@
 
   function paintNoticeState() {
     if (!modal) return;
-    const badge = $("#adminNoticeState", modal);
-    const when = $("#adminNoticeWhen", modal);
-    if (!badge) return;
+    const badges = $$("[data-notice-state]", modal);
+    const whens = $$("[data-notice-when]", modal);
+    if (!badges.length && !whens.length) return;
     const st = noticeStateOf(
       $("#adminNoticeOn", modal).checked,
       $("#adminNoticeText", modal).value,
@@ -926,15 +939,17 @@
     );
     const s = parseFormTime($("#adminNoticeStart", modal).value);
     const e = parseFormTime($("#adminNoticeEnd", modal).value);
-    badge.textContent = NOTICE_STATE_TEXT[st] || "";
-    badge.className = "notice-sched__badge is-" + st;
-    if (when) {
-      paintNoticeWhen(when, st, s, e);
-    }
+    badges.forEach((b) => {
+      b.textContent = NOTICE_STATE_TEXT[st] || "";
+      b.className = "notice-sched__badge is-" + st;
+    });
+    whens.forEach((w) => paintNoticeWhen(w, st, s, e));
   }
 
   // 상태 배지 옆 한 줄 — 예약 대기·게시 중이면 남은 시간을 함께 보여 준다.
   function paintNoticeWhen(when, st, s, e) {
+    if (!when) return;
+    when.textContent = "";
     const now = Date.now();
     let head = "";
     let left = "";
@@ -1057,16 +1072,17 @@
     const now = formState();
     const base = formBaseline;
     const diff = [];
-    NAV_ORDER.forEach((k) => {
-      if ((now.nav[k] || "") !== ((base.nav || {})[k] || "")) diff.push((NAV_FIELD[k].label || k).replace(/ 칸$/, "") + " 이름");
+    NAV_ORDER.concat(["records"]).forEach((k) => {
+      if ((now.nav[k] || "") !== ((base.nav || {})[k] || "")) {
+        diff.push(k === "records" ? "기록 페이지 이름" : (NAV_FIELD[k].label || k).replace(/ 칸$/, "") + " 이름");
+      }
     });
     if (now.noticeEnabled !== base.noticeEnabled) diff.push("공지 표시");
     if (now.noticeText !== base.noticeText) diff.push("한 줄 공지");
     if (now.noticeLink !== base.noticeLink) diff.push("공지 링크");
     if (now.noticeTone !== base.noticeTone) diff.push("공지 포인트 색");
     if (now.noticeSource !== base.noticeSource) diff.push("공지 출처");
-    if (now.noticeStart !== base.noticeStart || now.noticeEnd !== base.noticeEnd) diff.push("공지 기간");
-    if (now.maintOn !== base.maintOn) diff.push("점검 중");
+    if (now.noticeStart !== base.noticeStart || now.noticeEnd !== base.noticeEnd) diff.push("공지 기간");    if (now.maintOn !== base.maintOn) diff.push("점검 중");
     if (now.maintMsg !== base.maintMsg) diff.push("점검 문구");
     if (!diff.length) {
       el.textContent = "변경 없음";
@@ -1120,7 +1136,8 @@
     if (!el) return;
     const token = adminToken();
     const until = tokenExpiry(token);
-    if (!token || !isFinite(until)) { el.textContent = ""; return; }
+    if (!token) { el.textContent = "관리자 로그인 남은 기간: 치지직 로그인이 필요해요."; return; }
+    if (!isFinite(until)) { el.textContent = "관리자 로그인 남은 기간: 이 기기에서는 알 수 없어요."; return; }
     const left = until - Date.now();
     if (left <= 0) { el.textContent = "관리자 로그인 남은 기간: 만료됨 — 치지직으로 다시 로그인해 주세요."; return; }
     const days = Math.floor(left / 86400000);

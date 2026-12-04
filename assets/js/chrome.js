@@ -1294,8 +1294,10 @@
     return value;
   }
   function notificationState() {
-    if (!("Notification" in window)) return "unsupported";
-    return Notification.permission;
+    // 아이폰 사파리 일반 탭처럼 window.Notification 자체가 없는 곳은 unsupported.
+    const api = window.Notification;
+    if (typeof api === "function" && typeof api.permission === "string") return api.permission;
+    return "unsupported";
   }
   function readSeen() {
     try {
@@ -1368,9 +1370,19 @@
     set: writeAlert,
     state: notificationState,
     request: function () {
-      if (!("Notification" in window)) return Promise.resolve("unsupported");
-      if (Notification.permission !== "default") return Promise.resolve(Notification.permission);
-      return Notification.requestPermission();
+      if (notificationState() === "unsupported") return Promise.resolve("unsupported");
+      const api = window.Notification;
+      if (api.permission !== "default") return Promise.resolve(api.permission);
+      // 최신 브라우저는 Promise 를, 예전 사파리는 콜백만 받는다.
+      try {
+        return new Promise(function (resolve) {
+          var done = function (state) { resolve(state || api.permission || "default"); };
+          var ret = api.requestPermission(done);
+          if (ret && typeof ret.then === "function") ret.then(done, function () { done("default"); });
+        });
+      } catch (e) {
+        return Promise.resolve("default");
+      }
     },
     checkNow: function (data) {
       if (data) { checkLiveAlerts(data); return; }

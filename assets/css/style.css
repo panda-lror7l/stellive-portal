@@ -629,6 +629,9 @@ a.spot__pill:hover{border-color:var(--line-strong);background:var(--surface-2)}
   box-shadow:var(--shadow-md);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s}
 [data-theme="light"] .toast{background:#161a2e;color:#fff}
 .toast.is-on{opacity:1;transform:translate(-50%,0)}
+/* 두 줄 이상 되는 안내용 — 동그란 알약 대신 둥근 카드로 */
+.toast--note{max-width:min(460px,calc(100vw - 32px));padding:12px 16px;border-radius:16px;
+  font-size:12.5px;font-weight:600;line-height:1.6;text-align:left;white-space:normal}
 
 /* ---------- responsive ---------- */
 @media (max-width:1024px){
@@ -1281,6 +1284,15 @@ body.admin-open{overflow:hidden}
 .admin-reset,.admin-close{flex:0 0 auto;padding:0 14px;border:1px solid var(--line);
   background:var(--surface);color:var(--text-2)}
 .admin-reset:hover,.admin-close:hover{color:var(--text);border-color:var(--line-strong);background:var(--surface-2)}
+/* ---------- 관리자 패널 맨 위 '지금 상태' ---------- */
+.admin-set--glance{border-color:color-mix(in srgb,var(--p2) 30%,var(--line));
+  background:color-mix(in srgb,var(--p2) 7%,transparent)}
+.aglance{display:flex;flex-direction:column;gap:9px;padding-bottom:8px}
+.aglance__row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.aglance__label{font-size:11.5px;font-weight:800;letter-spacing:.02em;color:var(--text-2)}
+.aglance .notice-preview{margin:0}
+.aglance .admin-session{margin:0;font-size:11.5px;font-weight:600;line-height:1.5;color:var(--text-2)}
+
 /* 모든 기기 관리자 로그아웃 */
 .admin-danger{display:flex;flex-direction:column;gap:6px;margin:14px 0 0;
   padding-top:12px;border-top:1px solid var(--line)}
@@ -1390,7 +1402,6 @@ body.admin-open{overflow:hidden}
 .badge--on .badge__name{color:var(--text)}
 .badge--on .badge__meta{color:color-mix(in srgb,var(--c,var(--p2)) 55%,var(--text-2))}
 .badge--on .badge__bar span{background:linear-gradient(90deg,var(--c,var(--p2)),color-mix(in srgb,var(--c,var(--p2)) 55%,var(--p3)))}
-.badge__lock{position:absolute;right:10px;top:9px;font-size:10px;color:var(--text-3);opacity:.75}
 @media (max-width:620px){
   .badge{padding:11px 12px}
   .badge__ico{width:31px;height:31px;font-size:15px}
@@ -1911,6 +1922,25 @@ body.is-maint{overflow:hidden}
    ========================================================= */
 
 /* ---------- 한 해 달력 ---------- */
+/* D-DAY 위 보기 탭 — 다음 별의 날 / 1~12월 전체 달력 */
+.dday-tabs{display:inline-flex;align-items:center;gap:4px;margin:0 0 16px;padding:5px;
+  border-radius:999px;border:1px solid var(--line);background:var(--surface)}
+.dday-tab{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:38px;padding:0 18px;
+  border:1px solid transparent;border-radius:999px;background:transparent;color:var(--text-2);
+  font-family:var(--font);font-size:13px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;cursor:pointer;
+  transition:color .18s,background .18s,border-color .18s}
+.dday-tab svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;
+  stroke-linecap:round;stroke-linejoin:round}
+.dday-tab:hover{color:var(--text);background:var(--surface-2)}
+.dday-tab.is-on{color:var(--text);border-color:color-mix(in srgb,var(--p2) 42%,var(--line));
+  background:color-mix(in srgb,var(--p2) 16%,var(--surface))}
+.dday-tab--cal svg{color:var(--p1)}
+[data-theme="light"] .dday-tab--cal svg{color:var(--p2)}
+@media (max-width:620px){
+  .dday-tabs{display:flex;width:100%;margin-bottom:14px}
+  .dday-tab{flex:1;min-width:0;padding:0 10px;font-size:12.5px;gap:6px}
+  .dday-tab svg{width:14px;height:14px}
+}
 .side__head{display:flex;align-items:center;justify-content:space-between;gap:8px 10px;flex-wrap:wrap;margin-bottom:16px}
 .side__head .side__title{margin-bottom:0}
 .side__yearbtn{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;
@@ -2136,12 +2166,17 @@ body.is-maint{overflow:hidden}
 }
 
 /* ---------- 뱃지 해금 조건 힌트 ---------- */
-.badge:not(.badge--on) .badge__name{padding-right:36px}
-.badge__q{position:absolute;right:27px;top:8px;z-index:2;display:grid;place-items:center;width:19px;height:19px;
+.badge:not(.badge--on) .badge__name{padding-right:44px}
+.badge__corner{position:absolute;right:9px;top:8px;z-index:2;display:inline-flex;align-items:center;
+  justify-content:flex-end;gap:5px;line-height:1}
+.badge__q{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;padding:0;
   border-radius:50%;border:1px solid var(--line-strong);background:var(--surface-2);color:var(--text-3);
-  font-size:10.5px;line-height:1;cursor:pointer;transition:color .16s,border-color .16s,background .16s}
+  line-height:1;cursor:pointer;transition:color .16s,border-color .16s,background .16s}
+.badge__q svg{display:block;width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.7}
 .badge__q:hover{color:var(--text);border-color:var(--accent);background:var(--surface-3)}
 .badge__q[aria-expanded="true"]{color:var(--text);border-color:var(--accent)}
+.badge__lock{display:inline-flex;align-items:center;justify-content:center;width:13px;height:19px;
+  font-size:10px;line-height:1;opacity:.75;color:var(--text-3)}
 .badge__tip{position:absolute;left:8px;right:8px;bottom:8px;z-index:3;padding:7px 9px;border-radius:10px;
   font-size:10.5px;font-weight:600;line-height:1.45;color:#fff;text-align:left;
   background:rgba(10,13,26,.94);border:1px solid rgba(255,255,255,.16);
@@ -2169,14 +2204,17 @@ body.is-maint{overflow:hidden}
 
 /* ---------- 모바일 하단 퀵 메뉴 ---------- */
 .qnav{display:none;position:fixed;left:0;right:0;bottom:0;z-index:140;
-  padding-bottom:env(safe-area-inset-bottom);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  background:rgba(8,10,22,.93);
   background:color-mix(in srgb,var(--bg) 88%,transparent);
   border-top:1px solid var(--line);
-  backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%)}
+  backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);
+  transform:translateZ(0);-webkit-transform:translateZ(0)}
+[data-theme="light"] .qnav{background:rgba(248,248,255,.94);background:color-mix(in srgb,var(--bg) 88%,transparent)}
 .qnav__inner{display:flex;max-width:520px;margin-inline:auto}
-.qnav__item{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;
+.qnav__item{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
   padding:9px 2px 8px;color:var(--text-3);font-size:10.5px;font-weight:700;letter-spacing:-.01em;
-  text-decoration:none;-webkit-tap-highlight-color:transparent;transition:color .18s}
+  text-decoration:none;text-align:center;-webkit-tap-highlight-color:transparent;transition:color .18s}
 .qnav__item span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .qnav__item svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;
   stroke-linecap:round;stroke-linejoin:round}
@@ -2184,9 +2222,9 @@ body.is-maint{overflow:hidden}
 .qnav__item.is-here{color:var(--p1)}
 [data-theme="light"] .qnav__item.is-here{color:var(--p2)}
 .qnav__item.is-here svg{stroke-width:2.2}
-@media (max-width:720px){
+@media (max-width:860px){
   .qnav{display:block}
-  body{padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+  body{padding-bottom:calc(62px + env(safe-area-inset-bottom,0px))}
   .toast{bottom:calc(72px + env(safe-area-inset-bottom))}
   /* 미니 플레이어는 하단 메뉴 위로 떠서 서로 겹치지 않게 */
   .mini{bottom:calc(72px + env(safe-area-inset-bottom))}

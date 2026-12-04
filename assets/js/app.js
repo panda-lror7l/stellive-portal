@@ -334,9 +334,16 @@
   }
 
   function paintYearToggle(open) {
+    const soonTab = $("#soonTab");
+    if (soonTab) {
+      soonTab.classList.toggle("is-on", !open);
+      soonTab.setAttribute("aria-selected", String(!open));
+    }
     if (!yearToggle) return;
+    yearToggle.classList.toggle("is-on", !!open);
     yearToggle.setAttribute("aria-expanded", String(!!open));
-    if (yearToggleText) yearToggleText.textContent = open ? T("전체 달력 접기") : T("1~12월 전체 보기");
+    yearToggle.setAttribute("aria-selected", String(!!open));
+    if (yearToggleText) yearToggleText.textContent = open ? T("전체 달력 접기") : T("1~12월 전체 달력");
   }
 
   if (yearToggle && yearCal) {
@@ -346,6 +353,14 @@
       yearCal.hidden = !open;
       paintYearToggle(open);
       if (open) setTimeout(() => yearCal.scrollIntoView({ behavior: "smooth", block: "nearest" }), 60);
+    });
+  }
+  const soonTab = $("#soonTab");
+  if (soonTab && yearCal) {
+    soonTab.addEventListener("click", () => {
+      if (yearCal.hidden) return;
+      yearCal.hidden = true;
+      paintYearToggle(false);
     });
   }
   renderYearCalendar();

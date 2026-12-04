@@ -937,6 +937,26 @@
   const alertNote = $("#alertNote");
 
   const alertApi = () => (window.STELNOTE && window.STELNOTE.liveAlert) || null;
+
+  // 아이폰 사파리 일반 탭처럼 알림 자체를 쓸 수 없는 곳: 누르면 왜 안 되는지 알려 준다.
+  const ALERT_IOS_HINT = "아이폰에서는 공유 버튼 → ‘홈 화면에 추가’로 연 뒤에 방송 알림을 켤 수 있어요.";
+
+  let alertToastTimer = 0;
+  function alertToast(message) {
+    let el = document.getElementById("liveToast");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "liveToast";
+      el.className = "toast toast--note";
+      el.setAttribute("role", "status");
+      el.setAttribute("aria-live", "polite");
+      document.body.appendChild(el);
+    }
+    el.textContent = message;
+    el.classList.add("is-on");
+    clearTimeout(alertToastTimer);
+    alertToastTimer = setTimeout(function () { el.classList.remove("is-on"); }, 5600);
+  }
   const alertMembers = () => {
     const list = Array.isArray(DATA.members) ? DATA.members.slice() : [];
     if (DATA.founder) list.push(DATA.founder);
@@ -963,7 +983,7 @@
     }
 
     if (alertNote) {
-      if (state === "unsupported") alertNote.textContent = T("이 브라우저는 알림을 지원하지 않아요.");
+      if (state === "unsupported") alertNote.textContent = T(ALERT_IOS_HINT);
       else if (state === "denied") alertNote.textContent = T("브라우저 알림이 꺼져 있어요. 주소창 옆 자물쇠에서 알림을 허용해 주세요.");
       else if (!conf.on) alertNote.textContent = T("알림을 켜면 브라우저가 권한을 물어봐요.");
       else alertNote.textContent = T("켜 두면 사이트를 여는 동안 새 방송을 60초마다 확인해요. 앱을 완전히 닫으면 알림이 오지 않아요.");
@@ -977,9 +997,22 @@
         paintAlert(api.set({ on: false, members: api.get().members }));
         return;
       }
+      // 알림을 쓸 수 없는 환경(아이폰 사파리 일반 탭 등)은 스위치를 되돌리고 이유를 띄운다.
+      const now = api.state();
+      if (now === "unsupported" || now === "denied") {
+        alertToggle.checked = false;
+        paintAlert(api.set({ on: false, members: api.get().members }));
+        alertToast(T(now === "denied"
+          ? "브라우저 알림이 꺼져 있어요. 주소창 옆 자물쇠에서 알림을 허용해 주세요."
+          : ALERT_IOS_HINT));
+        return;
+      }
       api.request().then((state) => {
         if (state !== "granted") {
+          alertToggle.checked = false;
           paintAlert(api.set({ on: false, members: api.get().members }));
+          alertToast(T(state === "unsupported" ? ALERT_IOS_HINT
+            : "브라우저 알림이 꺼져 있어요. 주소창 옆 자물쇠에서 알림을 허용해 주세요."));
           return;
         }
         const next = api.set({ on: true, members: api.get().members });
