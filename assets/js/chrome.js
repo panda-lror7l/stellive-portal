@@ -307,14 +307,6 @@
       "</div>" +
       '<p class="fav-pop__label fav-pop__label--fx">배경 효과</p>' +
       '<div class="fx-pick" role="radiogroup" aria-label="배경 효과"></div>' +
-      '<p class="fav-pop__label fav-pop__label--lang">언어</p>' +
-      '<div class="lang-pick" role="group" aria-label="언어">' +
-        '<button class="lang-pick__btn" type="button" data-lang="ko" aria-pressed="false">KO</button>' +
-        '<button class="lang-pick__btn" type="button" data-lang="en" aria-pressed="false">EN</button>' +
-        '<button class="lang-pick__btn" type="button" data-lang="ja" aria-pressed="false">JA</button>' +
-      '</div>' +
-      '<p class="fav-pop__label fav-pop__label--theme">최애 상징색 테마</p>' +
-      '<div class="fav-pop__grid"></div>' +
       '<div class="fav-pop__row">' +
         '<span class="fav-pop__row-txt">' +
           '<span class="fav-pop__row-title">기념일 배너</span>' +
@@ -325,6 +317,14 @@
           '<span class="switch__track" aria-hidden="true"></span>' +
         '</label>' +
       '</div>' +
+      '<p class="fav-pop__label fav-pop__label--lang">언어</p>' +
+      '<div class="lang-pick" role="group" aria-label="언어">' +
+        '<button class="lang-pick__btn" type="button" data-lang="ko" aria-pressed="false">KO</button>' +
+        '<button class="lang-pick__btn" type="button" data-lang="en" aria-pressed="false">EN</button>' +
+        '<button class="lang-pick__btn" type="button" data-lang="ja" aria-pressed="false">JA</button>' +
+      '</div>' +
+      '<p class="fav-pop__label fav-pop__label--theme">최애 상징색 테마</p>' +
+      '<div class="fav-pop__grid"></div>' +
       '<p class="fav-pop__hint">고른 최애는 홈 위쪽 스포트라이트 카드에 바로 떠요.</p>' +
       '<button class="fav-pop__reset" type="button" data-fav="">기본 테마로 되돌리기</button>';
     document.body.appendChild(pop);

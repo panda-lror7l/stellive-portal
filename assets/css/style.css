@@ -2387,8 +2387,9 @@ body.is-maint{overflow:hidden}
 .ddaybar__close:hover{background:var(--surface-2);color:var(--text)}
 
 /* ---------- 꾸미기 창의 기념일 배너 스위치 ---------- */
-.fav-pop__row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;
-  padding-top:13px;border-top:1px solid var(--line)}
+.fav-pop__label--lang{margin-top:14px}
+.fav-pop__row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;
+  padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface)}
 .fav-pop__row-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
 .fav-pop__row-title{font-size:12.5px;font-weight:800;color:var(--text)}
 .fav-pop__row-sub{font-size:10.5px;line-height:1.45;color:var(--text-3)}
