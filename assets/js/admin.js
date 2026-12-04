@@ -1143,7 +1143,6 @@
     if (!token) { if (grid) grid.innerHTML = ""; if (note) note.textContent = "치지직 로그인이 필요해요."; return; }
     if (btn) btn.disabled = true;
     if (note) note.textContent = "상태를 확인하는 중…";
-    loadErrorRow(token);
     fetch(API + "/api/admin/system-status", {
       headers: { Authorization: "Bearer " + token },
       cache: "no-store",
@@ -1157,6 +1156,7 @@
         const d = out.data || {};
         if (!out.res.ok || !d.ok && !(d.actions || []).length) {
           if (note) note.textContent = "상태를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.";
+          loadErrorRow(token);
           return;
         }
         const rows = [];
@@ -1190,6 +1190,8 @@
         }
         rows.push(link(w.githubHook, "GitHub 웹훅 비밀"));
         if (grid) grid.innerHTML = rows.join("");
+        // 목록을 새로 그린 뒤 맨 위에 오류 줄을 다시 붙인다(먼저 붙이면 덮어써진다).
+        loadErrorRow(token);
         if (note) note.textContent = "Worker v" + (w.version || "?") + " · " + (d.cached ? "2분 캐시" : "방금 확인") + (d.checkedAt ? " · " + String(d.checkedAt).slice(11, 16) + " KST" : "");
       })
       .catch(() => { if (note) note.textContent = "연결이 불안정해요. 새로고침을 눌러 주세요."; })
