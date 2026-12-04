@@ -22,6 +22,8 @@
     "업데이트": ["Updates", "更新"],
     "업데이트 기록": ["Changelog", "更新履歴"],
     "치지직 로그인": ["Sign in with CHZZK", "CHZZKでログイン"],
+    "로그아웃": ["Sign out", "ログアウト"],
+    "계정 메뉴": ["Account menu", "アカウントメニュー"],
     "꾸미기": ["Decorate", "きせかえ"],
     "꾸미기 — 배경 효과 · 최애 상징색": ["Decorate — background & favorite color", "きせかえ — 背景・推しカラー"],
     "배경 효과": ["Background effect", "背景エフェクト"],

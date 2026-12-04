@@ -125,6 +125,7 @@
       ["--p1", "--p2", "--p3", "--accent"].forEach((k) => root.style.removeProperty(k));
       paintFavMark(null);
       paintFavicon(null);
+      paintThemeColor();
       if (fxRepaint) fxRepaint();
       return;
     }
@@ -137,6 +138,7 @@
     root.setAttribute("data-fav", v.id);
     paintFavMark(v.id);
     paintFavicon(v.id);
+    paintThemeColor();
     if (fxRepaint) fxRepaint();
   }
   function setFav(id) {
@@ -212,12 +214,31 @@
     if (v.color !== m.color) writeFav({ id: m.id, color: m.color, dark: paletteOf(m.color, "dark"), light: paletteOf(m.color, "light") });
   })();
 
+  /* ---------------- 주소창 색 — 최애 상징색 ----------------
+     브라우저 상단 바(theme-color)를 지금 테마의 배경에 최애 상징색을 살짝 섞은 색으로 맞춘다.
+     최애를 고르지 않았거나 기본으로 되돌리면 테마 기본 배경색으로 돌아간다. */
+  const THEME_BG = { dark: "#05060f", light: "#f7f7ff" };
+  function themeColorOf(mode) {
+    const v = readFav();
+    const fallback = THEME_BG[mode] || THEME_BG.dark;
+    if (!v || !/^#[0-9a-f]{6}$/i.test(String(v.color || ""))) return fallback;
+    const base = mode === "light" ? BG_LIGHT : BG_DARK;
+    const c = hexToRgb(v.color);
+    const w = mode === "light" ? 0.26 : 0.34;
+    const mix = [0, 1, 2].map((i) => Math.round((base[i] + (c[i] - base[i]) * w) * 255));
+    return "#" + mix.map((x) => x.toString(16).padStart(2, "0")).join("");
+  }
+  function paintThemeColor() {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta) return;
+    const mode = root.getAttribute("data-theme") === "light" ? "light" : "dark";
+    const next = themeColorOf(mode);
+    if (meta.getAttribute("content") !== next) meta.setAttribute("content", next);
+  }
+
   function applyTheme(mode) {
     root.setAttribute("data-theme", mode);
     if (themeBtn) themeBtn.setAttribute("aria-pressed", String(mode === "light"));
-    const meta = document.querySelector('meta[name="theme-color"]:not([media])') ||
-      document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", mode === "light" ? "#f7f7ff" : "#05060f");
     applyFavPalette();
   }
   (function initTheme() {
@@ -835,8 +856,105 @@
     return dot;
   }
 
+  /* ---------------- 내 계정 메뉴 ----------------
+     로그인한 뒤 닉네임을 누르면 기록 페이지로 바로 가는 칸과 로그아웃 칸이 담긴 작은 메뉴가 열린다.
+     메뉴는 하나만 뜨고, 바깥을 누르거나 Esc를 누르면 닫힌다. */
+  let authMenu = null;
+  document.addEventListener("click", (e) => {
+    if (authMenu && !authMenu.wrap.contains(e.target)) authMenu.close();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || !authMenu) return;
+    const chip = authMenu.chip;
+    authMenu.close();
+    chip.focus();
+  });
+
+  function authMenuItem(tag, icon, text, extraClass) {
+    const el = document.createElement(tag);
+    el.className = "auth-menu__item" + (extraClass ? " " + extraClass : "");
+    el.setAttribute("role", "menuitem");
+    const mark = document.createElement("span");
+    mark.className = "auth-menu__ico";
+    mark.setAttribute("aria-hidden", "true");
+    mark.textContent = icon;
+    const label = document.createElement("span");
+    label.className = "auth-menu__text";
+    label.textContent = text;
+    el.append(mark, label);
+    return el;
+  }
+
+  function authMenuFor(user) {
+    const wrap = document.createElement("div");
+    wrap.className = "auth-menu";
+
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "auth-chip auth-chip--on";
+    chip.id = "chzzkAuth";
+    chip.setAttribute("aria-haspopup", "menu");
+    chip.setAttribute("aria-expanded", "false");
+    chip.title = user.nickname + " 님 · 누르면 계정 메뉴";
+    chip.setAttribute("aria-label", user.nickname + " 님으로 로그인됨. 누르면 계정 메뉴");
+    const label = document.createElement("span");
+    label.className = "auth-chip__label";
+    label.textContent = user.nickname + " 님";
+    chip.append(authDot(), label);
+
+    const menu = document.createElement("div");
+    menu.className = "auth-menu__list";
+    menu.setAttribute("role", "menu");
+    menu.setAttribute("aria-label", "계정 메뉴");
+    menu.hidden = true;
+
+    if (!root.hasAttribute("data-records-page")) {
+      const toRecords = authMenuItem("a", "📋", recordsTitle());
+      toRecords.href = "records.html";
+      toRecords.addEventListener("click", () => close());
+      menu.appendChild(toRecords);
+    }
+    const out = authMenuItem("button", "🚪", "로그아웃", "auth-menu__item--out");
+    out.type = "button";
+    out.addEventListener("click", () => {
+      close();
+      if (!window.confirm(user.nickname + " 님, 치지직 로그아웃할까요?")) return;
+      dropUser();
+      renderAuth();
+    });
+    menu.appendChild(out);
+
+    wrap.append(chip, menu);
+
+    function open() {
+      if (authMenu && authMenu.wrap !== wrap) authMenu.close();
+      menu.hidden = false;
+      chip.setAttribute("aria-expanded", "true");
+      chip.classList.add("is-open");
+      const first = menu.querySelector(".auth-menu__item");
+      if (first) first.focus();
+      authMenu = { wrap: wrap, chip: chip, close: close };
+    }
+    function close() {
+      if (menu.hidden) return;
+      menu.hidden = true;
+      chip.setAttribute("aria-expanded", "false");
+      chip.classList.remove("is-open");
+      if (authMenu && authMenu.wrap === wrap) authMenu = null;
+    }
+
+    chip.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (menu.hidden) open();
+      else { close(); chip.focus(); }
+    });
+
+    return wrap;
+  }
+
   function renderAuth() {
     if (!authNode) return;
+    if (authMenu) authMenu.close();
     const user = readUser();
     document.dispatchEvent(new CustomEvent("stelnote:auth", { detail: user }));
     if (!user) {
@@ -853,21 +971,7 @@
       mountAuth(link);
       return;
     }
-    const chip = document.createElement("button");
-    chip.type = "button";
-    chip.className = "auth-chip auth-chip--on";
-    chip.id = "chzzkAuth";
-    chip.title = user.nickname + " 님 · 누르면 로그아웃";
-    chip.setAttribute("aria-label", user.nickname + " 님으로 로그인됨. 누르면 로그아웃");
-    const label = document.createElement("span");
-    label.className = "auth-chip__label";
-    label.textContent = user.nickname + " 님";
-    chip.append(authDot(), label);
-    chip.addEventListener("click", () => {
-      if (!window.confirm(user.nickname + " 님, 치지직 로그아웃할까요?")) return;
-      dropUser();
-      renderAuth();
-    });    mountAuth(chip);
+    mountAuth(authMenuFor(user));
   }
 
   /* ---------------- 사이트 오류 알림 ----------------
