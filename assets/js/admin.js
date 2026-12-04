@@ -51,6 +51,7 @@
   // 패널 입력칸은 서버(KV)에 저장된 원본을 따로 들고 있는다(예약 대기·만료여도 문구가 보이게).
   let formNotice = { enabled: false, text: "", startAt: "", endAt: "", link: "", tone: "default" };
   let lastStats = null;
+  let resetTimer = 0;
   let formBaseline = null;
   let adminBtn = null;
   // 관리자로 확인됐는지 — null 이면 아직 모름, true/false 는 서버 확인 결과
@@ -410,6 +411,7 @@
         if (out.ok) {
           adminVerified = true;
           writeVerified(token, out.data && out.data.expiresAt);
+          if (window.STELNOTE && window.STELNOTE.markOwnerDevice) window.STELNOTE.markOwnerDevice();
           setAdmin(true);
           renderSession();
         } else if (out.status === 401) {
@@ -516,6 +518,7 @@
             '<div class="astat-foot">' +
               '<small class="admin-note" id="statNote">숫자만 익명으로 세요. 누가·어디서 왔는지는 저장하지 않아요.</small>' +
               '<button class="astat-refresh" type="button" id="statCopy">통계 텍스트 복사</button>' +
+              '<button class="astat-refresh" type="button" id="statReset">0으로 초기화</button>' +
               '<button class="astat-refresh" type="button" id="statRefresh">새로고침</button>' +
             "</div>" +
           "</fieldset>" +
@@ -684,6 +687,7 @@
     }
     $("#statRefresh", wrap).addEventListener("click", loadStats);
     $("#statCopy", wrap).addEventListener("click", copyStats);
+    $("#statReset", wrap).addEventListener("click", resetStats);
     $("#sysRefresh", wrap).addEventListener("click", loadSystemStatus);
     const linkInput = $("#adminNoticeLink", wrap);
     if (linkInput) {
@@ -844,6 +848,57 @@
     copyText(text)
       .then(() => setStatNote("통계를 글로 복사했어요. 원하는 곳에 붙여 넣으세요.", "ok"))
       .catch(() => setStatNote("복사하지 못했어요. 숫자를 직접 선택해 주세요.", "error"));
+  }
+
+  // 숫자를 0으로 되돌린다. 되돌릴 수 없어서 두 번 누르게 한다(누른 채 8초 지나면 풀림).
+  function resetStats() {
+    if (!modal) return;
+    const btn = $("#statReset", modal);
+    const token = adminToken();
+    if (!token) {
+      setStatNote("치지직 로그인이 필요해요.", "error");
+      return;
+    }
+    if (!btn) return;
+    if (!btn.hasAttribute("data-armed")) {
+      btn.setAttribute("data-armed", "1");
+      btn.textContent = "한 번 더 누르면 초기화";
+      setStatNote("오늘·누적 접속과 로그인 수를 모두 0으로 되돌릴까요? 한 번 더 눌러 주세요.", "error");
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(disarmReset, 8000);
+      return;
+    }
+    disarmReset();
+    btn.disabled = true;
+    setStatNote("0으로 되돌리는 중…");
+    fetch(API + "/api/admin/stats/reset", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + token },
+      cache: "no-store",
+    })
+      .then((res) => res.json().then((data) => ({ res: res, data: data })).catch(() => ({ res: res, data: null })))
+      .then((out) => {
+        if (out.res.status === 401) {
+          setStatNote("관리자 로그인이 만료됐어요. 치지직으로 다시 로그인해 주세요.", "error");
+          return;
+        }
+        if (!out.res.ok || !out.data || !out.data.ok) {
+          setStatNote("초기화하지 못했어요. 잠시 뒤 다시 시도해 주세요.", "error");
+          return;
+        }
+        setStatNote("통계를 0으로 되돌렸어요.", "ok");
+        loadStats();
+      })
+      .catch(() => setStatNote("연결이 불안정해요. 다시 시도해 주세요.", "error"))
+      .then(() => { btn.disabled = false; });
+  }
+
+  function disarmReset() {
+    if (!modal) return;
+    const btn = $("#statReset", modal);
+    if (!btn) return;
+    btn.removeAttribute("data-armed");
+    btn.textContent = "0으로 초기화";
   }
 
   // 패널을 열 때 KV 에 저장된 원본 값을 받아 온다(예약 대기·만료여도 공지 문구가 보이게).

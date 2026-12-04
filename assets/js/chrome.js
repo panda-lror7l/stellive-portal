@@ -719,6 +719,7 @@
   /* ---------------- chzzk login ---------------- */
   const AUTH_KEY = "stelnote_chzzk_user";
   const TOKEN_KEY = "stelnote_admin_token";
+  const OWNER_KEY = "stelnote_owner_device";
   const AUTH_LOGIN = "https://stelnote-auth.stelnote.workers.dev/auth/login";
   const AUTH_EXCHANGE = "https://stelnote-auth.stelnote.workers.dev/auth/exchange";
   const CODE_KEY = "#auth_code=";
@@ -763,6 +764,19 @@
     if (token) storeSet(TOKEN_KEY, token);
     else storeDel(TOKEN_KEY);
   }
+
+  /* 주인 기기 표시 ---------------------------------------------------------
+     관리자로 한 번 들어온 기기는 계속 주인 기기로 남긴다. 관리자 토큰이 없어진
+     뒤(로그아웃·새 탭·토큰 만료)에도 이 기기의 방문·로그인은 통계에 넣지 않는다. */
+  function markOwnerDevice() {
+    if (storeGet(OWNER_KEY) !== "1") storeSet(OWNER_KEY, "1");
+  }
+  function isOwnerDevice() {
+    if (storeGet(OWNER_KEY) === "1" || readToken()) return true;
+    const u = readUser();
+    return !!(u && u.adminToken);
+  }
+  if (readToken()) markOwnerDevice();
 
   function readUser() {
     try {
@@ -1022,8 +1036,7 @@
   const VISIT_KEY = "stelnote_visit_counted";
 
   function countHit(type) {
-    const token = readToken();
-    if (token) return; // 주인의 방문은 세지 않는다(서버도 한 번 더 거른다).
+    if (isOwnerDevice()) return; // 주인 기기의 방문·로그인은 세지 않는다(서버도 한 번 더 거른다).
     try {
       fetch(STATS_HIT, {
         method: "POST",
@@ -1086,6 +1099,7 @@
         if (typeof s.adminToken === "string" && s.adminToken) {
           saved.adminToken = s.adminToken;
           saveToken(s.adminToken);
+          markOwnerDevice();
         }
         saveUser(saved);
         authPending = false;
@@ -1209,6 +1223,8 @@
   window.STELNOTE.liveUptime = { of: liveElapsed, label: uptimeLabel, stamp: stampUptime };
   window.STELNOTE.getUser = readUser;
   window.STELNOTE.getToken = readToken;
+  window.STELNOTE.markOwnerDevice = markOwnerDevice;
+  window.STELNOTE.isOwnerDevice = isOwnerDevice;
   window.STELNOTE.setToken = saveToken;
   window.STELNOTE.authHeaders = authHeaders;
   window.STELNOTE.relogin = relogin;
