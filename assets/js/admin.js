@@ -8,6 +8,7 @@
   "use strict";
 
   const API = "https://stelnote-auth.stelnote.workers.dev";
+  const SITE_BASE = "https://panda-lror7l.github.io/stellive-portal/";
   const NAV_ORDER = ["dday", "links", "members", "timeline", "live", "records", "song", "updates"];
   const NAV_DEFAULT = {
     dday: "D-DAY",
@@ -37,9 +38,11 @@
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
 
   const emptyNav = () => Object.assign({}, NAV_DEFAULT);
-  let site = { nav: emptyNav(), recordsTitle: NAV_DEFAULT.records, noticeEnabled: false, noticeText: "", noticeSource: "admin", noticeUpdatedAt: "", noticeFromNotion: false, noticeBlockEditedAt: "", noticeStartAt: "", noticeEndAt: "", noticeState: "", noticeNextChangeAt: "", maintenanceEnabled: false, maintenanceMessage: "" };
+  let site = { nav: emptyNav(), recordsTitle: NAV_DEFAULT.records, noticeEnabled: false, noticeText: "", noticeSource: "admin", noticeUpdatedAt: "", noticeFromNotion: false, noticeBlockEditedAt: "", noticeStartAt: "", noticeEndAt: "", noticeLink: "", noticeState: "", noticeNextChangeAt: "", changeLog: [], maintenanceEnabled: false, maintenanceMessage: "" };
   // 패널 입력칸은 서버(KV)에 저장된 원본을 따로 들고 있는다(예약 대기·만료여도 문구가 보이게).
-  let formNotice = { enabled: false, text: "", startAt: "", endAt: "" };
+  let formNotice = { enabled: false, text: "", startAt: "", endAt: "", link: "" };
+  let lastStats = null;
+  let formBaseline = null;
   let adminBtn = null;
   // 관리자로 확인됐는지 — null 이면 아직 모름, true/false 는 서버 확인 결과
   let adminVerified = null;
@@ -73,6 +76,8 @@
       if (typeof next.noticeBlockEditedAt === "string") site.noticeBlockEditedAt = next.noticeBlockEditedAt;
       if (typeof next.noticeStartAt === "string") site.noticeStartAt = next.noticeStartAt;
       if (typeof next.noticeEndAt === "string") site.noticeEndAt = next.noticeEndAt;
+      if (typeof next.noticeLink === "string") site.noticeLink = next.noticeLink;
+      if (Array.isArray(next.changeLog)) site.changeLog = next.changeLog.slice(0, 3);
       if (typeof next.noticeState === "string") site.noticeState = next.noticeState;
       else if (next && typeof next === "object") site.noticeState = noticeStateOf(site.noticeEnabled, site.noticeText, site.noticeStartAt, site.noticeEndAt);
       if (typeof next.noticeNextChangeAt === "string") site.noticeNextChangeAt = next.noticeNextChangeAt;
@@ -199,6 +204,14 @@
     noticeTimer = setTimeout(() => { loadSite().then(scheduleNoticeTick); }, delay);
   }
 
+  // 사이트 안 경로(/live.html)는 스텔 노트 주소에 이어 붙인다.
+  function noticeHref(link) {
+    const s = String(link || "").trim();
+    if (!s) return "";
+    if (s.charAt(0) === "/") return SITE_BASE + s.slice(1);
+    return s;
+  }
+
   function applyNotice() {
     const text = String(site.noticeText || "").trim();
     const state = site.noticeState || noticeStateOf(site.noticeEnabled, text, site.noticeStartAt, site.noticeEndAt);
@@ -217,11 +230,31 @@
       bar.className = "notice";
       bar.innerHTML =
         '<span class="notice__dot" aria-hidden="true"></span>' +
-        '<p class="notice__text"></p>';
+        '<p class="notice__text"></p>' +
+        '<span class="notice__more" hidden aria-hidden="true">바로가기 ›</span>';
       document.body.insertBefore(bar, document.body.firstChild);
     }
     $(".notice__text", bar).textContent = text;
     bar.title = text;
+    const href = noticeHref(site.noticeLink);
+    const more = $(".notice__more", bar);
+    if (href) {
+      bar.classList.add("notice--link");
+      bar.setAttribute("role", "link");
+      bar.tabIndex = 0;
+      bar.onclick = () => { location.href = href; };
+      bar.onkeydown = (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); location.href = href; }
+      };
+      if (more) more.hidden = false;
+    } else {
+      bar.classList.remove("notice--link");
+      bar.removeAttribute("role");
+      bar.removeAttribute("tabindex");
+      bar.onclick = null;
+      bar.onkeydown = null;
+      if (more) more.hidden = true;
+    }
     docEl.classList.add("has-notice");
   }
 
@@ -348,6 +381,7 @@
           adminVerified = true;
           writeVerified(token, out.data && out.data.expiresAt);
           setAdmin(true);
+          renderSession();
         } else if (out.status === 401) {
           adminVerified = false;
           clearVerified();
@@ -431,6 +465,7 @@
             "</div>" +
             '<div class="astat-foot">' +
               '<small class="admin-note" id="statNote">숫자만 익명으로 세요. 누가·어디서 왔는지는 저장하지 않아요.</small>' +
+              '<button class="astat-refresh" type="button" id="statCopy">통계 텍스트 복사</button>' +
               '<button class="astat-refresh" type="button" id="statRefresh">새로고침</button>' +
             "</div>" +
           "</fieldset>" +
@@ -449,6 +484,20 @@
               '<label class="admin-check"><input id="adminNoticeOn" type="checkbox"><span>상단에 한 줄 공지 보여 주기</span></label>' +
               '<textarea id="adminNoticeText" rows="2" maxlength="' + MAX_NOTICE + '" placeholder="예) 12월 5일 생일 카운트다운 업데이트 예정!"></textarea>' +
               '<small class="admin-count"><b id="adminNoticeCount">0</b> / ' + MAX_NOTICE + "자</small>" +
+            "</div>" +
+            '<div class="admin-field">' +
+              '<label for="adminNoticeLink">공지 클릭 이동 링크 (선택)</label>' +
+              '<input id="adminNoticeLink" type="text" maxlength="300" autocomplete="off" spellcheck="false" placeholder="/live.html 또는 https://...">' +
+              '<small class="admin-note">사이트 안 페이지는 <b>/live.html</b>처럼, 바깥 주소는 <b>https://</b>로 시작해요. 비우면 눌러도 이동하지 않아요.</small>' +
+            "</div>" +
+            '<div class="notice-preview" id="noticePreviewBox">' +
+              '<div class="notice-preview__head"><span>사이트 상단 미리보기</span><span class="notice-preview__state" id="noticePreviewState"></span></div>' +
+              '<div class="notice notice--preview" id="noticePreview">' +
+                '<span class="notice__dot" aria-hidden="true"></span>' +
+                '<p class="notice__text" id="noticePreviewText"></p>' +
+                '<span class="notice__more" id="noticePreviewMore" hidden aria-hidden="true">바로가기 ›</span>' +
+              "</div>" +
+              '<small class="notice-preview__link" id="noticePreviewLink"></small>' +
             "</div>" +
             '<div class="notice-sched">' +
               '<div class="notice-sched__head">' +
@@ -499,7 +548,12 @@
             "</div>" +
             '<p class="sys-note" id="sysNote"></p>' +
           "</fieldset>" +
+          '<fieldset class="admin-set"><legend>최근 변경</legend>' +
+            '<ul class="admin-changes" id="recentChanges"></ul>' +
+            '<small class="admin-note">관리자 패널에서 저장한 마지막 3건이에요.</small>' +
+          "</fieldset>" +
           '<p class="admin-msg" id="adminMsg" role="status" aria-live="polite"></p>' +
+          '<p class="admin-summary" id="adminChangeSummary">변경 없음</p>' +
           '<div class="admin-actions">' +
             '<button class="admin-save" type="submit">저장</button>' +
             '<button class="admin-reset" type="button" id="adminReset">전체 기본값으로</button>' +
@@ -508,6 +562,7 @@
           '<div class="admin-danger">' +
             '<button class="admin-revoke" type="button" id="adminRevoke">모든 기기 관리자 로그아웃</button>' +
             '<small class="admin-note">이 기기를 포함해 지금까지 발급한 관리자 권한을 모두 끊어요. 다시 쓰려면 치지직 로그인이 필요해요.</small>' +
+            '<small class="admin-session" id="adminSession"></small>' +
           "</div>" +
         "</form>" +
       "</div>";
@@ -539,6 +594,7 @@
         noticeSource: $("#adminNoticeNotion", wrap).checked ? "notion" : "admin",
         noticeStartAt: isFinite(s) ? new Date(s + 9 * 3600 * 1000).toISOString().slice(0, 19) + "+09:00" : "",
         noticeEndAt: isFinite(t) ? new Date(t + 9 * 3600 * 1000).toISOString().slice(0, 19) + "+09:00" : "",
+        noticeLink: $("#adminNoticeLink", wrap).value.trim(),
         maintenanceEnabled: $("#adminMaintOn", wrap).checked,
         maintenanceMessage: $("#adminMaintMsg", wrap).value,
       });
@@ -575,7 +631,15 @@
       });
     }
     $("#statRefresh", wrap).addEventListener("click", loadStats);
+    $("#statCopy", wrap).addEventListener("click", copyStats);
     $("#sysRefresh", wrap).addEventListener("click", loadSystemStatus);
+    const linkInput = $("#adminNoticeLink", wrap);
+    if (linkInput) {
+      linkInput.addEventListener("input", () => { paintNoticePreview(); refreshChangeSummary(); });
+      linkInput.addEventListener("change", () => { paintNoticePreview(); refreshChangeSummary(); });
+    }
+    $("#adminForm", wrap).addEventListener("input", () => { paintNoticePreview(); refreshChangeSummary(); });
+    $("#adminForm", wrap).addEventListener("change", () => { paintNoticePreview(); refreshChangeSummary(); });
     const pullBtn = $("#adminNoticePull", wrap);
     if (pullBtn) pullBtn.addEventListener("click", pullNotionNotice);
     const hookBtn = $("#sysWebhook", wrap);
@@ -614,6 +678,8 @@
       });
     }
     modal = wrap;
+    paintNoticePreview();
+    renderSession();
   }
 
   /* ---------------- 접속 통계 ---------------- */
@@ -662,6 +728,15 @@
           const el = $('[data-stat="' + key + '"]', modal);
           if (el) el.textContent = fmtCount(d[key]);
         });
+        lastStats = {
+          date: d.date || "",
+          at: Date.now(),
+          todayVisits: fmtCount(d.todayVisits),
+          totalVisits: fmtCount(d.totalVisits),
+          todayLogins: fmtCount(d.todayLogins),
+          totalLogins: fmtCount(d.totalLogins),
+          errors: fmtCount(d.errors24h)
+        };
         setStatNote((d.date ? d.date + " 기준 · " : "") + "누가 왔는지는 저장하지 않아요.");
       })
       .catch(() => {
@@ -670,6 +745,43 @@
       .then(() => {
         if (btn) btn.disabled = false;
       });
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
+    return new Promise((resolve, reject) => {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-1000px";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      ok ? resolve() : reject(new Error("copy_failed"));
+    });
+  }
+
+  // 지금 보이는 숫자를 그대로 글로 복사한다 — 기준 시각까지 함께.
+  function copyStats() {
+    if (!lastStats) {
+      setStatNote("통계를 먼저 불러와 주세요.", "error");
+      loadStats();
+      return;
+    }
+    const k = new Date(lastStats.at + 9 * 3600 * 1000);
+    const stamp = k.getUTCFullYear() + "-" + String(k.getUTCMonth() + 1).padStart(2, "0") + "-" + String(k.getUTCDate()).padStart(2, "0") +
+      " " + String(k.getUTCHours()).padStart(2, "0") + ":" + String(k.getUTCMinutes()).padStart(2, "0") + " KST";
+    const text = "스텔 노트 접속 통계\n" +
+      "기준: " + stamp + (lastStats.date ? " (" + lastStats.date + ")" : "") + "\n" +
+      "오늘 접속 " + lastStats.todayVisits + " · 누적 접속 " + lastStats.totalVisits + "\n" +
+      "오늘 로그인 " + lastStats.todayLogins + " · 누적 로그인 " + lastStats.totalLogins;
+    copyText(text)
+      .then(() => setStatNote("통계를 글로 복사했어요. 원하는 곳에 붙여 넣으세요.", "ok"))
+      .catch(() => setStatNote("복사하지 못했어요. 숫자를 직접 선택해 주세요.", "error"));
   }
 
   // 패널을 열 때 KV 에 저장된 원본 값을 받아 온다(예약 대기·만료여도 공지 문구가 보이게).
@@ -689,12 +801,17 @@
           enabled: !!cfg.noticeEnabled,
           text: cfg.noticeText || "",
           startAt: cfg.noticeStartAt || "",
-          endAt: cfg.noticeEndAt || ""
+          endAt: cfg.noticeEndAt || "",
+          link: cfg.noticeLink || ""
         };
+        if (typeof cfg.noticeLink === "string") site.noticeLink = cfg.noticeLink;
+        if (Array.isArray(cfg.changeLog)) site.changeLog = cfg.changeLog.slice(0, 3);
         if (typeof cfg.maintenanceEnabled === "boolean") site.maintenanceEnabled = cfg.maintenanceEnabled;
         if (typeof cfg.maintenanceMessage === "string") site.maintenanceMessage = cfg.maintenanceMessage;
         fillNoticeForm();
         fillMaintenanceForm();
+        renderChangeLog();
+        captureBaseline();
         return true;
       })
       .catch(() => false);
@@ -709,9 +826,11 @@
     });
     fillNoticeForm();
     fillMaintenanceForm();
+    renderChangeLog();
     $("#adminNoticeNotion", modal).checked = site.noticeSource === "notion";
     setNoticeSourceBadge(site.noticeFromNotion ? "notion" : "admin", site.noticeFromNotion ? site.noticeBlockEditedAt : site.noticeUpdatedAt);
     setMsg("");
+    captureBaseline();
   }
 
   // 공지 칸은 KV 에 저장된 원본(formNotice)으로 채운다 — 예약 대기·만료여도 문구가 보인다.
@@ -723,7 +842,9 @@
     $("#adminNoticeCount", modal).textContent = String((formNotice.text || "").length);
     $("#adminNoticeStart", modal).value = toKstInput(formNotice.startAt);
     $("#adminNoticeEnd", modal).value = toKstInput(formNotice.endAt);
+    $("#adminNoticeLink", modal).value = formNotice.link || "";
     paintNoticeState();
+    paintNoticePreview();
   }
 
   // 점검 중 칸 — 서버에 저장된 값 그대로 채운다.
@@ -776,6 +897,148 @@
     if (time) {
       time.textContent = updatedAt ? "마지막 변경 " + String(updatedAt).slice(0, 16).replace("T", " ") : "";
     }
+  }
+
+  /* ---------------- 공지 미리보기 · 변경 요약 ---------------- */
+
+  // 실제 사이트 상단 배너와 같은 모양으로 입력 중인 문구를 보여 준다.
+  function paintNoticePreview() {
+    if (!modal) return;
+    const textEl = $("#noticePreviewText", modal);
+    if (!textEl) return;
+    const text = $("#adminNoticeText", modal).value.trim();
+    const link = $("#adminNoticeLink", modal).value.trim();
+    textEl.textContent = text || "공지 문구를 입력하면 여기에 보여요.";
+    textEl.classList.toggle("is-empty", !text);
+    const more = $("#noticePreviewMore", modal);
+    if (more) more.hidden = !link;
+    $("#noticePreview", modal).classList.toggle("notice--link", !!link);
+    const when = $("#noticePreviewLink", modal);
+    if (when) {
+      when.textContent = link
+        ? "누르면 " + (link.charAt(0) === "/" ? SITE_BASE + link.slice(1) : link) + " 로 이동해요"
+        : "링크를 넣으면 배너를 눌러 이동할 수 있어요";
+    }
+    const st = noticeStateOf(
+      $("#adminNoticeOn", modal).checked,
+      $("#adminNoticeText", modal).value,
+      $("#adminNoticeStart", modal).value,
+      $("#adminNoticeEnd", modal).value
+    );
+    const badge = $("#noticePreviewState", modal);
+    if (badge) {
+      badge.textContent = NOTICE_STATE_TEXT[st] || "";
+      badge.className = "notice-preview__state is-" + st;
+    }
+  }
+
+  // 지금 양식의 값 — 저장 전 변경 요약과 비교하는 데 쓴다.
+  function formState() {
+    const nav = {};
+    if (modal) {
+      $$("[data-nav]", modal).forEach((input) => {
+        nav[input.getAttribute("data-nav")] = input.value.trim();
+      });
+    }
+    return {
+      nav: nav,
+      noticeEnabled: !!(modal && $("#adminNoticeOn", modal).checked),
+      noticeText: modal ? $("#adminNoticeText", modal).value.trim() : "",
+      noticeLink: modal ? $("#adminNoticeLink", modal).value.trim() : "",
+      noticeSource: modal && $("#adminNoticeNotion", modal).checked ? "notion" : "admin",
+      noticeStart: modal ? $("#adminNoticeStart", modal).value : "",
+      noticeEnd: modal ? $("#adminNoticeEnd", modal).value : "",
+      maintOn: !!(modal && $("#adminMaintOn", modal).checked),
+      maintMsg: modal ? $("#adminMaintMsg", modal).value.trim() : ""
+    };
+  }
+
+  function captureBaseline() {
+    formBaseline = formState();
+    refreshChangeSummary();
+  }
+
+  function refreshChangeSummary() {
+    if (!modal) return;
+    const el = $("#adminChangeSummary", modal);
+    if (!el) return;
+    if (!formBaseline) { el.textContent = ""; el.className = "admin-summary"; return; }
+    const now = formState();
+    const base = formBaseline;
+    const diff = [];
+    NAV_ORDER.forEach((k) => {
+      if ((now.nav[k] || "") !== ((base.nav || {})[k] || "")) diff.push((NAV_FIELD[k].label || k).replace(/ 칸$/, "") + " 이름");
+    });
+    if (now.noticeEnabled !== base.noticeEnabled) diff.push("공지 표시");
+    if (now.noticeText !== base.noticeText) diff.push("한 줄 공지");
+    if (now.noticeLink !== base.noticeLink) diff.push("공지 링크");
+    if (now.noticeSource !== base.noticeSource) diff.push("공지 출처");
+    if (now.noticeStart !== base.noticeStart || now.noticeEnd !== base.noticeEnd) diff.push("공지 기간");
+    if (now.maintOn !== base.maintOn) diff.push("점검 중");
+    if (now.maintMsg !== base.maintMsg) diff.push("점검 문구");
+    if (!diff.length) {
+      el.textContent = "변경 없음";
+      el.className = "admin-summary";
+      return;
+    }
+    el.textContent = "변경됨: " + diff.join(" · ");
+    el.className = "admin-summary is-changed";
+  }
+
+  // 최근 변경 3줄 — 저장할 때마다 서버가 남긴 기록.
+  function changeTime(at) {
+    const t = Date.parse(at || "");
+    if (!isFinite(t)) return String(at || "").slice(5, 16).replace("T", " ");
+    const k = new Date(t + 9 * 3600 * 1000);
+    return String(k.getUTCMonth() + 1).padStart(2, "0") + "." + String(k.getUTCDate()).padStart(2, "0") +
+      " " + String(k.getUTCHours()).padStart(2, "0") + ":" + String(k.getUTCMinutes()).padStart(2, "0");
+  }
+
+  function renderChangeLog() {
+    if (!modal) return;
+    const ul = $("#recentChanges", modal);
+    if (!ul) return;
+    const rows = (site.changeLog || []).filter((r) => r && r.summary);
+    if (!rows.length) {
+      ul.innerHTML = '<li class="is-empty">아직 기록이 없어요.</li>';
+      return;
+    }
+    ul.innerHTML = rows.map((r) =>
+      '<li><time>' + escapeText(changeTime(r.at)) + "</time><span>" + escapeText(r.summary) + "</span></li>"
+    ).join("");
+  }
+
+  /* ---------------- 관리자 로그인 남은 기간 ------------- */
+
+  function tokenExpiry(token) {
+    try {
+      const part = String(token || "").split(".")[0];
+      if (!part) return NaN;
+      const s = part.replace(/-/g, "+").replace(/_/g, "/");
+      const json = JSON.parse(atob(s + "===".slice((s.length + 3) % 4)));
+      return json && typeof json.exp === "number" ? json.exp * 1000 : NaN;
+    } catch (e) {
+      return NaN;
+    }
+  }
+
+  function renderSession() {
+    if (!modal) return;
+    const el = $("#adminSession", modal);
+    if (!el) return;
+    const token = adminToken();
+    const until = tokenExpiry(token);
+    if (!token || !isFinite(until)) { el.textContent = ""; return; }
+    const left = until - Date.now();
+    if (left <= 0) { el.textContent = "관리자 로그인 남은 기간: 만료됨 — 치지직으로 다시 로그인해 주세요."; return; }
+    const days = Math.floor(left / 86400000);
+    const hours = Math.floor((left % 86400000) / 3600000);
+    const mins = Math.floor((left % 3600000) / 60000);
+    const span = days > 0 ? days + "일 " + hours + "시간" : hours > 0 ? hours + "시간 " + mins + "분" : Math.max(1, mins) + "분";
+    const k = new Date(until + 9 * 3600 * 1000);
+    const stamp = k.getUTCFullYear() + "." + String(k.getUTCMonth() + 1).padStart(2, "0") + "." + String(k.getUTCDate()).padStart(2, "0") +
+      " " + String(k.getUTCHours()).padStart(2, "0") + ":" + String(k.getUTCMinutes()).padStart(2, "0");
+    el.textContent = "관리자 로그인 남은 기간: 약 " + span + " (" + stamp + "까지)";
   }
 
   // 노션 가이드의 '📢 사이트 공지' 콜아웃을 지금 읽어 온다. 읽은 문구는 아래 입력칸에 바로 넣어 준다.
@@ -841,6 +1104,36 @@
     return sysBadge("off", "실패");
   }
 
+  // 최근 24시간 오류 건수 — 시스템 상태 맨 위에 한 줄로 보여 준다(0건 포함).
+  function loadErrorRow(token) {
+    fetch(API + "/api/admin/status", {
+      headers: { Authorization: "Bearer " + token },
+      cache: "no-store",
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((d) => {
+        if (!modal || !d || !d.ok) return;
+        const grid = $("#sysGrid", modal);
+        if (!grid) return;
+        const e = d.errors || {};
+        const n = Number(e.last24h) || 0;
+        const last = e.lastAt
+          ? agoText(Math.max(0, Math.round((Date.now() - Date.parse(e.lastAt)) / 60000)))
+          : "없음";
+        const row = document.createElement("div");
+        row.className = "sysrow sysrow--errors";
+        row.innerHTML =
+          '<span class="sysrow__name">최근 오류<small>' +
+            escapeText("최근 24시간 · 마지막 " + last) +
+          "</small></span>" +
+          (n === 0 ? sysBadge("ok", "0건") : sysBadge("off", n + "건"));
+        const old = $(".sysrow--errors", grid);
+        if (old) old.remove();
+        grid.insertBefore(row, grid.firstChild);
+      })
+      .catch(() => {});
+  }
+
   function loadSystemStatus() {
     if (!modal) return;
     const token = adminToken();
@@ -850,6 +1143,7 @@
     if (!token) { if (grid) grid.innerHTML = ""; if (note) note.textContent = "치지직 로그인이 필요해요."; return; }
     if (btn) btn.disabled = true;
     if (note) note.textContent = "상태를 확인하는 중…";
+    loadErrorRow(token);
     fetch(API + "/api/admin/system-status", {
       headers: { Authorization: "Bearer " + token },
       cache: "no-store",
@@ -950,6 +1244,7 @@
     loadAdminConfig();
     loadStats();
     loadSystemStatus();
+    renderSession();
     modal.hidden = false;
     document.body.classList.add("admin-open");
     if (adminBtn) adminBtn.setAttribute("aria-expanded", "true");
@@ -1042,9 +1337,11 @@
           enabled: !!saved.noticeEnabled,
           text: saved.noticeText || "",
           startAt: saved.noticeStartAt || "",
-          endAt: saved.noticeEndAt || ""
+          endAt: saved.noticeEndAt || "",
+          link: saved.noticeLink || ""
         };
         fillForm();
+        captureBaseline();
         setBusy(false);
         setMsg(body && body.reset === true ? "전체 기본값으로 되돌렸어요." : "저장했어요.", "ok");      })
       .catch(() => {
