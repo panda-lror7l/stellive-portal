@@ -15,6 +15,7 @@
   const stamp = $("#liveStamp");
   const errBox = $("#liveError");
   const btn = $("#liveRefresh");
+  const autoEl = $("#liveAuto");
   const schedWrap = $("#schedWrap");
   const schedView = $("#schedView");
   const weekView = $("#weekView");
@@ -718,6 +719,16 @@
   document.addEventListener("stelnote:livelog", () => renderToday(lastLive || {}));
 
   /* ---------------- 그리기 ---------------- */
+  function paintTitle(live) {
+    const lang = langOf();
+    const base = lang === "en" ? "Live · StelNote" : lang === "ja" ? "ライブ · StelNote" : "라이브 · StelNote";
+    document.title = (live && live.length)
+      ? (lang === "en" ? live.length + " live now · "
+        : lang === "ja" ? "🔴 " + live.length + "人が配信中 · "
+        : "🔴 " + live.length + "명 방송 중 · ") + base
+      : base;
+  }
+
   function render(data) {
     const live = (data && data.live) || [];
     renderLive(live);
@@ -730,12 +741,14 @@
         ? "마지막 확인 " + String(data.checkedAt).slice(11, 16) + " (KST)"
         : "";
     }
-    document.title = (live.length ? "🔴 " + live.length + "명 방송 중 · " : "") + "라이브 · StelNote";
+    paintTitle(live);
     paintUptimes();
   }
 
   function setBusy(on) {
     if (btn) btn.classList.toggle("is-busy", !!on);
+    busy = !!on;
+    paintAuto();
   }
 
   function refresh() {
@@ -760,14 +773,36 @@
   }
 
   if (btn) {
-    btn.innerHTML = REFRESH + "새로고침";
+    btn.innerHTML = REFRESH + T("지금 새로고침");
     btn.addEventListener("click", refresh);
     btn.removeAttribute("aria-busy");
   }
 
   // 탭으로 돌아왔을 때, 또는 보이는 동안 1분이 지났으면 새로 받는다(숨긴 탭에서는 쉼).
   let last = Date.now();
-  document.addEventListener("stelnote:live", () => { last = Date.now(); });
+
+  /* ---------------- 자동 갱신 카운트다운 ----------------
+     아래 자동 새로고침(45초 간격)이 다음에 도는 시각을 그대로 보여 준다. */
+  let busy = false;
+  const AUTO_MS = 45000;
+  function paintAuto() {
+    if (!autoEl) return;
+    const lang = langOf();
+    if (busy) {
+      autoEl.textContent = lang === "en" ? "Refreshing…" : lang === "ja" ? "更新中…" : "갱신 중…";
+      autoEl.classList.add("is-busy");
+      return;
+    }
+    autoEl.classList.remove("is-busy");
+    const left = Math.max(0, Math.ceil((last + AUTO_MS - Date.now()) / 1000));
+    autoEl.textContent = lang === "en" ? "Auto refresh in " + left + "s"
+      : lang === "ja" ? left + "秒後に自動更新"
+      : left + "초 후 자동 갱신";
+  }
+  paintAuto();
+  setInterval(() => { if (!document.hidden) paintAuto(); }, 1000);
+
+  document.addEventListener("stelnote:live", () => { last = Date.now(); paintAuto(); });
   setInterval(() => {
     if (document.hidden) return;
     if (Date.now() - last < 45000) return;
@@ -874,6 +909,9 @@
     if (weekCache) renderWeek(weekCache.data);
     renderToday(lastLive || {});
     paintUptimes();
+    if (lastLive) paintTitle(lastLive.live || []);
+    paintAuto();
+    if (btn) btn.innerHTML = REFRESH + T("지금 새로고침");
   });
   paintAlert();
 })();

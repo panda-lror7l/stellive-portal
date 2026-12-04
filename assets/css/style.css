@@ -1990,3 +1990,127 @@ body.is-maint{overflow:hidden}
   background:var(--surface);color:var(--text-2);font-size:11px;font-weight:700;cursor:pointer;
   transition:color .2s,border-color .2s,background .2s}
 .notice-tpl__btn:hover{color:var(--text);border-color:var(--accent);background:var(--surface-2)}
+
+/* =========================================================
+   v1.7.6 — 라이트 테마 대비 · 오프라인 · 하단 퀵 메뉴 ·
+   뱃지 힌트 · 기록 필터 · 모달 상징색 · 자동 갱신 카운트다운
+   ========================================================= */
+
+/* ---------- 라이트 테마 가독성 다듬기 ---------- */
+[data-theme="light"]{
+  --text-2:#3c4468;
+  --text-3:#575f84;
+  --line:rgba(20,24,60,.12);
+  --line-strong:rgba(20,24,60,.22);
+}
+[data-theme="light"] .mcard{border-color:rgba(20,24,60,.13);box-shadow:0 14px 30px -28px rgba(40,40,90,.4)}
+[data-theme="light"] .mcard:hover{box-shadow:0 26px 50px -30px rgba(40,40,90,.45)}
+[data-theme="light"] .rec-card,
+[data-theme="light"] .rec-stat,
+[data-theme="light"] .badge,
+[data-theme="light"] .chip,
+[data-theme="light"] .unit{border-color:rgba(20,24,60,.13)}
+[data-theme="light"] .linkcard{border-color:rgba(20,24,60,.12);box-shadow:0 12px 28px -26px rgba(40,40,90,.45)}
+[data-theme="light"] .sched__item{border-color:rgba(20,24,60,.1)}
+[data-theme="light"] .rec-card.is-off{background:rgba(255,255,255,.55)}
+[data-theme="light"] .badge:not(.badge--on) .badge__name{color:var(--text-2)}
+[data-theme="light"] .badge:not(.badge--on) .badge__meta{color:var(--text-3)}
+
+/* ---------- 멤버 도감 안내 카드 (설립자 · 졸업자) ---------- */
+.membernote{margin-top:30px;padding:16px 18px;border-radius:16px;border:1px dashed var(--line-strong);
+  background:var(--surface);display:grid;gap:9px}
+.membernote__row{display:flex;align-items:flex-start;gap:10px;font-size:12.5px;line-height:1.7;color:var(--text-2)}
+.membernote__row b{color:var(--text);font-weight:800}
+.membernote__tag{flex:none;display:inline-flex;align-items:center;height:22px;margin-top:1px;padding:0 9px;
+  border-radius:999px;font-size:10.5px;font-weight:800;letter-spacing:.04em;color:var(--text-2);
+  border:1px solid var(--line-strong);background:var(--surface-2)}
+.membernote__tag--grad{color:var(--text-3)}
+.membernote__src{margin-top:2px;font-size:11px;color:var(--text-3);line-height:1.7}
+
+/* ---------- D-3 이내 생일·기념일 강조 ---------- */
+.mcard.is-soon{border-color:color-mix(in srgb,var(--c) 48%,var(--line-strong))}
+.mcard.is-soon::before{opacity:.42}
+.mcard.is-soon .mcard__dday{background:color-mix(in srgb,var(--c) 26%,transparent);
+  animation:soonPulse 2.2s ease-in-out infinite}
+@keyframes soonPulse{
+  0%,100%{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 45%,transparent)}
+  50%{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 78%,transparent)}
+}
+.upcoming li.is-soon{border-color:color-mix(in srgb,var(--c) 45%,var(--line-strong));
+  background:color-mix(in srgb,var(--c) 9%,transparent)}
+.upcoming li.is-soon .u-dot{box-shadow:0 0 12px var(--c)}
+[data-theme="light"] .upcoming li.is-soon{background:color-mix(in srgb,var(--c) 12%,#fff)}
+
+/* ---------- 프로필 창 상징색 물들기 · 오시마크 ---------- */
+.modal__panel{border-color:color-mix(in srgb,var(--c,var(--p2)) 24%,var(--line-strong))}
+.modal__accent{position:absolute;top:0;left:0;right:0;height:4px;z-index:2;border-radius:26px 26px 0 0;
+  background:linear-gradient(90deg,var(--c,var(--p2)),color-mix(in srgb,var(--c,var(--p2)) 35%,transparent));
+  opacity:.9;pointer-events:none}
+.modal__hero{background:
+  radial-gradient(120% 140% at 10% 0%,color-mix(in srgb,var(--c) 44%,transparent),transparent 62%),
+  linear-gradient(180deg,color-mix(in srgb,var(--c,var(--p2)) 10%,transparent),transparent)}
+.modal__mark{display:inline-block;margin-left:9px;font-size:15px;line-height:1;vertical-align:-2px;
+  filter:drop-shadow(0 2px 6px rgba(0,0,0,.3))}
+.modal__mark[hidden]{display:none}
+@media (max-width:620px){
+  .modal__accent{border-radius:22px 22px 0 0}
+}
+
+/* ---------- 뱃지 해금 조건 힌트 ---------- */
+.badge:not(.badge--on) .badge__name{padding-right:36px}
+.badge__q{position:absolute;right:27px;top:8px;z-index:2;display:grid;place-items:center;width:19px;height:19px;
+  border-radius:50%;border:1px solid var(--line-strong);background:var(--surface-2);color:var(--text-3);
+  font-size:10.5px;line-height:1;cursor:pointer;transition:color .16s,border-color .16s,background .16s}
+.badge__q:hover{color:var(--text);border-color:var(--accent);background:var(--surface-3)}
+.badge__q[aria-expanded="true"]{color:var(--text);border-color:var(--accent)}
+.badge__tip{position:absolute;left:8px;right:8px;bottom:8px;z-index:3;padding:7px 9px;border-radius:10px;
+  font-size:10.5px;font-weight:600;line-height:1.45;color:#fff;text-align:left;
+  background:rgba(10,13,26,.94);border:1px solid rgba(255,255,255,.16);
+  box-shadow:0 14px 30px -16px rgba(0,0,0,.8);
+  opacity:0;transform:translateY(4px);pointer-events:none;transition:opacity .18s,transform .18s}
+.badge:hover .badge__tip,
+.badge:focus-within .badge__tip,
+.badge.is-open .badge__tip{opacity:1;transform:none}
+
+/* ---------- 기록: 필터 · 빈 목록 ---------- */
+.rec-filters{margin:24px 0 -8px}
+.rec-filters[hidden]{display:none}
+.rec-grid__none{grid-column:1/-1;padding:26px;text-align:center;font-size:13px;color:var(--text-3)}
+
+/* ---------- 라이브: 자동 갱신 카운트다운 ---------- */
+.live-auto{display:inline-flex;align-items:center;height:37px;padding:0 13px;border-radius:999px;
+  border:1px solid var(--line);background:var(--surface);white-space:nowrap;
+  font-family:var(--mono);font-size:11px;font-weight:700;color:var(--text-3);
+  transition:color .2s,border-color .2s}
+.live-auto.is-busy{color:var(--p1);border-color:color-mix(in srgb,var(--p1) 40%,transparent)}
+[data-theme="light"] .live-auto.is-busy{color:var(--p2)}
+@media (max-width:620px){
+  .live-auto{height:34px;font-size:10.5px;padding:0 10px}
+}
+
+/* ---------- 모바일 하단 퀵 메뉴 ---------- */
+.qnav{display:none;position:fixed;left:0;right:0;bottom:0;z-index:140;
+  padding-bottom:env(safe-area-inset-bottom);
+  background:color-mix(in srgb,var(--bg) 88%,transparent);
+  border-top:1px solid var(--line);
+  backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%)}
+.qnav__inner{display:flex;max-width:520px;margin-inline:auto}
+.qnav__item{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:9px 2px 8px;color:var(--text-3);font-size:10.5px;font-weight:700;letter-spacing:-.01em;
+  text-decoration:none;-webkit-tap-highlight-color:transparent;transition:color .18s}
+.qnav__item span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qnav__item svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;
+  stroke-linecap:round;stroke-linejoin:round}
+.qnav__item:hover{color:var(--text)}
+.qnav__item.is-here{color:var(--p1)}
+[data-theme="light"] .qnav__item.is-here{color:var(--p2)}
+.qnav__item.is-here svg{stroke-width:2.2}
+@media (max-width:720px){
+  .qnav{display:block}
+  body{padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+  .toast{bottom:calc(72px + env(safe-area-inset-bottom))}
+  /* 미니 플레이어는 하단 메뉴 위로 떠서 서로 겹치지 않게 */
+  .mini{bottom:calc(72px + env(safe-area-inset-bottom))}
+  html.is-mini:not(.song-in-view) body{padding-bottom:calc(136px + env(safe-area-inset-bottom))}
+  html.is-mini .toast{bottom:calc(140px + env(safe-area-inset-bottom))}
+}

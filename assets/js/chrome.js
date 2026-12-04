@@ -642,6 +642,16 @@
     return (site && site.recordsTitle) || RECORD_TITLE_FALLBACK;
   }
 
+  // 기록 페이지 탭 제목: 언어에 맞춰 뒤에 붙는 설명도 같이 바꾼다.
+  function recordsDocTitle(title) {
+    const i18n = window.STELNOTE && window.STELNOTE.i18n;
+    const lang = i18n && typeof i18n.lang === "function" ? i18n.lang() : "ko";
+    const suffix = lang === "en" ? " — StelLive follow & subscription log"
+      : lang === "ja" ? " — STELLIVEフォロー・購読の記録"
+      : " — 스텔라이브 팔로우·구독 기록";
+    return navText(title) + " · StelNote" + suffix;
+  }
+
   // 상단 내비게이션 8개 이름을 서버 설정값으로 갈아 끼운다. 라이브 칸의 ON AIR 배지는 그대로 둔다.
   function applyNavLabels(custom) {
     const labels = navLabels(custom);
@@ -673,14 +683,14 @@
     $$("[data-records-title]").forEach((el) => { el.textContent = title; });
     $$("[data-records-nav]").forEach((a) => { a.textContent = title; });
     if (root.hasAttribute("data-records-page")) {
-      document.title = title + " · StelNote — 스텔라이브 팔로우·구독 기록";
+      document.title = recordsDocTitle(title);
     }
   }
 
   $$("[data-records-nav]").forEach((a) => { a.textContent = recordsTitle(); });
   $$("[data-records-title]").forEach((el) => { el.textContent = recordsTitle(); });
   if (root.hasAttribute("data-records-page")) {
-    document.title = recordsTitle() + " · StelNote — 스텔라이브 팔로우·구독 기록";
+    document.title = recordsDocTitle(recordsTitle());
   }
 
   /* ---------------- chzzk login ---------------- */
@@ -1344,6 +1354,7 @@
     $$("[data-records-nav]").forEach((a) => {
       if (!siteNavLabels || !siteNavLabels.records) a.textContent = navText(recordsTitle());
     });
+    if (root.hasAttribute("data-records-page")) document.title = recordsDocTitle(recordsTitle());
   });
 
   /* ---------------- nav · progress · section spy ---------------- */

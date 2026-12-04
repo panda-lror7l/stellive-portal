@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>오프라인 · StelNote</title>
+<meta name="robots" content="noindex">
+<style>
+  :root{color-scheme:dark}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{min-height:100svh;display:flex;align-items:center;justify-content:center;padding:24px;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    background:radial-gradient(120% 90% at 20% 0%,#121838 0%,#080b1a 46%,#05060f 100%);
+    color:#eef1ff;text-align:center}
+  .box{max-width:420px;display:flex;flex-direction:column;align-items:center;gap:16px}
+  .mark{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;
+    border:1px solid rgba(255,255,255,.18);
+    background:linear-gradient(140deg,rgba(169,229,255,.16),rgba(244,165,194,.16))}
+  .mark svg{width:30px;height:30px;fill:url(#g)}
+  h1{font-size:22px;font-weight:800;letter-spacing:-.02em}
+  p{font-size:14px;line-height:1.75;color:#a8b2d8}
+  button{margin-top:6px;padding:13px 30px;border-radius:999px;border:0;cursor:pointer;
+    font-size:14.5px;font-weight:800;color:#0a0b18;
+    background:linear-gradient(100deg,#a9e5ff,#ad97f3 55%,#f4a5c2);
+    box-shadow:0 16px 34px -16px rgba(173,151,243,.75)}
+  button:active{transform:translateY(1px)}
+  .hint{font-size:11.5px;color:#7782ab}
+  @media (prefers-color-scheme:light){
+    :root{color-scheme:light}
+    body{background:radial-gradient(120% 90% at 20% 0%,#ffffff 0%,#eef0fa 55%,#f6f7fc 100%);color:#151830}
+    p{color:#434b70}
+    .mark{border-color:rgba(20,24,60,.16);background:linear-gradient(140deg,rgba(24,136,176,.14),rgba(194,80,127,.14))}
+    .hint{color:#5f6789}
+  }
+</style>
+</head>
+<body>
+<main class="box">
+  <span class="mark" aria-hidden="true">
+    <svg viewBox="0 0 24 24"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a9e5ff"/><stop offset="0.5" stop-color="#ad97f3"/><stop offset="1" stop-color="#f4a5c2"/></linearGradient></defs><path d="M12 2.6l2.3 6.6 6.6 2.3-6.6 2.3L12 20.4l-2.3-6.6L3.1 11.5l6.6-2.3z"/></svg>
+  </span>
+  <h1>인터넷 연결을 확인해 주세요</h1>
+  <p>지금은 인터넷에 연결되어 있지 않아요.<br>연결이 돌아오면 다시 시도 버튼으로 스텔 노트로 돌아와요.</p>
+  <button id="retry" type="button">다시 시도</button>
+  <p class="hint">No connection · tap to retry</p>
+</main>
+<script>
+  document.getElementById("retry").addEventListener("click", function () { location.reload(); });
+  window.addEventListener("online", function () { location.reload(); });
+</script>
+</body>
+</html>

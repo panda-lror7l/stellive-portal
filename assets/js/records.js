@@ -19,6 +19,7 @@
     longNum: $("#recLongNum"),
     longName: $("#recLongName"),
     toolbar: $("#recToolbar"),
+    filters: $("#recFilters"),
     count: $("#recCount"),
     sort: $("#recSort"),
     grid: $("#recGrid"),
@@ -57,6 +58,10 @@
   }
   const num = (n) => Number(n || 0).toLocaleString("ko-KR");
   const fmtDate = (d) => String(d || "").replace(/-/g, ".");
+  const T = (text) => {
+    const i18n = window.STELNOTE && window.STELNOTE.i18n;
+    return i18n && typeof i18n.t === "function" ? i18n.t(text) : text;
+  };
 
   /* ---------------- 팔로우 기념일 ----------------
      팔로우한 날부터 오늘까지 일수(KST)로 100일 단위·1주년(365일)·2주년(730일)… 중
@@ -100,6 +105,7 @@
     if (el.bar) el.bar.hidden = which !== "ready";
     if (el.summary) el.summary.hidden = which !== "ready";
     if (el.toolbar) el.toolbar.hidden = which !== "ready";
+    if (el.filters) el.filters.hidden = which !== "ready";
     if (el.grid) el.grid.hidden = which !== "ready";
     if (el.loading) el.loading.hidden = which !== "loading";
     if (el.guest) el.guest.hidden = which !== "guest";
@@ -113,14 +119,14 @@
      이미 불러온 팔로우 일수·구독 개월 수만으로 계산한다(추가 요청 없음).
      가장 오래 팔로우한 멤버·가장 오래 구독한 멤버를 기준으로 다음 목표까지 남은 양을 보여 준다. */
   const BADGES = [
-    { id: "first", icon: "🌱", name: "첫 발걸음", kind: "follows", target: 1 },
-    { id: "ten", icon: "🌟", name: "스텔 컬렉터", kind: "follows", target: 10 },
-    { id: "d100", icon: "💯", name: "100일", kind: "days", target: 100 },
-    { id: "d200", icon: "🎉", name: "200일", kind: "days", target: 200 },
-    { id: "year", icon: "🎂", name: "1주년", kind: "days", target: 365 },
-    { id: "sub1", icon: "💜", name: "첫 구독", kind: "months", target: 1 },
-    { id: "sub3", icon: "💎", name: "3개월 구독", kind: "months", target: 3 },
-    { id: "sub6", icon: "👑", name: "6개월 단골", kind: "months", target: 6 }
+    { id: "first", icon: "🌱", name: "첫 발걸음", kind: "follows", target: 1, hint: "첫 팔로우로 바로 해금!" },
+    { id: "ten", icon: "🌟", name: "스텔 컬렉터", kind: "follows", target: 10, hint: "멤버 10명 팔로우 시 해금!" },
+    { id: "d100", icon: "💯", name: "100일", kind: "days", target: 100, hint: "멤버 100일 팔로우 시 해금!" },
+    { id: "d200", icon: "🎉", name: "200일", kind: "days", target: 200, hint: "멤버 200일 팔로우 시 해금!" },
+    { id: "year", icon: "🎂", name: "1주년", kind: "days", target: 365, hint: "멤버 365일(1년) 팔로우 시 해금!" },
+    { id: "sub1", icon: "💜", name: "첫 구독", kind: "months", target: 1, hint: "첫 구독으로 바로 해금!" },
+    { id: "sub3", icon: "💎", name: "3개월 구독", kind: "months", target: 3, hint: "멤버 3개월 구독 시 해금!" },
+    { id: "sub6", icon: "👑", name: "6개월 단골", kind: "months", target: 6, hint: "멤버 6개월 구독 시 해금!" }
   ];
 
   function badgeStats() {
@@ -151,8 +157,11 @@
     };
   }
 
+  let guestMode = false;
+
   function renderBadges(guest) {
     if (!el.badges) return;
+    guestMode = guest;
     const stats = guest ? null : badgeStats();
     let got = 0;
     if (el.badgeGrid) {
@@ -175,6 +184,10 @@
             : b.kind === "days" ? "D-" + num(b.target - v.value) + " 남았어요"
             : b.target - v.value + "개월 더";
         }
+        const tip = '<span class="badge__tip" role="tooltip">' + escapeHtml(T(b.hint)) + "</span>";
+        const ask = on ? ""
+          : '<button class="badge__q" type="button" aria-expanded="false" aria-label="' +
+            escapeHtml(b.name) + " " + escapeHtml(T("해금 조건 보기")) + '" title="' + escapeHtml(T("해금 조건 보기")) + '">ⓘ</button>';
         return '<article class="badge' + (on ? " badge--on" : "") + '" style="--c:' + escapeHtml(v.color || "var(--p2)") + '">' +
             '<span class="badge__ico" aria-hidden="true">' + b.icon + "</span>" +
             '<div class="badge__main">' +
@@ -182,7 +195,9 @@
               '<p class="badge__meta">' + escapeHtml(meta) + "</p>" +
               '<span class="badge__bar" aria-hidden="true"><span style="width:' + pct + '%"></span></span>' +
             "</div>" +
+            ask +
             (on ? "" : '<span class="badge__lock" aria-hidden="true">🔒</span>') +
+            tip +
           "</article>";
       }).join("");
     }
@@ -194,6 +209,40 @@
     }
   }
 
+  // 잠긴 뱃지의 해금 조건 풍선: 눌러서 열고, 다른 곳을 누르면 닫힌다.
+  if (el.badgeGrid) {
+    el.badgeGrid.addEventListener("click", (e) => {
+      const ask = e.target.closest(".badge__q");
+      if (ask) {
+        const card = ask.closest(".badge");
+        const open = !card.classList.contains("is-open");
+        el.badgeGrid.querySelectorAll(".badge.is-open").forEach((x) => {
+          x.classList.remove("is-open");
+          const q = x.querySelector(".badge__q");
+          if (q) q.setAttribute("aria-expanded", "false");
+        });
+        card.classList.toggle("is-open", open);
+        ask.setAttribute("aria-expanded", String(open));
+        return;
+      }
+      if (!e.target.closest(".badge__tip")) {
+        el.badgeGrid.querySelectorAll(".badge.is-open").forEach((x) => {
+          x.classList.remove("is-open");
+          const q = x.querySelector(".badge__q");
+          if (q) q.setAttribute("aria-expanded", "false");
+        });
+      }
+    });
+    document.addEventListener("click", (e) => {
+      if (el.badgeGrid.contains(e.target)) return;
+      el.badgeGrid.querySelectorAll(".badge.is-open").forEach((x) => {
+        x.classList.remove("is-open");
+        const q = x.querySelector(".badge__q");
+        if (q) q.setAttribute("aria-expanded", "false");
+      });
+    });
+  }
+
   function renderSummary() {
     const followed = rows.filter((x) => x.result && x.result.following);
     const subs = rows.filter((x) => x.result && x.result.subscription);
@@ -202,21 +251,17 @@
       return !best || d > Number((best.result.following || {}).days || -1) ? cur : best;
     }, null);
 
-    if (el.followNum) el.followNum.innerHTML = num(followed.length) + "<small>명</small>";
-    if (el.subNum) el.subNum.innerHTML = num(subs.length) + "<small>명</small>";
+    if (el.followNum) el.followNum.innerHTML = num(followed.length) + "<small>" + T("명") + "</small>";
+    if (el.subNum) el.subNum.innerHTML = num(subs.length) + "<small>" + T("명") + "</small>";
     if (longest) {
       const f = longest.result.following;
       if (el.longNum) el.longNum.textContent = "D+" + num(f.days);
       if (el.longName) el.longName.textContent = longest.member.name;
     } else {
       if (el.longNum) el.longNum.textContent = "-";
-      if (el.longName) el.longName.textContent = "아직 팔로우한 멤버가 없어요";
+      if (el.longName) el.longName.textContent = T("아직 팔로우한 멤버가 없어요");
     }
-    if (el.count) {
-      el.count.innerHTML =
-        "팔로우 <b>" + num(followed.length) + "</b>명 · 구독 <b>" + num(subs.length) +
-        "</b>명 <span class=\"rec-count__dim\">/ 전체 " + rows.length + "명</span>";
-    }
+    paintCount();
     if (el.stamp && loadedAt) {
       const t = String(loadedAt).slice(0, 16).replace("T", " ");
       el.stamp.textContent = t.replace(/-/g, ".") + " 기준";
@@ -281,7 +326,6 @@
     const order = new Map(memberList().map((m, i) => [m.id, i]));
     const daysOf = (x) => (x.result && x.result.following && typeof x.result.following.days === "number" ? x.result.following.days : null);
     const monthsOf = (x) => (x.result && x.result.subscription ? Number(x.result.subscription.months || 0) : 0);
-
     list.sort((a, b) => {
       const da = daysOf(a), db = daysOf(b);
       if (mode === "longest" || mode === "recent") {
@@ -301,10 +345,44 @@
     return list;
   }
 
+  // 멤버 목록 필터: 전체 · 팔로우 중 · 구독 중
+  let filterMode = "all";
+
+  function filteredRows() {
+    if (filterMode === "follow") return rows.filter((x) => x.result && x.result.following);
+    if (filterMode === "sub") return rows.filter((x) => x.result && x.result.subscription);
+    return rows;
+  }
+
+  function paintCount() {
+    if (!el.count) return;
+    const followed = rows.filter((x) => x.result && x.result.following);
+    const subs = rows.filter((x) => x.result && x.result.subscription);
+    const shown = filteredRows().length;
+    if (filterMode === "follow") {
+      el.count.innerHTML = T("팔로우 중") + " <b>" + num(followed.length) + "</b>" + T("명") +
+        " <span class=\"rec-count__dim\">/ " + T("전체") + " " + rows.length + T("명") + "</span>";
+    } else if (filterMode === "sub") {
+      el.count.innerHTML = T("구독 중") + " <b>" + num(subs.length) + "</b>" + T("명") +
+        " <span class=\"rec-count__dim\">/ " + T("전체") + " " + rows.length + T("명") + "</span>";
+    } else {
+      el.count.innerHTML =
+        T("팔로우") + " <b>" + num(followed.length) + "</b>" + T("명") + " · " + T("구독") + " <b>" + num(subs.length) +
+        "</b>" + T("명") + " <span class=\"rec-count__dim\">/ " + T("전체") + " " + rows.length + T("명") + "</span>";
+    }
+  }
+
   function renderGrid() {
     if (!el.grid) return;
     const mode = el.sort ? el.sort.value : "longest";
-    el.grid.innerHTML = sortRows(mode).map(cardHtml).join("");
+    const list = sortRows(mode).filter((x) => filteredRows().some((y) => y === x));
+    el.grid.innerHTML = list.map(cardHtml).join("");
+    paintCount();
+    if (el.grid.childElementCount === 0) {
+      el.grid.innerHTML = '<p class="rec-grid__none">' +
+        escapeHtml(filterMode === "follow" ? T("아직 팔로우한 멤버가 없어요.")
+          : filterMode === "sub" ? T("아직 구독 중인 멤버가 없어요.") : "") + "</p>";
+    }
   }
 
   function paint(payload) {
@@ -347,6 +425,19 @@
   }
 
   if (el.sort) el.sort.addEventListener("change", renderGrid);
+  if (el.filters) {
+    el.filters.addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip || !el.filters.contains(chip)) return;
+      filterMode = chip.dataset.filter || "all";
+      Array.prototype.forEach.call(el.filters.querySelectorAll(".chip"), (c) => {
+        const on = c === chip;
+        c.classList.toggle("is-active", on);
+        c.setAttribute("aria-selected", String(on));
+      });
+      renderGrid();
+    });
+  }
   if (el.refresh) el.refresh.addEventListener("click", () => load(true));
   if (el.retry) el.retry.addEventListener("click", () => load(true));
 
@@ -357,6 +448,15 @@
   })();
 
   document.addEventListener("stelnote:auth", () => load(true));
+
+  // 언어를 바꾸면 이미 그린 뱃지·안내 문구도 같은 언어로 다시 칠한다.
+  document.addEventListener("stelnote:lang", () => {
+    if (el.badges && !el.badges.hidden) renderBadges(guestMode);
+    if (el.grid && !el.grid.hidden && rows.length) {
+      renderSummary();
+      renderGrid();
+    }
+  });
 
   // 로그인 콜백(코드 교환)이 끝난 뒤에 첫 조회를 시작한다.
   const ready = window.STELNOTE && window.STELNOTE.authReady;

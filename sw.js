@@ -3,7 +3,7 @@
    같은 사이트의 정적 파일만 캐시하고, 로그인·기록 API(stelnote-auth · /api/*)는
    캐시하지 않고 항상 네트워크로 보낸다. */
 
-const VERSION = "1.7.5b";
+const VERSION = "1.7.6";
 const CACHE = "stelnote-static-" + VERSION;
 const PRECACHE = [
   "./",
@@ -11,6 +11,7 @@ const PRECACHE = [
   "live.html",
   "records.html",
   "updates.html",
+  "offline.html",
   "manifest.webmanifest",
   "assets/css/style.css",
   "assets/js/data.js",
@@ -65,6 +66,11 @@ async function networkFirst(req) {
   } catch (e) {
     const hit = await cache.match(req, { ignoreSearch: true });
     if (hit) return hit;
+    if (req.mode === "navigate") {
+      // 캐시된 화면이 없으면 브라우저 기본 에러 페이지 대신 오프라인 안내를 보여 준다.
+      const offline = await cache.match("offline.html");
+      if (offline) return offline;
+    }
     const shell = await cache.match("index.html");
     if (shell) return shell;
     return new Response("오프라인 상태예요. 연결을 확인하고 다시 열어 주세요.", {

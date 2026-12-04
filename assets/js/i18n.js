@@ -36,6 +36,8 @@
     "별빛": ["Starlight", "星あかり"],
     "최애 컬러": ["Favorite color", "推しカラー"],
     "언어": ["Language", "言語"],
+    "홈": ["Home", "ホーム"],
+    "기록": ["Record", "記録"],
 
     /* 히어로 */
     "비공식 팬 제작 노트 · UNOFFICIAL FAN PROJECT": [
@@ -200,8 +202,37 @@
       "このメンバーの曲だけをミュージックプレーヤーで"
     ],
     "지금 생방송 중": ["live now", "配信中"],
+    "오시마크": ["Oshi mark", "推しマーク"],
+
+    /* 내 기록: 뱃지 해금 조건 · 필터 */
+    "해금 조건 보기": ["How to unlock", "解放条件を見る"],
+    "아직 팔로우한 멤버가 없어요": ["No members followed yet", "まだフォローしたメンバーがいません"],
+    "아직 팔로우한 멤버가 없어요.": ["No members followed yet.", "まだフォローしたメンバーがいません。"],
+    "아직 구독 중인 멤버가 없어요.": ["No subscriptions yet.", "まだ購読中のメンバーがいません。"],
+    "팔로우 중": ["Following", "フォロー中"],
+    "구독 중": ["Subscribed", "購読中"],
+    "팔로우": ["Follows", "フォロー"],
+    "구독": ["Subs", "購読"],
+    "지금 새로고침": ["Refresh now", "今すぐ更新"],
+    "첫 팔로우로 바로 해금!": ["Unlocks with your first follow!", "初フォローですぐ解放！"],
+    "멤버 10명 팔로우 시 해금!": ["Unlocks when you follow 10 members!", "メンバー10人フォローで解放！"],
+    "멤버 100일 팔로우 시 해금!": ["Unlocks after 100 days of following!", "100日フォローで解放！"],
+    "멤버 200일 팔로우 시 해금!": ["Unlocks after 200 days of following!", "200日フォローで解放！"],
+    "멤버 365일(1년) 팔로우 시 해금!": ["Unlocks after 365 days (1 year)!", "365日（1年）フォローで解放！"],
+    "첫 구독으로 바로 해금!": ["Unlocks with your first subscription!", "初購読ですぐ解放！"],
+    "멤버 3개월 구독 시 해금!": ["Unlocks after 3 months of subscribing!", "3ヶ月購読で解放！"],
+    "멤버 6개월 구독 시 해금!": ["Unlocks after 6 months of subscribing!", "6ヶ月購読で解放！"],
     "출처": ["Source", "出典"],
     "설립자": ["Founder", "設立者"],
+    "(사장님) — 스텔라이브를 세운 대표로, 위 14명 멤버에는 포함되지 않아요. 치지직에서 방송해요.": [
+      "(the CEO) — founded StelLive, so the 14 members above don't include them. They stream on CHZZK.",
+      "（社長）— ステライブを立ち上げた代表で、上の14人には含まれません。CHZZKで配信しています。"
+    ],
+    " — 연혁에 기록해 두었어요.": ["— kept in the history timeline.", "— 沿革に記録しています。"],
+    "사진은 스텔라이브 공식 프로필 이미지를 비영리 팬 목적으로 옮겨 담았어요.": [
+      "Photos are the official StelLive profile images, used for non-profit fan purposes.",
+      "写真はステライブ公式プロフィール画像を、非営利のファン目的で掲載しています。"
+    ],
     "에버리스": ["Everys", "Everys"],
     "유니버스": ["Universe", "ユニバース"],
     "클리셰": ["Cliché", "クリシェ"],
@@ -543,14 +574,18 @@
     if (!node.__stelnoteKoKey) {
       node.__stelnoteKoKey = keyOf(node);
       node.__stelnoteKoRaw = raw;
+      // 앞뒤 공백은 처음 값을 기준으로 한 번만 떼어 둔다. 매번 다시 계산하면
+      // 번역문이 공백으로 시작할 때 공백이 계속 덧붙어 글자가 무한히 늘어난다.
+      node.__stelnoteKoLead = (raw.match(/^\s*/) || [""])[0];
+      node.__stelnoteKoTrail = (raw.match(/\s*$/) || [""])[0];
     }
     const out = lang === "ko" ? null : pick(NORM[node.__stelnoteKoKey]);
     if (out === null) {
       if (node.nodeValue !== node.__stelnoteKoRaw) node.nodeValue = node.__stelnoteKoRaw;
       return;
     }
-    const lead = (raw.match(/^\s*/) || [""])[0];
-    const trail = (raw.match(/\s*$/) || [""])[0];
+    const lead = node.__stelnoteKoLead;
+    const trail = node.__stelnoteKoTrail;
     const next = lead + out + trail;
     if (next !== raw) node.nodeValue = next;
   }
@@ -569,14 +604,32 @@
   let observer = null;
   function observe() {
     if (observer || typeof MutationObserver !== "function") return;
+    // 바뀐 글자는 한 번에 몰려 온다. 이 안내 일을 하나로 모아 다음 차례에 처리해
+    // 화면이 크게 바뀌는 순간에도 브라우저가 멈추지 않게 한다.
+    const pendingText = new Set();
+    const pendingEls = [];
+    let flushPlanned = false;
+    function planFlush() {
+      if (flushPlanned) return;
+      flushPlanned = true;
+      setTimeout(() => {
+        flushPlanned = false;
+        const texts = Array.from(pendingText);
+        pendingText.clear();
+        texts.forEach(paint);
+        const els = pendingEls.splice(0, pendingEls.length);
+        els.forEach(walk);
+      }, 0);
+    }
     observer = new MutationObserver((records) => {
       records.forEach((rec) => {
-        if (rec.type === "characterData") { paint(rec.target); return; }
+        if (rec.type === "characterData") { pendingText.add(rec.target); return; }
         rec.addedNodes.forEach((node) => {
-          if (node.nodeType === 3) paint(node);
-          else if (node.nodeType === 1) walk(node);
+          if (node.nodeType === 3) pendingText.add(node);
+          else if (node.nodeType === 1) pendingEls.push(node);
         });
       });
+      planFlush();
     });
     observer.observe(document.body, { childList: true, subtree: true, characterData: true });
   }
@@ -622,8 +675,40 @@
     return (m && (m.name || m.id)) || v.id;
   }
 
+  // 언어를 바꾸면 브라우저 탭 제목도 같은 언어로 바꾼다. (라이브는 live.js가 방송 수를 붙여 다시 쓴다)
+  const TITLES = {
+    home: {
+      ko: "스텔 노트 · StelNote — 스텔라이브 팬 노트",
+      en: "StelNote — a STELLIVE fan note",
+      ja: "ステルノート · StelNote — STELLIVEファンノート"
+    },
+    live: {
+      ko: "라이브 · StelNote — 지금 스텔라이브 생방송",
+      en: "Live · StelNote — STELLIVE streams now",
+      ja: "ライブ · StelNote — 今、STELLIVE生配信"
+    },
+    records: {
+      ko: "내 스텔라이브 기록 · StelNote",
+      en: "My StelLive record · StelNote",
+      ja: "マイSTELLIVE記録 · StelNote"
+    },
+    updates: {
+      ko: "업데이트 기록 · StelNote — 스텔 노트가 자라온 기록",
+      en: "Changelog · StelNote — how the note grew",
+      ja: "更新履歴 · StelNote — ステルノートの歩み"
+    }
+  };
+
+  function applyTitle() {
+    const page = document.documentElement.getAttribute("data-page")
+      || (document.documentElement.hasAttribute("data-records-page") ? "records" : "");
+    const t = TITLES[page];
+    if (t) document.title = t[lang] || t.ko;
+  }
+
   function applyChrome() {
     document.documentElement.setAttribute("lang", lang === "ko" ? "ko" : lang);
+    applyTitle();
     const label = FAV_LABEL[lang] || FAV_LABEL.ko;
     const name = favName();
     const text = name ? label.one(name) : label.base;

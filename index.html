@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-theme="dark">
+<html lang="ko" data-theme="dark" data-page="home">
 <head>
 <meta charset="utf-8">
 <script>try{var t=localStorage.getItem("stellive-portal-theme")||((window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches)?"light":"");if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
@@ -40,7 +40,7 @@
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="assets/css/style.css?v=20261205b">
+<link rel="stylesheet" href="assets/css/style.css?v=20261206a">
 </head>
 <body>
 <nav class="qs" aria-label="스텔라이브 도구 전환">
@@ -255,7 +255,11 @@
       <p class="membergrid__empty" id="memberEmpty" hidden>해당 기수의 멤버가 없어요.</p>
 
       <div class="unitbar reveal" id="unitbar"></div>
-      <p class="unitnote reveal">※ 설립자 강지(사장님)는 스텔라이브를 세운 대표로, 위 14명 멤버에는 포함되지 않습니다. 졸업한 아이리 칸나는 연혁에 기록했어요. 사진은 스텔라이브 공식 프로필 이미지를 비영리 팬 목적으로 옮겨 담았어요.</p>
+      <div class="membernote reveal" id="memberNote">
+        <p class="membernote__row"><span class="membernote__tag">설립자</span><span><b>강지</b>(사장님) — 스텔라이브를 세운 대표로, 위 14명 멤버에는 포함되지 않아요. 치지직에서 방송해요.</span></p>
+        <p class="membernote__row"><span class="membernote__tag membernote__tag--grad">졸업</span><span><b>아이리 칸나</b> — 연혁에 기록해 두었어요.</span></p>
+        <p class="membernote__src">사진은 스텔라이브 공식 프로필 이미지를 비영리 팬 목적으로 옮겨 담았어요.</p>
+      </div>
     </div>
   </section>
 
@@ -404,6 +408,16 @@
 
 </main>
 
+<nav class="qnav" aria-label="빠른 메뉴">
+  <div class="qnav__inner">
+    <a class="qnav__item is-here" aria-current="page" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.3 6.6 6.6 2.3-6.6 2.3L12 20.4l-2.3-6.6L3.1 11.5l6.6-2.3z"/></svg><span>홈</span></a>
+    <a class="qnav__item" href="live.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.2"/><path d="M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 19.1a10 10 0 0 1 0-14.2M19.1 4.9a10 10 0 0 1 0 14.2"/></svg><span>라이브</span></a>
+    <a class="qnav__item" href="records.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3h11a1 1 0 0 1 1 1v17l-6.5-4.2L5.5 21V4a1 1 0 0 1 1-1z"/></svg><span>기록</span></a>
+    <a class="qnav__item" href="index.html#song"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="17.5" r="2.5"/><circle cx="18" cy="15.5" r="2.5"/><path d="M9.5 17.5V6.5L20.5 4v11.5"/></svg><span>추천곡</span></a>
+    <a class="qnav__item" href="updates.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg><span>업데이트</span></a>
+  </div>
+</nav>
+
 <footer class="foot">
   <div class="wrap foot__inner">
     <div class="foot__brand">
@@ -435,6 +449,7 @@
 <div class="modal" id="modal" hidden>
   <div class="modal__backdrop" data-close></div>
   <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="modalName" tabindex="-1" id="modalPanel">
+    <span class="modal__accent" aria-hidden="true"></span>
     <button class="modal__close" type="button" aria-label="닫기" data-close>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
     </button>
@@ -443,7 +458,7 @@
       <div>
         <p class="modal__badge" id="modalBadge"></p>
         <h2 class="modal__name" id="modalName"></h2>
-        <p class="modal__en" id="modalEn"></p>
+        <p class="modal__en"><span id="modalEn"></span><span class="modal__mark" id="modalMark" hidden></span></p>
         <button class="modal__fav" id="modalFav" type="button" aria-pressed="false">
           <span class="modal__fav-star" aria-hidden="true">★</span>
           <span class="modal__fav-label" id="modalFavLabel">최애로 지정</span>
@@ -481,12 +496,12 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/js/data.js?v=20261204z"></script>
-<script src="assets/js/i18n.js?v=20261205a"></script>
-<script src="assets/js/chrome.js?v=20261205b"></script>
+<script src="assets/js/data.js?v=20261206a"></script>
+<script src="assets/js/i18n.js?v=20261206a"></script>
+<script src="assets/js/chrome.js?v=20261206a"></script>
 <script src="assets/js/admin.js?v=20261205a"></script>
 <script src="assets/js/player.js?v=20261204x"></script>
-<script src="assets/js/app.js?v=20261205a"></script>
+<script src="assets/js/app.js?v=20261206a"></script>
 <script src="assets/js/search.js?v=20261204x"></script>
 </body>
 </html>

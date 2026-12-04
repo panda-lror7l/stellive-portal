@@ -213,7 +213,7 @@
     upcomingEl.innerHTML = sorted.map((it, i) => {
       const dd = daysUntil(it.target);
       return (
-        '<li style="--c:' + it.color + '">' +
+        '<li' + (dd <= 3 ? ' class="is-soon"' : "") + ' style="--c:' + it.color + '">' +
           '<span class="rank">' + pad(i + 1) + "</span>" +
           '<span class="u-dot"></span>' +
           '<span class="u-body">' +
@@ -465,7 +465,7 @@
       const display = nameOf(m);
       const second = langOf() === "ko" ? m.nameEn : m.name;
       return (
-        '<button class="mcard" type="button" style="--c:' + m.color + '" data-member="' + m.id + '" ' +
+        '<button class="mcard' + (dd <= 3 ? " is-soon" : "") + '" type="button" style="--c:' + m.color + '" data-member="' + m.id + '" ' +
           'aria-label="' + escapeHtml(display) + " 상세 보기\">" +
           '<span class="mcard__top">' +
             '<span class="mcard__gen">' + T(m.gen) + " · " + escapeHtml(T(m.unit)) + "</span>" +
@@ -517,6 +517,18 @@
     $("#modalBadge").textContent = T(m.gen) + " · " + T(m.unit);
     $("#modalName").textContent = nameOf(m);
     $("#modalEn").textContent = langOf() === "ko" ? m.nameEn : m.name;
+    const mark = $("#modalMark");
+    if (mark) {
+      // 공식으로 공개된 오시마크가 있을 때만 작게 보여 준다.
+      if (m.emoji) {
+        mark.hidden = false;
+        mark.textContent = m.emoji;
+        mark.setAttribute("aria-label", nameOf(m) + " " + T("오시마크"));
+      } else {
+        mark.hidden = true;
+        mark.textContent = "";
+      }
+    }
     $("#modalTag").textContent = m.tagline;
     paintModalFav(m);
 
