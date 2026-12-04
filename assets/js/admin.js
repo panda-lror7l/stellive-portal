@@ -32,15 +32,25 @@
   };
   const MAX_NAV = 20;
   const MAX_NOTICE = 160;
+  // 공지 배너의 포인트 색 — 서버가 같은 다섯 가지만 받는다.
+  const NOTICE_TONES = {
+    default: { label: "기본", hint: "최애 상징색" },
+    red: { label: "빨강", hint: "점검·긴급" },
+    purple: { label: "보라", hint: "축하·이벤트" },
+    green: { label: "초록", hint: "안내·복구" },
+    blue: { label: "파랑", hint: "공지" }
+  };
+  const TONE_KEYS = Object.keys(NOTICE_TONES);
+  const toneOf = (v) => (Object.prototype.hasOwnProperty.call(NOTICE_TONES, v) ? v : "default");
   const STATE_KEY = "stelnote_admin_state";
 
   const $ = (sel, root) => (root || document).querySelector(sel);
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
 
   const emptyNav = () => Object.assign({}, NAV_DEFAULT);
-  let site = { nav: emptyNav(), recordsTitle: NAV_DEFAULT.records, noticeEnabled: false, noticeText: "", noticeSource: "admin", noticeUpdatedAt: "", noticeFromNotion: false, noticeBlockEditedAt: "", noticeStartAt: "", noticeEndAt: "", noticeLink: "", noticeState: "", noticeNextChangeAt: "", changeLog: [], maintenanceEnabled: false, maintenanceMessage: "" };
+  let site = { nav: emptyNav(), recordsTitle: NAV_DEFAULT.records, noticeEnabled: false, noticeText: "", noticeSource: "admin", noticeUpdatedAt: "", noticeFromNotion: false, noticeBlockEditedAt: "", noticeStartAt: "", noticeEndAt: "", noticeLink: "", noticeTone: "default", noticeState: "", noticeNextChangeAt: "", changeLog: [], maintenanceEnabled: false, maintenanceMessage: "" };
   // 패널 입력칸은 서버(KV)에 저장된 원본을 따로 들고 있는다(예약 대기·만료여도 문구가 보이게).
-  let formNotice = { enabled: false, text: "", startAt: "", endAt: "", link: "" };
+  let formNotice = { enabled: false, text: "", startAt: "", endAt: "", link: "", tone: "default" };
   let lastStats = null;
   let formBaseline = null;
   let adminBtn = null;
@@ -78,6 +88,7 @@
       if (typeof next.noticeStartAt === "string") site.noticeStartAt = next.noticeStartAt;
       if (typeof next.noticeEndAt === "string") site.noticeEndAt = next.noticeEndAt;
       if (typeof next.noticeLink === "string") site.noticeLink = next.noticeLink;
+      if (typeof next.noticeTone === "string") site.noticeTone = toneOf(next.noticeTone);
       if (Array.isArray(next.changeLog)) site.changeLog = next.changeLog.slice(0, 3);
       if (typeof next.noticeState === "string") site.noticeState = next.noticeState;
       else if (next && typeof next === "object") site.noticeState = noticeStateOf(site.noticeEnabled, site.noticeText, site.noticeStartAt, site.noticeEndAt);
@@ -87,7 +98,7 @@
     }
     const api = window.STELNOTE;
     if (api && typeof api.applySiteConfig === "function") {
-      api.applySiteConfig({ nav: site.nav, recordsTitle: site.recordsTitle });
+      api.applySiteConfig({ nav: site.nav, recordsTitle: site.recordsTitle, noticeTone: site.noticeTone });
     }
     applyNotice();
     paintMaintenance();
@@ -255,6 +266,7 @@
     }
     $(".notice__text", bar).textContent = text;
     bar.title = text;
+    bar.dataset.tone = toneOf(site.noticeTone);
     const href = noticeHref(site.noticeLink);
     const more = $(".notice__more", bar);
     if (href) {
@@ -509,6 +521,13 @@
               '<input id="adminNoticeLink" type="text" maxlength="300" autocomplete="off" spellcheck="false" placeholder="/live.html 또는 https://...">' +
               '<small class="admin-note">사이트 안 페이지는 <b>/live.html</b>처럼, 바깥 주소는 <b>https://</b>로 시작해요. 비우면 눌러도 이동하지 않아요.</small>' +
             "</div>" +
+            '<div class="notice-tone" role="group" aria-label="공지 포인트 색">' +
+              '<span class="notice-tone__label">포인트 색</span>' +
+              TONE_KEYS.map((k) =>
+                '<button class="notice-tone__chip" type="button" data-tone="' + k + '" aria-pressed="false" title="' + NOTICE_TONES[k].label + ' — ' + NOTICE_TONES[k].hint + '">' +
+                  '<i aria-hidden="true"></i>' + NOTICE_TONES[k].label + "</button>"
+              ).join("") +
+            "</div>" +
             '<div class="notice-preview" id="noticePreviewBox">' +
               '<div class="notice-preview__head"><span>사이트 상단 미리보기</span><span class="notice-preview__state" id="noticePreviewState"></span></div>' +
               '<div class="notice notice--preview" id="noticePreview">' +
@@ -614,6 +633,7 @@
         noticeStartAt: isFinite(s) ? new Date(s + 9 * 3600 * 1000).toISOString().slice(0, 19) + "+09:00" : "",
         noticeEndAt: isFinite(t) ? new Date(t + 9 * 3600 * 1000).toISOString().slice(0, 19) + "+09:00" : "",
         noticeLink: $("#adminNoticeLink", wrap).value.trim(),
+        noticeTone: toneOf(formNotice.tone),
         maintenanceEnabled: $("#adminMaintOn", wrap).checked,
         maintenanceMessage: $("#adminMaintMsg", wrap).value,
       });
@@ -656,6 +676,16 @@
     if (linkInput) {
       linkInput.addEventListener("input", () => { paintNoticePreview(); refreshChangeSummary(); });
       linkInput.addEventListener("change", () => { paintNoticePreview(); refreshChangeSummary(); });
+    }
+    const toneBox = $(".notice-tone", wrap);
+    if (toneBox) {
+      toneBox.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-tone]");
+        if (!btn) return;
+        formNotice.tone = toneOf(btn.getAttribute("data-tone"));
+        paintNoticeTone();
+        refreshChangeSummary();
+      });
     }
     $("#adminForm", wrap).addEventListener("input", () => { paintNoticePreview(); refreshChangeSummary(); });
     $("#adminForm", wrap).addEventListener("change", () => { paintNoticePreview(); refreshChangeSummary(); });
@@ -821,9 +851,11 @@
           text: cfg.noticeText || "",
           startAt: cfg.noticeStartAt || "",
           endAt: cfg.noticeEndAt || "",
-          link: cfg.noticeLink || ""
+          link: cfg.noticeLink || "",
+          tone: toneOf(cfg.noticeTone)
         };
         if (typeof cfg.noticeLink === "string") site.noticeLink = cfg.noticeLink;
+        if (typeof cfg.noticeTone === "string") site.noticeTone = toneOf(cfg.noticeTone);
         if (Array.isArray(cfg.changeLog)) site.changeLog = cfg.changeLog.slice(0, 3);
         if (typeof cfg.maintenanceEnabled === "boolean") site.maintenanceEnabled = cfg.maintenanceEnabled;
         if (typeof cfg.maintenanceMessage === "string") site.maintenanceMessage = cfg.maintenanceMessage;
@@ -863,6 +895,7 @@
     $("#adminNoticeEnd", modal).value = toKstInput(formNotice.endAt);
     $("#adminNoticeLink", modal).value = formNotice.link || "";
     paintNoticeState();
+    paintNoticeTone();
     paintNoticePreview();
   }
 
@@ -946,6 +979,9 @@
     if (!modal) return;
     const textEl = $("#noticePreviewText", modal);
     if (!textEl) return;
+    const tone = toneOf(formNotice.tone || site.noticeTone);
+    const box = $("#noticePreview", modal);
+    if (box) box.dataset.tone = tone;
     const text = $("#adminNoticeText", modal).value.trim();
     const link = $("#adminNoticeLink", modal).value.trim();
     textEl.textContent = text || "공지 문구를 입력하면 여기에 보여요.";
@@ -972,6 +1008,20 @@
     }
   }
 
+  // 포인트 색 칩 — 저장된 값과 미리보기 색을 함께 맞춘다.
+  function paintNoticeTone() {
+    if (!modal) return;
+    const tone = toneOf(formNotice.tone || site.noticeTone);
+    $$("[data-tone]", modal).forEach((b) => {
+      if (b.parentNode !== $(".notice-tone", modal)) return;
+      const on = b.getAttribute("data-tone") === tone;
+      b.classList.toggle("is-on", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+    const box = $("#noticePreview", modal);
+    if (box) box.dataset.tone = tone;
+  }
+
   // 지금 양식의 값 — 저장 전 변경 요약과 비교하는 데 쓴다.
   function formState() {
     const nav = {};
@@ -985,6 +1035,7 @@
       noticeEnabled: !!(modal && $("#adminNoticeOn", modal).checked),
       noticeText: modal ? $("#adminNoticeText", modal).value.trim() : "",
       noticeLink: modal ? $("#adminNoticeLink", modal).value.trim() : "",
+      noticeTone: toneOf(formNotice.tone || site.noticeTone),
       noticeSource: modal && $("#adminNoticeNotion", modal).checked ? "notion" : "admin",
       noticeStart: modal ? $("#adminNoticeStart", modal).value : "",
       noticeEnd: modal ? $("#adminNoticeEnd", modal).value : "",
@@ -1012,6 +1063,7 @@
     if (now.noticeEnabled !== base.noticeEnabled) diff.push("공지 표시");
     if (now.noticeText !== base.noticeText) diff.push("한 줄 공지");
     if (now.noticeLink !== base.noticeLink) diff.push("공지 링크");
+    if (now.noticeTone !== base.noticeTone) diff.push("공지 포인트 색");
     if (now.noticeSource !== base.noticeSource) diff.push("공지 출처");
     if (now.noticeStart !== base.noticeStart || now.noticeEnd !== base.noticeEnd) diff.push("공지 기간");
     if (now.maintOn !== base.maintOn) diff.push("점검 중");
@@ -1403,7 +1455,8 @@
           text: saved.noticeText || "",
           startAt: saved.noticeStartAt || "",
           endAt: saved.noticeEndAt || "",
-          link: saved.noticeLink || ""
+          link: saved.noticeLink || "",
+          tone: toneOf(saved.noticeTone)
         };
         fillForm();
         captureBaseline();

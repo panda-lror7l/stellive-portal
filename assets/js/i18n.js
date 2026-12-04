@@ -289,6 +289,10 @@
       "今日から2週間以内に確定した配信だけ。休配・卒業生の予定は除き、最大12件。"
     ],
     "확정된 일정을 불러오는 중…": ["Loading confirmed schedules…", "確定スケジュールを読み込み中…"],
+    "KST 옆 작은 시간은 지금 보는 기기의 현지 시간이에요.": [
+      "The small time next to KST is the local time on this device.",
+      "KSTの横の小さな時刻は、いま見ている端末の現地時間です。"
+    ],
     "오늘": ["Today", "今日"],
     "내일": ["Tomorrow", "明日"],
     "예정": ["Upcoming", "予定"],

@@ -697,6 +697,8 @@
   function applySiteConfig(config) {
     const cfg = config && typeof config === "object" ? config : {};
     siteNavLabels = cfg.nav || null;
+    const tone = ["default", "red", "purple", "green", "blue"].indexOf(cfg.noticeTone) >= 0 ? cfg.noticeTone : "default";
+    root.setAttribute("data-notice-tone", tone);
     const labels = navLabels(cfg.nav);
     const title = (typeof cfg.recordsTitle === "string" && cfg.recordsTitle.trim()) || labels.records;
     labels.records = title;

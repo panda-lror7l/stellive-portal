@@ -100,6 +100,93 @@
 
   const timeStr = (iso) => (iso && iso.length >= 16 ? iso.slice(11, 16) : "");
 
+  /* ---------------- 현지 시간 ----------------
+     일정 시각은 한국 시간(KST) 문자열로 온다. 보는 사람의 기기 시간대가 서울이 아니거나
+     화면 언어가 한국어가 아니면, 같은 순간의 현지 시각을 작게 함께 보여 준다. */
+  const SEOUL_TZ = "Asia/Seoul";
+  const CLOCK_LOCALE = { ko: "ko-KR", en: "en-US", ja: "ja-JP" };
+  const LOCAL_PREFIX = { ko: "현지 ", en: "local ", ja: "現地 " };
+  const LOCAL_DAYWORD = {
+    ko: { prev: "전날 ", next: "다음 날 " },
+    en: { prev: "prev ", next: "next " },
+    ja: { prev: "前日 ", next: "翌日 " }
+  };
+
+  function localZone() {
+    try {
+      return String(new Intl.DateTimeFormat().resolvedOptions().timeZone || "");
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function showLocal() {
+    return langOf() !== "ko" || localZone() !== SEOUL_TZ;
+  }
+
+  // "2026-12-05T17:00"(KST) 를 그 순간의 Date 로
+  function kstMoment(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/.exec(String(iso || ""));
+    if (!m) return null;
+    return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) - 9 * 3600000);
+  }
+
+  function zoneDay(ms, zone) {
+    try {
+      const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: zone || undefined, year: "numeric", month: "2-digit", day: "2-digit"
+      }).formatToParts(new Date(ms));
+      const g = (t) => (parts.find((p) => p.type === t) || {}).value;
+      return g("year") + "-" + g("month") + "-" + g("day");
+    } catch (e) {
+      const d = new Date(ms);
+      return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+    }
+  }
+
+  // 같은 순간을 보는 사람의 시간대로 옮긴 시각 (표시하지 않을 때는 null)
+  function localOf(iso) {
+    if (!showLocal()) return null;
+    const ms = kstMoment(iso);
+    if (!ms) return null;
+    const lang = langOf();
+    const zone = localZone();
+    let clock = "";
+    let zoneName = "";
+    try {
+      const parts = new Intl.DateTimeFormat(CLOCK_LOCALE[lang] || "ko-KR", {
+        timeZone: zone || undefined, hour: "2-digit", minute: "2-digit",
+        hour12: lang === "en", timeZoneName: "short"
+      }).formatToParts(ms);
+      const g = (t) => ((parts.find((p) => p.type === t) || {}).value || "");
+      const ap = g("dayPeriod");
+      clock = g("hour") + ":" + g("minute") + (ap ? " " + ap : "");
+      zoneName = g("timeZoneName");
+    } catch (e) {
+      const d = new Date(ms);
+      clock = pad(d.getHours()) + ":" + pad(d.getMinutes());
+    }
+    if (!clock) return null;
+    const kstDay = String(iso).slice(0, 10);
+    const locDay = zoneDay(ms, zone);
+    const words = LOCAL_DAYWORD[lang] || LOCAL_DAYWORD.ko;
+    let dayWord = "";
+    if (locDay && kstDay && locDay < kstDay) dayWord = words.prev;
+    else if (locDay && kstDay && locDay > kstDay) dayWord = words.next;
+    const prefix = LOCAL_PREFIX[lang] || LOCAL_PREFIX.ko;
+    return {
+      short: prefix + dayWord + clock,
+      full: prefix + dayWord + clock + (zoneName ? " " + zoneName : "") + (zone ? " (" + zone + ")" : "")
+    };
+  }
+
+  function paintTzNotes() {
+    const on = showLocal();
+    $$("#tzNote, #tzNoteToday").forEach((el) => { el.hidden = !on; });
+    if (schedWrap) schedWrap.classList.toggle("is-loc", on);
+    if (dayList) dayList.classList.toggle("is-loc", on);
+  }
+
   /* ---------------- 구글 캘린더 링크 ----------------
      일정 시작(KST)에서 한 시간짜리 일정으로 만든다. StelLight 에는 끝 시각이 없다. */
   function calStamp(dateStr, plusMinutes) {
@@ -193,8 +280,11 @@
   }
 
   /* ---------------- 확정 방송 일정 ---------------- */
+  let lastSchedules = [];
   function renderSchedules(rows) {
     if (!schedWrap) return;
+    lastSchedules = rows || [];
+    paintTzNotes();
     if (!rows || !rows.length) {
       schedWrap.innerHTML = '<p class="sched__none">아직 확정된 일정이 없어요. 새 일정이 올라오면 여기에 표시돼요.</p>';
       return;
@@ -214,9 +304,12 @@
     schedWrap.innerHTML = groups.map((day) => {
       const items = byDay[day].map((row) => {
         const color = /^#[0-9a-f]{3,8}$/i.test(row.color || "") ? row.color : "#ad97f3";
+        const loc = localOf(row.start);
         return (
           '<li class="sched__item" style="--c:' + color + '">' +
-            '<span class="sched__time">' + esc(timeStr(row.start)) + "</span>" +
+            '<span class="sched__time">' + esc(timeStr(row.start)) +
+              (loc ? '<small class="sched__loc" title="' + esc(loc.full) + '">' + esc(loc.short) + "</small>" : "") +
+            "</span>" +
             '<span class="sched__body">' +
               '<span class="sched__who"><i aria-hidden="true"></i>' + esc(row.member) +
                 (row.name && row.name !== row.member ? " · " + esc(row.name) : "") + "</span>" +
@@ -326,13 +419,14 @@
     const share = 100 / it.lanes;
     const color = /^#[0-9a-f]{3,8}$/i.test(it.color || "") ? it.color : "#ad97f3";
     const hhmm = String(it.start).slice(11, 16);
-    const label = (it.member || it.name || "") + " · " + hhmm + " · " + (it.title || "");
+    const loc = localOf(it.start);
+    const label = (it.member || it.name || "") + " · " + hhmm + (loc ? " · " + loc.full : "") + " · " + (it.title || "");
     const past = it.start < kstNowStamp() ? " is-past" : "";
     const tight = it.lanes >= 3;
     const body = tight
       ? "<b>" + esc(it.member || it.name || "") + "</b>"
       : "<b>" + esc(it.member || it.name || "") + "</b>" +
-        "<span>" + esc(hhmm) + "</span>" +
+        "<span>" + esc(hhmm + (loc ? " · " + loc.short : "")) + "</span>" +
         (it.lanes === 2 ? "" : "<em>" + esc(it.title || "") + "</em>");
     return '<a class="wk__blk' + past + (tight ? " is-tight" : "") + '" href="' + esc(it.url || "https://chzzk.naver.com/") + '" target="_blank" rel="noopener" ' +
       'style="--c:' + color + ";top:" + (topMin / 60) * PX_HOUR + "px;height:" + Math.max(22, (height / 60) * PX_HOUR - 3) + "px;" +
@@ -645,7 +739,8 @@
           const width = Math.max(1.8, pct(ev.endMin) - left);
           const wpx = (width / 100) * railW;
           const cls = ev.kind === "live" ? " is-live" : ev.kind === "up" ? " is-up" : ev.kind === "past" ? " is-past" : "";
-          const label = timeStr(ev.start) + " " + ev.who + (ev.title ? " · " + ev.title : "");
+          const loc = localOf(ev.start);
+          const label = timeStr(ev.start) + (loc ? " (" + loc.full + ")" : "") + " " + ev.who + (ev.title ? " · " + ev.title : "");
           return '<a class="dayblk' + cls + '" href="' + esc(ev.url || "https://chzzk.naver.com/") + '" target="_blank" rel="noopener" ' +
             'style="--c:' + ev.color + ";left:" + left.toFixed(3) + "%;width:" + width.toFixed(3) + "%;--t:" + (5 + ev.lane * 32) + 'px" ' +
             'title="' + esc(label) + '" aria-label="' + esc(label) + '">' +
@@ -681,8 +776,11 @@
           : ev.kind === "seen" ? '<span class="dayrow__chip">' + esc(T("방송 기록")) + "</span>"
             : '<span class="dayrow__chip">' + esc(T("지난 일정")) + "</span>";
     dayList.innerHTML = events.map((ev) => {
+      const loc = localOf(ev.start);
       const inner =
-        '<span class="dayrow__time">' + esc(timeStr(ev.start)) + "</span>" +
+        '<span class="dayrow__time">' + esc(timeStr(ev.start)) +
+          (loc ? '<small class="dayrow__loc">' + esc(loc.short) + "</small>" : "") +
+        "</span>" +
         '<span class="dayrow__dot" style="--c:' + ev.color + '" aria-hidden="true"></span>' +
         '<span class="dayrow__body">' +
           '<span class="dayrow__name">' + esc(ev.who) + "</span>" +
@@ -826,6 +924,7 @@
     renderToday(lastLive || {});
   }, 60000);
   renderToday(null);
+  paintTzNotes();
 
   /* ---------------- 방송 알림 설정 ----------------
      chrome.js 가 알림 판단을 맡고, 이 화면은 켜고 끄기·멤버 고르기만 한다. */
@@ -906,8 +1005,10 @@
   document.addEventListener("stelnote:alert", (e) => paintAlert(e.detail));
   document.addEventListener("stelnote:lang", () => {
     paintAlert();
+    renderSchedules(lastSchedules);
     if (weekCache) renderWeek(weekCache.data);
     renderToday(lastLive || {});
+    paintTzNotes();
     paintUptimes();
     if (lastLive) paintTitle(lastLive.live || []);
     paintAuto();
