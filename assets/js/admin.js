@@ -49,6 +49,7 @@
   let modal = null;
   let verifying = false;
   let noticeTimer = 0;
+  let stateTimer = 0;
   const NOTICE_STATE_TEXT = { live: "게시 중", scheduled: "예약 대기", expired: "기간 만료", empty: "비어 있음" };
 
   /* ---------------- 사이트 설정 반영 ---------------- */
@@ -181,6 +182,24 @@
     const hh = String(k.getUTCHours()).padStart(2, "0");
     const mi = String(k.getUTCMinutes()).padStart(2, "0");
     return (y === nowY ? "" : y + ".") + mm + "." + dd + " " + hh + ":" + mi;
+  }
+
+  // 남은 시간을 "1일 5시간"처럼 짧게 적는다.
+  function remainText(ms) {
+    const min = Math.max(0, Math.round(ms / 60000));
+    const d = Math.floor(min / 1440);
+    const h = Math.floor((min % 1440) / 60);
+    const m = min % 60;
+    if (d > 0) return d + "일" + (h > 0 ? " " + h + "시간" : "");
+    if (h > 0) return h + "시간" + (m > 0 ? " " + m + "분" : "");
+    return Math.max(1, m) + "분";
+  }
+
+  // 예약 시작·종료까지 남은 시간 문구("약 14시간 20분 후 시작", "약 1일 5시간 남음")
+  function remainPhrase(ms, kind) {
+    if (!isFinite(ms) || ms <= 0) return "";
+    if (ms < 60000) return "곧 " + (kind === "end" ? "내려감" : "시작");
+    return "약 " + remainText(ms) + (kind === "end" ? " 남음" : " 후 시작");
   }
 
   // 저장된 ISO 시각 → datetime-local 값(한국 시간 기준)
@@ -877,12 +896,33 @@
     badge.textContent = NOTICE_STATE_TEXT[st] || "";
     badge.className = "notice-sched__badge is-" + st;
     if (when) {
-      when.textContent =
-        st === "scheduled" && isFinite(s) ? kstStampLabel(s) + "부터" :
-        st === "expired" && isFinite(e) ? kstStampLabel(e) + "에 내려감" :
-        st === "live" && isFinite(e) ? kstStampLabel(e) + "까지" :
-        st === "live" ? "지금부터 계속" : "";
+      paintNoticeWhen(when, st, s, e);
     }
+  }
+
+  // 상태 배지 옆 한 줄 — 예약 대기·게시 중이면 남은 시간을 함께 보여 준다.
+  function paintNoticeWhen(when, st, s, e) {
+    const now = Date.now();
+    let head = "";
+    let left = "";
+    if (st === "scheduled" && isFinite(s)) {
+      head = kstStampLabel(s) + "부터";
+      left = remainPhrase(s - now, "start");
+    } else if (st === "expired" && isFinite(e)) {
+      head = kstStampLabel(e) + "에 내려감";
+    } else if (st === "live" && isFinite(e)) {
+      head = kstStampLabel(e) + "에 내려감";
+      left = remainPhrase(e - now, "end");
+    } else if (st === "live") {
+      head = "지금부터 계속";
+    }
+    when.textContent = head;
+    if (!left) return;
+    when.appendChild(document.createTextNode(" "));
+    const tag = document.createElement("b");
+    tag.className = "notice-sched__left";
+    tag.textContent = "(" + left + ")";
+    when.appendChild(tag);
   }
 
   function setNoticeSourceBadge(source, updatedAt) {
@@ -1260,13 +1300,25 @@
     renderSession();
     modal.hidden = false;
     document.body.classList.add("admin-open");
+    startStateTimer();
     if (adminBtn) adminBtn.setAttribute("aria-expanded", "true");
     const first = $("[data-nav]", modal);
     setTimeout(() => { try { first.focus(); first.select(); } catch (e) {} }, 30);
   }
 
+  // 패널을 열어 둔 동안에도 남은 시간이 줄어들도록 30초마다 다시 칠한다.
+  function startStateTimer() {
+    clearInterval(stateTimer);
+    stateTimer = setInterval(() => {
+      if (!modal || modal.hidden) return;
+      paintNoticeState();
+      paintNoticePreview();
+    }, 30000);
+  }
+
   function closePanel() {
     if (!modal || modal.hidden) return;
+    clearInterval(stateTimer);
     modal.hidden = true;
     document.body.classList.remove("admin-open");
     if (adminBtn) {
