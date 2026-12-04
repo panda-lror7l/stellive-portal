@@ -693,11 +693,38 @@
     if (lastLive) paintNavLive(lastLive);
   }
 
+  // 지금 시각에 맞는 공지 — 서버가 고른 공지(단일·예약 큐)를 그대로 따르고,
+  // 상태 값이 없을 때만 시작·종료 시각으로 직접 판단한다. 상단 배너를 그리는 쪽(admin.js)도 이 판별을 쓴다.
+  function activeNotice(config) {
+    const cfg = config && typeof config === "object" ? config : {};
+    const text = String(cfg.noticeText || "").trim();
+    if (!cfg.noticeEnabled || !text) return null;
+    let live;
+    if (typeof cfg.noticeState === "string" && cfg.noticeState) {
+      live = cfg.noticeState === "live";
+    } else {
+      const start = Date.parse(cfg.noticeStartAt || "");
+      const end = Date.parse(cfg.noticeEndAt || "");
+      const now = Date.now();
+      live = !(isFinite(start) && now < start) && !(isFinite(end) && now >= end);
+    }
+    if (!live) return null;
+    const tone = ["default", "red", "purple", "green", "blue"].indexOf(cfg.noticeTone) >= 0 ? cfg.noticeTone : "default";
+    return {
+      text: text,
+      tone: tone,
+      link: cfg.noticeLink || "",
+      fromQueue: !!cfg.noticeFromQueue,
+      nextChangeAt: cfg.noticeNextChangeAt || ""
+    };
+  }
+
   // 사이트 설정(메뉴 이름 · 기록 페이지 제목)을 한 번에 반영한다. admin.js 가 서버 값을 읽은 뒤 부른다.
   function applySiteConfig(config) {
     const cfg = config && typeof config === "object" ? config : {};
     siteNavLabels = cfg.nav || null;
-    const tone = ["default", "red", "purple", "green", "blue"].indexOf(cfg.noticeTone) >= 0 ? cfg.noticeTone : "default";
+    const active = activeNotice(cfg);
+    const tone = active ? active.tone : (["default", "red", "purple", "green", "blue"].indexOf(cfg.noticeTone) >= 0 ? cfg.noticeTone : "default");
     root.setAttribute("data-notice-tone", tone);
     const labels = navLabels(cfg.nav);
     const title = (typeof cfg.recordsTitle === "string" && cfg.recordsTitle.trim()) || labels.records;
@@ -1242,6 +1269,7 @@
     }
   };
   window.STELNOTE.applySiteConfig = applySiteConfig;
+  window.STELNOTE.activeNotice = activeNotice;
   window.STELNOTE.NAV_DEFAULT = NAV_DEFAULT;
   window.STELNOTE.loginHref = loginHref;
 

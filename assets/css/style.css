@@ -2295,3 +2295,58 @@ body.is-maint{overflow:hidden}
     display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
   .upsum__hint{font-size:10.5px}
 }
+
+/* ---------- 공지 예약 큐 (왕관 패널) ---------- */
+.qlist{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.qlist:empty{display:none}
+.qitem{border:1px solid var(--line);border-radius:12px;padding:9px 11px 10px;background:var(--surface);
+  transition:border-color .2s,background .2s}
+.qitem.is-live{border-color:color-mix(in srgb,var(--p2) 55%,var(--line));
+  background:color-mix(in srgb,var(--p2) 9%,var(--surface))}
+.qitem__head{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.qitem__when{font-family:var(--mono);font-size:10.5px;color:var(--text-3)}
+.qitem__left{margin-left:auto;font-size:10.5px;font-weight:700;color:var(--text-2);white-space:nowrap}
+.qitem__text{margin:6px 0 7px;font-size:12.5px;line-height:1.45;color:var(--text);
+  word-break:keep-all;overflow-wrap:anywhere}
+.qitem__foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:10.5px;color:var(--text-3)}
+.qitem__tone{display:inline-flex;align-items:center;gap:5px;font-weight:700}
+.qitem__tone i{width:7px;height:7px;border-radius:50%;background:var(--tc,var(--p2));
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--tc,var(--p2)) 20%,transparent)}
+.qitem__tone[data-qtone-label="default"]{--tc:var(--p2)}
+.qitem__tone[data-qtone-label="red"]{--tc:#ff6f7f}
+.qitem__tone[data-qtone-label="purple"]{--tc:#b083ff}
+.qitem__tone[data-qtone-label="green"]{--tc:#57d6a2}
+.qitem__tone[data-qtone-label="blue"]{--tc:#6aa9ff}
+.qitem__link{font-family:var(--mono);font-size:10px;max-width:100%;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.qitem__acts{margin-left:auto;display:inline-flex;gap:6px}
+.qbtn{height:26px;padding:0 10px;border-radius:999px;border:1px solid var(--line-strong);
+  background:var(--surface-2);color:var(--text-2);font-family:var(--font);font-size:11px;
+  font-weight:700;cursor:pointer;transition:color .2s,border-color .2s}
+.qbtn:hover{color:var(--text);border-color:var(--accent)}
+.qbtn--del:hover{color:#ff9db0;border-color:#ff9db0}
+.qempty{margin:10px 0 2px;font-size:11.5px;color:var(--text-3)}
+.qempty[hidden]{display:none}
+.qeditor{margin:10px 0 2px;padding:11px 11px 9px;border-radius:13px;
+  border:1px dashed var(--line-strong);background:var(--surface)}
+.qeditor[hidden]{display:none}
+.qeditor__head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.qeditor__title{font-size:12px;font-weight:800;letter-spacing:.02em;color:var(--text-2)}
+.qeditor .notice-sched{margin:0 0 10px}
+.qeditor .notice-preview{margin:0 0 10px}
+.qeditor__acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.qcommit{height:34px;padding:0 14px;border-radius:10px;border:0;cursor:pointer;
+  font-family:var(--font);font-size:12px;font-weight:800;color:#07130c;background:var(--p2)}
+.qcommit:hover{filter:brightness(1.06)}
+.qfoot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 8px}
+.qfoot .admin-note{margin:0;flex:1 1 150px}
+.notice-tone--queue .notice-tone__chip[data-qtone="default"]{--tc:var(--p2)}
+.notice-tone--queue .notice-tone__chip[data-qtone="red"]{--tc:#ff6f7f}
+.notice-tone--queue .notice-tone__chip[data-qtone="purple"]{--tc:#b083ff}
+.notice-tone--queue .notice-tone__chip[data-qtone="green"]{--tc:#57d6a2}
+.notice-tone--queue .notice-tone__chip[data-qtone="blue"]{--tc:#6aa9ff}
+@media (max-width:520px){
+  .qitem__left{margin-left:0}
+  .qitem__acts{width:100%;margin-left:0}
+}
+.admin-set[hidden]{display:none}

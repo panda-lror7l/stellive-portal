@@ -47,9 +47,11 @@
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
 
   const emptyNav = () => Object.assign({}, NAV_DEFAULT);
-  let site = { nav: emptyNav(), recordsTitle: NAV_DEFAULT.records, noticeEnabled: false, noticeText: "", noticeSource: "admin", noticeUpdatedAt: "", noticeFromNotion: false, noticeBlockEditedAt: "", noticeStartAt: "", noticeEndAt: "", noticeLink: "", noticeTone: "default", noticeState: "", noticeNextChangeAt: "", changeLog: [], maintenanceEnabled: false, maintenanceMessage: "" };
+  let site = { nav: emptyNav(), recordsTitle: NAV_DEFAULT.records, noticeEnabled: false, noticeText: "", noticeSource: "admin", noticeUpdatedAt: "", noticeFromNotion: false, noticeBlockEditedAt: "", noticeStartAt: "", noticeEndAt: "", noticeLink: "", noticeTone: "default", noticeState: "", noticeNextChangeAt: "", noticeFromQueue: false, changeLog: [], maintenanceEnabled: false, maintenanceMessage: "" };
   // 패널 입력칸은 서버(KV)에 저장된 원본을 따로 들고 있는다(예약 대기·만료여도 문구가 보이게).
   let formNotice = { enabled: false, text: "", startAt: "", endAt: "", link: "", tone: "default" };
+  // 공지 예약 큐 — 서버에 저장된 원본. 저장 버튼을 누를 때 통째로 보낸다.
+  let formQueue = [];
   let lastStats = null;
   let resetTimer = 0;
   let formBaseline = null;
@@ -93,15 +95,50 @@
       if (typeof next.noticeState === "string") site.noticeState = next.noticeState;
       else if (next && typeof next === "object") site.noticeState = noticeStateOf(site.noticeEnabled, site.noticeText, site.noticeStartAt, site.noticeEndAt);
       if (typeof next.noticeNextChangeAt === "string") site.noticeNextChangeAt = next.noticeNextChangeAt;
+      site.noticeFromQueue = !!next.noticeFromQueue;
       if (typeof next.maintenanceEnabled === "boolean") site.maintenanceEnabled = next.maintenanceEnabled;
       if (typeof next.maintenanceMessage === "string") site.maintenanceMessage = next.maintenanceMessage;
     }
     const api = window.STELNOTE;
-    if (api && typeof api.applySiteConfig === "function") {
-      api.applySiteConfig({ nav: site.nav, recordsTitle: site.recordsTitle, noticeTone: site.noticeTone });
-    }
+    if (api && typeof api.applySiteConfig === "function") api.applySiteConfig(siteSnapshot());
     applyNotice();
     paintMaintenance();
+    scheduleNoticeTick();
+  }
+
+  // 지금 화면에 보이는 공지 상태 — chrome.js 의 공지 판별과 같은 모양으로 넘긴다.
+  function siteSnapshot() {
+    return {
+      nav: site.nav,
+      recordsTitle: site.recordsTitle,
+      noticeEnabled: site.noticeEnabled,
+      noticeText: site.noticeText,
+      noticeStartAt: site.noticeStartAt,
+      noticeEndAt: site.noticeEndAt,
+      noticeLink: site.noticeLink,
+      noticeTone: site.noticeTone,
+      noticeState: site.noticeState,
+      noticeNextChangeAt: site.noticeNextChangeAt,
+      noticeFromQueue: site.noticeFromQueue
+    };
+  }
+
+  // 저장 응답의 noticeView(예약 큐까지 반영)로 배너를 바로 맞춘다.
+  function applyNoticeView(view) {
+    if (!view || typeof view !== "object") return;
+    site.noticeEnabled = !!view.enabled && !!view.text;
+    site.noticeText = view.enabled ? (view.text || "") : "";
+    site.noticeLink = view.link || "";
+    site.noticeTone = toneOf(view.tone);
+    site.noticeStartAt = view.startAt || "";
+    site.noticeEndAt = view.endAt || "";
+    site.noticeState = view.state || "empty";
+    site.noticeNextChangeAt = view.nextChangeAt || "";
+    site.noticeFromQueue = !!view.fromQueue;
+    applyNotice();
+    const api = window.STELNOTE;
+    if (api && typeof api.applySiteConfig === "function") api.applySiteConfig(siteSnapshot());
+    scheduleNoticeTick();
   }
 
   /* ---------------- 잠깐 점검 중 -------------
@@ -223,12 +260,12 @@
   // 다음 경계(시작·종료) 시각에 공지 상태를 다시 확인한다.
   function scheduleNoticeTick() {
     clearTimeout(noticeTimer);
-    const s = Date.parse(site.noticeStartAt || "");
-    const e = Date.parse(site.noticeEndAt || "");
     const now = Date.now();
     let next = NaN;
-    if (isFinite(s) && s > now) next = s;
-    if (isFinite(e) && e > now && (!isFinite(next) || e < next)) next = e;
+    [site.noticeStartAt, site.noticeEndAt, site.noticeNextChangeAt].forEach((raw) => {
+      const ms = Date.parse(raw || "");
+      if (isFinite(ms) && ms > now && (!isFinite(next) || ms < next)) next = ms;
+    });
     if (!isFinite(next)) return;
     const delay = Math.max(1500, Math.min(next - now + 1500, 6 * 3600 * 1000));
     noticeTimer = setTimeout(() => { loadSite().then(scheduleNoticeTick); }, delay);
@@ -242,10 +279,20 @@
     return s;
   }
 
-  function applyNotice() {
+  // 지금 시각에 보여 줄 공지 — chrome.js 의 판별(예약 큐 포함)을 쓰고, 없으면 같은 규칙으로 직접 본다.
+  function activeNoticeNow() {
+    const api = window.STELNOTE;
+    if (api && typeof api.activeNotice === "function") return api.activeNotice(siteSnapshot());
     const text = String(site.noticeText || "").trim();
     const state = site.noticeState || noticeStateOf(site.noticeEnabled, text, site.noticeStartAt, site.noticeEndAt);
-    const on = !!site.noticeEnabled && !!text && state === "live";
+    if (!site.noticeEnabled || !text || state !== "live") return null;
+    return { text: text, tone: site.noticeTone, link: site.noticeLink };
+  }
+
+  function applyNotice() {
+    const active = activeNoticeNow();
+    const text = active ? active.text : "";
+    const on = !!active;
     let bar = $("#siteNotice");
     const docEl = document.documentElement;
 
@@ -266,8 +313,8 @@
     }
     $(".notice__text", bar).textContent = text;
     bar.title = text;
-    bar.dataset.tone = toneOf(site.noticeTone);
-    const href = noticeHref(site.noticeLink);
+    bar.dataset.tone = toneOf(active.tone);
+    const href = noticeHref(active.link);
     const more = $(".notice__more", bar);
     if (href) {
       bar.classList.add("notice--link");
@@ -458,6 +505,302 @@
     if (at >= 0) { try { ta.setSelectionRange(at, at + tpl.pick.length); } catch (e) {} }
   }
 
+  /* ---------------- 공지 예약 큐 ----------------
+     시각이 다른 공지를 여러 개 넣어 두면, 서버가 지금 시각(KST)에 맞는 하나를 골라
+     상단 배너로 보낸다. 패널은 목록과 편집기를 그릴 뿐이고, 실제 저장·선택은
+     POST /api/admin/config 의 noticeQueue 와 /api/site-config 의 noticeState 를 따른다. */
+
+  const QUEUE_MAX = 20;
+  let queueEditId = null;
+  let queueEditing = false;
+  let queueDraftTone = "default";
+
+  function queueSig(list) {
+    return JSON.stringify((list || []).map((it) => [it.id, it.text || "", it.startAt || "", it.endAt || "", it.link || "", toneOf(it.tone)]));
+  }
+
+  // 시작 시각 오름차순(시작 없는 항목이 맨 앞), 같은 시각이면 먼저 끝나는 항목.
+  function sortQueueList(list) {
+    return (list || []).map((it, i) => ({ it: it, i: i })).sort((a, b) => {
+      const as = parseFormTime(a.it.startAt);
+      const bs = parseFormTime(b.it.startAt);
+      const av = isFinite(as) ? as : -Infinity;
+      const bv = isFinite(bs) ? bs : -Infinity;
+      if (av !== bv) return av < bv ? -1 : 1;
+      const ae = parseFormTime(a.it.endAt);
+      const be = parseFormTime(b.it.endAt);
+      const aev = isFinite(ae) ? ae : Infinity;
+      const bev = isFinite(be) ? be : Infinity;
+      if (aev !== bev) return aev < bev ? -1 : 1;
+      return a.i - b.i;
+    }).map((row) => row.it);
+  }
+
+  function queueItemState(it) {
+    if (!it || !String(it.text || "").trim()) return "empty";
+    const s = parseFormTime(it.startAt);
+    const e = parseFormTime(it.endAt);
+    const now = Date.now();
+    if (isFinite(s) && now < s) return "scheduled";
+    if (isFinite(e) && now >= e) return "expired";
+    return "live";
+  }
+
+  // 서버와 같은 규칙으로 지금 뜰 항목을 고른다 — 가장 최근에 시작한 것, 같으면 먼저 끝나는 것.
+  function activeQueueItem() {
+    let pick = null;
+    formQueue.forEach((it) => {
+      if (queueItemState(it) !== "live") return;
+      const s = parseFormTime(it.startAt);
+      const e = parseFormTime(it.endAt);
+      const sv = isFinite(s) ? s : -Infinity;
+      const ev = isFinite(e) ? e : Infinity;
+      if (!pick || sv > pick.s || (sv === pick.s && ev < pick.e)) pick = { s: sv, e: ev, item: it };
+    });
+    return pick ? pick.item : null;
+  }
+
+  function queueRangeText(it) {
+    const s = parseFormTime(it.startAt);
+    const e = parseFormTime(it.endAt);
+    const from = isFinite(s) ? kstStampLabel(s) : "";
+    const to = isFinite(e) ? kstStampLabel(e) : "";
+    if (from && to) return from + " ~ " + to;
+    if (from) return from + "부터 계속";
+    if (to) return to + "까지";
+    return "지금부터 계속";
+  }
+
+  function paintQueue() {
+    if (!modal) return;
+    const list = $("#queueList", modal);
+    if (!list) return;
+    formQueue = sortQueueList(formQueue);
+    const empty = $("#queueEmpty", modal);
+    if (!formQueue.length) {
+      list.innerHTML = "";
+      if (empty) empty.hidden = false;
+    } else {
+      if (empty) empty.hidden = true;
+      list.innerHTML = formQueue.map((it) => {
+        const st = queueItemState(it);
+        const e = parseFormTime(it.endAt);
+        const left = st === "live" && isFinite(e) ? remainPhrase(e - Date.now(), "end") : "";
+        const link = String(it.link || "");
+        const tone = toneOf(it.tone);
+        return (
+          '<li class="qitem' + (st === "live" ? " is-live" : "") + '" data-qid="' + escapeText(it.id) + '">' +
+            '<div class="qitem__head">' +
+              '<span class="notice-sched__badge is-' + st + '">' + (NOTICE_STATE_TEXT[st] || "") + "</span>" +
+              '<span class="qitem__when">' + escapeText(queueRangeText(it)) + "</span>" +
+              (left ? '<span class="qitem__left">' + escapeText(left) + "</span>" : "") +
+            "</div>" +
+            '<p class="qitem__text">' + escapeText(it.text) + "</p>" +
+            '<div class="qitem__foot">' +
+              '<span class="qitem__tone" data-qtone-label="' + tone + '"><i aria-hidden="true"></i>' + NOTICE_TONES[tone].label + "</span>" +
+              (link ? '<span class="qitem__link">' + escapeText(link) + "</span>" : "") +
+              '<span class="qitem__acts">' +
+                '<button class="qbtn" type="button" data-qedit>수정</button>' +
+                '<button class="qbtn qbtn--del" type="button" data-qdel>삭제</button>' +
+              "</span>" +
+            "</div>" +
+          "</li>"
+        );
+      }).join("");
+    }
+    paintQueueGlance();
+  }
+
+  // '지금 상태' 칸의 예약 큐 줄 — 지금 게시 중인 개수와 다음 경계를 한 줄로.
+  function paintQueueGlance() {
+    if (!modal) return;
+    const badges = $$("[data-queue-state]", modal);
+    const whens = $$("[data-queue-when]", modal);
+    const live = activeQueueItem();
+    const now = Date.now();
+    let state = "empty";
+    let text = "없음";
+    let when = "";
+    if (live) {
+      state = "live";
+      text = "게시 중";
+      const e = parseFormTime(live.endAt);
+      when = formQueue.length + "개 중 1개" + (isFinite(e) ? " · " + kstStampLabel(e) + "에 내려감" : "");
+    } else if (formQueue.length) {
+      const nexts = formQueue.map((it) => parseFormTime(it.startAt)).filter((t) => isFinite(t) && t > now);
+      const next = nexts.length ? Math.min.apply(null, nexts) : NaN;
+      state = isFinite(next) ? "scheduled" : "expired";
+      text = isFinite(next) ? "예약 대기" : "지난 공지만";
+      when = formQueue.length + "개" + (isFinite(next) ? " · " + kstStampLabel(next) + "부터" : "");
+    }
+    badges.forEach((b) => {
+      b.textContent = text;
+      b.className = "notice-sched__badge is-" + state;
+    });
+    whens.forEach((w) => { w.textContent = when; });
+    const nowLine = $("#queueLiveNow", modal);
+    if (nowLine) {
+      if (live) {
+        const short = live.text.length > 24 ? live.text.slice(0, 24) + "…" : live.text;
+        nowLine.textContent = "지금 상단에는 예약 큐의 ‘" + short + "’ 공지가 떠 있어요.";
+        nowLine.hidden = false;
+      } else {
+        nowLine.hidden = true;
+      }
+    }
+  }
+
+  function paintQueueEditor() {
+    if (!modal || !queueEditing) return;
+    paintQueueEditorState();
+    paintQueueTone();
+    paintQueuePreview();
+  }
+
+  function paintQueueEditorState() {
+    if (!modal) return;
+    const badges = $$("[data-queue-item-state]", modal);
+    const whens = $$("[data-queue-item-when]", modal);
+    if (!badges.length && !whens.length) return;
+    const text = $("#queueText", modal).value;
+    const s = parseFormTime($("#queueStart", modal).value);
+    const e = parseFormTime($("#queueEnd", modal).value);
+    const st = String(text || "").trim() ? queueItemState({ text: text, startAt: $("#queueStart", modal).value, endAt: $("#queueEnd", modal).value }) : "empty";
+    badges.forEach((b) => {
+      b.textContent = NOTICE_STATE_TEXT[st] || "";
+      b.className = "notice-sched__badge is-" + st;
+    });
+    whens.forEach((w) => paintNoticeWhen(w, st, s, e));
+  }
+
+  function paintQueuePreview() {
+    if (!modal || !queueEditing) return;
+    const box = $("#queuePreviewBar", modal);
+    const tone = toneOf(queueDraftTone);
+    if (box) box.dataset.tone = tone;
+    const text = $("#queueText", modal).value.trim();
+    const link = $("#queueLink", modal).value.trim();
+    const textEl = $("#queuePreviewText", modal);
+    if (textEl) {
+      textEl.textContent = text || "공지 문구를 입력하면 여기에 보여요.";
+      textEl.classList.toggle("is-empty", !text);
+    }
+    const more = $("#queuePreviewMore", modal);
+    if (more) more.hidden = !link;
+    if (box) box.classList.toggle("notice--link", !!link);
+    const hint = $("#queuePreviewLink", modal);
+    if (hint) {
+      hint.textContent = link
+        ? "누르면 " + (link.charAt(0) === "/" ? SITE_BASE + link.slice(1) : link) + " 로 이동해요"
+        : "링크를 넣으면 배너를 눌러 이동할 수 있어요";
+    }
+    const st = text ? queueItemState({ text: text, startAt: $("#queueStart", modal).value, endAt: $("#queueEnd", modal).value }) : "empty";
+    const badge = $("#queuePreviewState", modal);
+    if (badge) {
+      badge.textContent = NOTICE_STATE_TEXT[st] || "";
+      badge.className = "notice-preview__state is-" + st;
+    }
+  }
+
+  function paintQueueTone() {
+    if (!modal) return;
+    $$(".notice-tone--queue [data-qtone]", modal).forEach((b) => {
+      const on = b.getAttribute("data-qtone") === toneOf(queueDraftTone);
+      b.classList.toggle("is-on", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+  }
+
+  function openQueueEditor(id) {
+    if (!modal) return;
+    const item = id ? formQueue.find((it) => it.id === id) : null;
+    queueEditId = item ? item.id : null;
+    queueEditing = true;
+    queueDraftTone = toneOf(item ? item.tone : site.noticeTone);
+    const box = $("#queueEditor", modal);
+    if (!box) return;
+    $("#queueEditorTitle", modal).textContent = item ? "예약 공지 수정" : "새 예약 공지";
+    $("#queueText", modal).value = item ? item.text : "";
+    $("#queueCount", modal).textContent = String((item ? item.text : "").length);
+    $("#queueStart", modal).value = item ? toKstInput(item.startAt) : "";
+    $("#queueEnd", modal).value = item ? toKstInput(item.endAt) : "";
+    $("#queueLink", modal).value = item ? (item.link || "") : "";
+    box.hidden = false;
+    paintQueueEditor();
+    const ta = $("#queueText", modal);
+    setTimeout(() => { try { ta.focus(); } catch (e) {} }, 20);
+  }
+
+  function closeQueueEditor() {
+    queueEditing = false;
+    queueEditId = null;
+    if (!modal) return;
+    const box = $("#queueEditor", modal);
+    if (box) box.hidden = true;
+  }
+
+  // 편집기 값 → 저장 형태(시작·종료는 KST ISO 문자열)
+  function queueDraft() {
+    const s = parseFormTime($("#queueStart", modal).value);
+    const e = parseFormTime($("#queueEnd", modal).value);
+    return {
+      id: queueEditId || ("q" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5)),
+      text: $("#queueText", modal).value.trim(),
+      startAt: isFinite(s) ? new Date(s + 9 * 3600 * 1000).toISOString().slice(0, 19) + "+09:00" : "",
+      endAt: isFinite(e) ? new Date(e + 9 * 3600 * 1000).toISOString().slice(0, 19) + "+09:00" : "",
+      link: $("#queueLink", modal).value.trim(),
+      tone: toneOf(queueDraftTone)
+    };
+  }
+
+  // 편집기를 목록에 반영한다. 값이 잘못되면 메시지를 남기고 false.
+  function commitQueueDraft() {
+    if (!modal || !queueEditing) return true;
+    const draft = queueDraft();
+    if (!draft.text) {
+      // 빈 새 항목은 그냥 접고 저장을 계속한다. 고치던 항목을 비웠으면 알려 준다.
+      if (!queueEditId) {
+        closeQueueEditor();
+        return true;
+      }
+      setMsg("예약 공지 문구가 비었어요. 지우려면 목록의 ‘삭제’를 눌러 주세요.", "error");
+      $("#queueText", modal).focus();
+      return false;
+    }
+    const s = parseFormTime($("#queueStart", modal).value);
+    const e = parseFormTime($("#queueEnd", modal).value);
+    if (isFinite(s) && isFinite(e) && e <= s) {
+      setMsg("예약 종료 일시가 시작 일시보다 빨라요. 다시 확인해 주세요.", "error");
+      return false;
+    }
+    const link = draft.link;
+    if (link && !/^https:\/\//i.test(link) && !(link.charAt(0) === "/" && link.charAt(1) !== "/")) {
+      setMsg("링크는 /live.html 같은 사이트 안 경로나 https:// 주소로 적어 주세요.", "error");
+      return false;
+    }
+    const exists = formQueue.some((it) => it.id === draft.id);
+    if (!exists && formQueue.length >= QUEUE_MAX) {
+      setMsg("예약 공지는 " + QUEUE_MAX + "개까지 넣을 수 있어요.", "error");
+      return false;
+    }
+    formQueue = exists ? formQueue.map((it) => (it.id === draft.id ? draft : it)) : formQueue.concat([draft]);
+    formQueue = sortQueueList(formQueue);
+    closeQueueEditor();
+    paintQueue();
+    refreshChangeSummary();
+    setMsg("예약 공지를 목록에 담았어요. 저장을 눌러야 사이트에 적용돼요.", "");
+    return true;
+  }
+
+  function deleteQueueItem(id) {
+    if (!id) return;
+    formQueue = formQueue.filter((it) => it.id !== id);
+    if (queueEditing && queueEditId === id) closeQueueEditor();
+    paintQueue();
+    refreshChangeSummary();
+    setMsg("예약 공지를 목록에서 뺐어요. 저장을 눌러야 적용돼요.", "");
+  }
+
   function fieldHtml(key) {
     const meta = NAV_FIELD[key] || { label: key, hint: "" };
     return (
@@ -503,6 +846,11 @@
                   '<span class="notice__more" id="noticePreviewMore" hidden aria-hidden="true">바로가기 ›</span>' +
                 "</div>" +
                 '<small class="notice-preview__link" id="noticePreviewLink"></small>' +
+              "</div>" +
+              '<div class="aglance__row">' +
+                '<span class="aglance__label">예약 큐</span>' +
+                '<span class="notice-sched__badge" data-queue-state>없음</span>' +
+                '<span class="notice-sched__when" data-queue-when></span>' +
               "</div>" +
               '<p class="admin-session" id="adminSession"></p>' +
             "</div>" +
@@ -574,6 +922,76 @@
                 '<small class="admin-note">비워 두면 바로 계속 보여요. 한국 시간(KST) 기준이에요.</small>' +
               "</div>" +
             "</div>" +
+            '<p class="admin-session" id="queueLiveNow" hidden></p>' +
+          "</fieldset>" +
+          '<fieldset class="admin-set admin-set--queue"><legend>공지 예약 큐</legend>' +
+            '<small class="admin-note">시각이 다른 공지를 여러 개 넣어 두면, 지금 시각에 맞는 하나가 위 한 줄 공지 대신 사이트 상단에 떠요. 겹치면 가장 최근에 시작한 항목이 이겨요.</small>' +
+            '<ul class="qlist" id="queueList"></ul>' +
+            '<p class="qempty" id="queueEmpty">아직 예약한 공지가 없어요.</p>' +
+            '<div class="qeditor" id="queueEditor" hidden>' +
+              '<div class="qeditor__head">' +
+                '<span class="qeditor__title" id="queueEditorTitle">새 예약 공지</span>' +
+                '<button class="qbtn" type="button" id="queueCancel">닫기</button>' +
+              "</div>" +
+              '<div class="notice-tpl" id="queueTpl" role="group" aria-label="예약 공지 빠른 템플릿">' +
+                '<span class="notice-tpl__label">빠른 템플릿</span>' +
+                Object.keys(NOTICE_TEMPLATES).map((key) =>
+                  '<button class="notice-tpl__btn" type="button" data-qtpl="' + key + '">' + NOTICE_TEMPLATES[key].label + "</button>"
+                ).join("") +
+              "</div>" +
+              '<div class="admin-field">' +
+                '<label for="queueText">공지 문구</label>' +
+                '<textarea id="queueText" rows="2" maxlength="' + MAX_NOTICE + '" placeholder="예) 12월 6일 20시, 생방송으로 만나요!"></textarea>' +
+                '<small class="admin-count"><b id="queueCount">0</b> / ' + MAX_NOTICE + "자</small>" +
+              "</div>" +
+              '<div class="notice-sched">' +
+                '<div class="notice-sched__head">' +
+                  '<span class="notice-sched__badge" data-queue-item-state>비어 있음</span>' +
+                  '<span class="notice-sched__when" data-queue-item-when></span>' +
+                "</div>" +
+                '<div class="notice-sched__grid">' +
+                  '<div class="admin-field admin-field--time">' +
+                    '<label for="queueStart">시작 일시</label>' +
+                    '<input id="queueStart" type="datetime-local" step="60">' +
+                  "</div>" +
+                  '<div class="admin-field admin-field--time">' +
+                    '<label for="queueEnd">종료 일시 (선택)</label>' +
+                    '<input id="queueEnd" type="datetime-local" step="60">' +
+                  "</div>" +
+                "</div>" +
+                '<div class="notice-sched__foot">' +
+                  '<small class="admin-note">시작을 비우면 지금부터, 종료를 비우면 계속 보여요. 한국 시간(KST) 기준이에요.</small>' +
+                "</div>" +
+              "</div>" +
+              '<div class="admin-field">' +
+                '<label for="queueLink">클릭 이동 링크 (선택)</label>' +
+                '<input id="queueLink" type="text" maxlength="300" autocomplete="off" spellcheck="false" placeholder="/live.html 또는 https://...">' +
+              "</div>" +
+              '<div class="notice-tone notice-tone--queue" role="group" aria-label="예약 공지 포인트 색">' +
+                '<span class="notice-tone__label">포인트 색</span>' +
+                TONE_KEYS.map((k) =>
+                  '<button class="notice-tone__chip" type="button" data-qtone="' + k + '" aria-pressed="false" title="' + NOTICE_TONES[k].label + ' — ' + NOTICE_TONES[k].hint + '">' +
+                    '<i aria-hidden="true"></i>' + NOTICE_TONES[k].label + "</button>"
+                ).join("") +
+              "</div>" +
+              '<div class="notice-preview" id="queuePreviewBox">' +
+                '<div class="notice-preview__head"><span>상단 미리보기</span><span class="notice-preview__state" id="queuePreviewState"></span></div>' +
+                '<div class="notice notice--preview" id="queuePreviewBar">' +
+                  '<span class="notice__dot" aria-hidden="true"></span>' +
+                  '<p class="notice__text" id="queuePreviewText"></p>' +
+                  '<span class="notice__more" id="queuePreviewMore" hidden aria-hidden="true">바로가기 ›</span>' +
+                "</div>" +
+                '<small class="notice-preview__link" id="queuePreviewLink"></small>' +
+              "</div>" +
+              '<div class="qeditor__acts">' +
+                '<button class="qcommit" type="button" id="queueCommit">이 공지 넣기</button>' +
+                '<button class="sys-btn" type="button" id="queueDiscard">취소</button>' +
+              "</div>" +
+            "</div>" +
+            '<div class="qfoot">' +
+              '<button class="sys-btn" type="button" id="queueAdd">+ 예약 공지 추가</button>' +
+              '<small class="admin-note">최대 ' + QUEUE_MAX + '개 · 저장을 누르면 사이트에 적용돼요.</small>' +
+            "</div>" +
           "</fieldset>" +
           '<fieldset class="admin-set"><legend>잠깐 점검 중</legend>' +
             '<label class="admin-check"><input id="adminMaintOn" type="checkbox"><span>방문자에게 점검 안내 보여 주기</span></label>' +
@@ -627,6 +1045,8 @@
     });
     $("#adminForm", wrap).addEventListener("submit", (e) => {
       e.preventDefault();
+      // 작성 중이던 예약 공지가 있으면 그것까지 담고 저장한다(입력한 것을 잃지 않게).
+      if (!commitQueueDraft()) return;
       const nav = Object.assign({}, site.nav);
       $$("[data-nav]", wrap).forEach((input) => {
         const key = input.getAttribute("data-nav");
@@ -650,6 +1070,7 @@
         noticeEndAt: isFinite(t) ? new Date(t + 9 * 3600 * 1000).toISOString().slice(0, 19) + "+09:00" : "",
         noticeLink: $("#adminNoticeLink", wrap).value.trim(),
         noticeTone: toneOf(formNotice.tone),
+        noticeQueue: formQueue.map((it) => ({ id: it.id, text: it.text, startAt: it.startAt || "", endAt: it.endAt || "", link: it.link || "", tone: toneOf(it.tone) })),
         maintenanceEnabled: $("#adminMaintOn", wrap).checked,
         maintenanceMessage: $("#adminMaintMsg", wrap).value,
       });
@@ -720,6 +1141,70 @@
       $("#adminNoticeText", wrap).disabled = !e.target.checked;
       paintNoticeState();
     });
+    /* ---- 공지 예약 큐 ---- */
+    const queueList = $("#queueList", wrap);
+    if (queueList) {
+      queueList.addEventListener("click", (e) => {
+        const row = e.target.closest("[data-qid]");
+        if (!row) return;
+        const id = row.getAttribute("data-qid");
+        if (e.target.closest("[data-qedit]")) openQueueEditor(id);
+        else if (e.target.closest("[data-qdel]")) deleteQueueItem(id);
+      });
+    }
+    const queueAdd = $("#queueAdd", wrap);
+    if (queueAdd) queueAdd.addEventListener("click", () => openQueueEditor(null));
+    const queueCommit = $("#queueCommit", wrap);
+    if (queueCommit) queueCommit.addEventListener("click", commitQueueDraft);
+    ["#queueCancel", "#queueDiscard"].forEach((sel) => {
+      const btn = $(sel, wrap);
+      if (btn) btn.addEventListener("click", closeQueueEditor);
+    });
+    const queueToneBox = $(".notice-tone--queue", wrap);
+    if (queueToneBox) {
+      queueToneBox.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-qtone]");
+        if (!btn) return;
+        queueDraftTone = toneOf(btn.getAttribute("data-qtone"));
+        paintQueueTone();
+        paintQueuePreview();
+      });
+    }
+    const queueTpl = $("#queueTpl", wrap);
+    if (queueTpl) {
+      queueTpl.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-qtpl]");
+        if (!btn) return;
+        const tpl = NOTICE_TEMPLATES[btn.getAttribute("data-qtpl")];
+        if (!tpl) return;
+        const ta = $("#queueText", wrap);
+        ta.value = tpl.text;
+        $("#queueCount", wrap).textContent = String(tpl.text.length);
+        paintQueueEditor();
+        setMsg("템플릿을 넣었어요. ○ 표시만 바꾸고 ‘이 공지 넣기’를 눌러 주세요.", "");
+        ta.focus();
+        const at = tpl.text.indexOf(tpl.pick);
+        if (at >= 0) { try { ta.setSelectionRange(at, at + tpl.pick.length); } catch (err) {} }
+      });
+    }
+    const queueTextEl = $("#queueText", wrap);
+    if (queueTextEl) {
+      queueTextEl.addEventListener("input", () => {
+        $("#queueCount", wrap).textContent = String(queueTextEl.value.length);
+      });
+    }
+    ["#queueText", "#queueStart", "#queueEnd"].forEach((sel) => {
+      const el = $(sel, wrap);
+      if (!el) return;
+      el.addEventListener("input", paintQueueEditor);
+      el.addEventListener("change", paintQueueEditor);
+    });
+    ["#queueLink"].forEach((sel) => {
+      const el = $(sel, wrap);
+      if (!el) return;
+      el.addEventListener("input", paintQueuePreview);
+      el.addEventListener("change", paintQueuePreview);
+    });
     const maintOn = $("#adminMaintOn", wrap);
     const maintMsg = $("#adminMaintMsg", wrap);
     if (maintOn && maintMsg) {
@@ -745,6 +1230,7 @@
     }
     modal = wrap;
     paintNoticePreview();
+    paintQueue();
     renderSession();
   }
 
@@ -922,6 +1408,17 @@
           link: cfg.noticeLink || "",
           tone: toneOf(cfg.noticeTone)
         };
+        formQueue = Array.isArray(cfg.noticeQueue) ? cfg.noticeQueue.map((it) => ({
+          id: String(it.id || ""),
+          text: String(it.text || ""),
+          startAt: it.startAt || "",
+          endAt: it.endAt || "",
+          link: it.link || "",
+          tone: toneOf(it.tone)
+        })) : [];
+        // 예약 큐를 모르는 예전 서버이면 칸을 감춘다(적어 둔 큐가 조용히 사라지지 않게).
+        const queueField = $(".admin-set--queue", modal);
+        if (queueField) queueField.hidden = !Array.isArray(cfg.noticeQueue);
         if (typeof cfg.noticeLink === "string") site.noticeLink = cfg.noticeLink;
         if (typeof cfg.noticeTone === "string") site.noticeTone = toneOf(cfg.noticeTone);
         if (Array.isArray(cfg.changeLog)) site.changeLog = cfg.changeLog.slice(0, 3);
@@ -929,6 +1426,7 @@
         if (typeof cfg.maintenanceMessage === "string") site.maintenanceMessage = cfg.maintenanceMessage;
         fillNoticeForm();
         fillMaintenanceForm();
+        paintQueue();
         renderChangeLog();
         captureBaseline();
         return true;
@@ -945,6 +1443,7 @@
     });
     fillNoticeForm();
     fillMaintenanceForm();
+    paintQueue();
     renderChangeLog();
     $("#adminNoticeNotion", modal).checked = site.noticeSource === "notion";
     setNoticeSourceBadge(site.noticeFromNotion ? "notion" : "admin", site.noticeFromNotion ? site.noticeBlockEditedAt : site.noticeUpdatedAt);
@@ -1109,6 +1608,7 @@
       noticeSource: modal && $("#adminNoticeNotion", modal).checked ? "notion" : "admin",
       noticeStart: modal ? $("#adminNoticeStart", modal).value : "",
       noticeEnd: modal ? $("#adminNoticeEnd", modal).value : "",
+      noticeQueue: queueSig(formQueue),
       maintOn: !!(modal && $("#adminMaintOn", modal).checked),
       maintMsg: modal ? $("#adminMaintMsg", modal).value.trim() : ""
     };
@@ -1137,7 +1637,14 @@
     if (now.noticeLink !== base.noticeLink) diff.push("공지 링크");
     if (now.noticeTone !== base.noticeTone) diff.push("공지 포인트 색");
     if (now.noticeSource !== base.noticeSource) diff.push("공지 출처");
-    if (now.noticeStart !== base.noticeStart || now.noticeEnd !== base.noticeEnd) diff.push("공지 기간");    if (now.maintOn !== base.maintOn) diff.push("점검 중");
+    if (now.noticeStart !== base.noticeStart || now.noticeEnd !== base.noticeEnd) diff.push("공지 기간");
+    if (now.noticeQueue !== base.noticeQueue) {
+      const before = JSON.parse(base.noticeQueue || "[]");
+      const after = JSON.parse(now.noticeQueue || "[]");
+      const added = after.length - before.length;
+      diff.push("공지 예약 큐" + (added > 0 ? " +" + added : added < 0 ? " " + added : " 문구·시각"));
+    }
+    if (now.maintOn !== base.maintOn) diff.push("점검 중");
     if (now.maintMsg !== base.maintMsg) diff.push("점검 문구");
     if (!diff.length) {
       el.textContent = "변경 없음";
@@ -1437,6 +1944,8 @@
       if (!modal || modal.hidden) return;
       paintNoticeState();
       paintNoticePreview();
+      paintQueue();
+      paintQueueEditor();
     }, 30000);
   }
 
@@ -1530,10 +2039,23 @@
           link: saved.noticeLink || "",
           tone: toneOf(saved.noticeTone)
         };
+        formQueue = Array.isArray(saved.noticeQueue) ? saved.noticeQueue.map((it) => ({
+          id: String(it.id || ""),
+          text: String(it.text || ""),
+          startAt: it.startAt || "",
+          endAt: it.endAt || "",
+          link: it.link || "",
+          tone: toneOf(it.tone)
+        })) : formQueue;
+        closeQueueEditor();
         fillForm();
         captureBaseline();
         setBusy(false);
-        setMsg(body && body.reset === true ? "전체 기본값으로 되돌렸어요." : "저장했어요.", "ok");      })
+        setMsg(body && body.reset === true ? "전체 기본값으로 되돌렸어요." : "저장했어요.", "ok");
+        // 저장 응답의 공지(예약 큐 반영)로 배너를 바로 그리고, 공개 설정으로 한 번 더 맞춘다.
+        if (out.data.noticeView) applyNoticeView(out.data.noticeView);
+        else loadSite().then(scheduleNoticeTick);
+      })
       .catch(() => {
         setBusy(false);
         setMsg("연결이 불안정해요. 다시 시도해 주세요.", "error");
