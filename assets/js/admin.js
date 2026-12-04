@@ -1188,6 +1188,17 @@
         } else if (nt.ok) {
           rows.push('<div class="sysrow"><span class="sysrow__name">노션 공지 읽기<small>' + (nt.found ? "📢 콜아웃 찾음" : "‘📢 사이트 공지’ 콜아웃 없음") + "</small></span>" + (nt.found ? sysBadge("ok", "정상") : sysBadge("wait", "없음")) + "</div>");
         }
+        const ns = d.notionSync;
+        if (ns) {
+          const when = ns.at ? String(ns.at).slice(5, 16).replace("T", " ") : "";
+          rows.push(
+            '<div class="sysrow"><span class="sysrow__name">노션 가이드 동기화<small>' +
+              escapeText((ns.guideError ? ns.guideError : (ns.guide ? "방금 맞춤" : "맞출 것 없음")) + (when ? " · " + when : "")) +
+            "</small></span>" +
+            (ns.guideError ? sysBadge("off", "실패") : sysBadge("ok", "정상")) +
+            "</div>"
+          );
+        }
         rows.push(link(w.githubHook, "GitHub 웹훅 비밀"));
         if (grid) grid.innerHTML = rows.join("");
         // 목록을 새로 그린 뒤 맨 위에 오류 줄을 다시 붙인다(먼저 붙이면 덮어써진다).
