@@ -40,7 +40,7 @@
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="assets/css/style.css?v=20261209c">
+<link rel="stylesheet" href="assets/css/style.css?v=20261210a">
 </head>
 <body>
 <nav class="qs" aria-label="스텔라이브 도구 전환">
@@ -151,10 +151,26 @@
         <p class="head__eyebrow">RELEASE NOTES</p>
         <h2 class="head__title">버전별 업데이트</h2>
         <p class="head__desc">
-          릴리스 <strong>23</strong>회 · 최신 <strong class="mono">v1.7.6</strong> (2026.12.04).
+          릴리스 <strong>24</strong>회 · 최신 <strong class="mono">v1.7.7</strong> (2026.12.04).
           날짜는 사이트 기준 날짜이고, 각 항목의 커밋 링크에서 실제 커밋과 시각을 확인할 수 있어요.
         </p>
       </header>
+
+      <aside class="upsum reveal" id="upSum" aria-labelledby="upSumLabel" hidden>
+        <div class="upsum__head">
+          <p class="upsum__eyebrow">
+            <span class="upsum__spark" aria-hidden="true">✨</span>
+            <span class="upsum__label" id="upSumLabel">최신 업데이트 핵심 요약</span>
+            <span class="upsum__badge">핵심 3줄</span>
+          </p>
+          <p class="upsum__meta">
+            <span class="upsum__ver mono" id="upSumVer"></span>
+            <span class="upsum__when mono" id="upSumWhen"></span>
+          </p>
+        </div>
+        <ol class="upsum__list" id="upSumList"></ol>
+        <p class="upsum__hint">맨 위 버전 카드에서 세 가지만 골라 왔어요. 새 버전이 올라오면 이 요약도 함께 바뀌어요.</p>
+      </aside>
 
       <div class="upsearch reveal" role="search">
         <div class="upsearch__box">
@@ -176,17 +192,40 @@
       </div>
 
       <ol class="releases">
+        <!-- v1.7.7 -->
+        <li class="rel reveal">
+          <div class="rel__rail">
+            <span class="rel__dot" aria-hidden="true"></span>
+            <span class="rel__version rel__version--latest">v1.7.7</span>
+            <span class="rel__when mono">2026.12.04</span>
+          </div>
+          <article class="rel__card">
+            <header class="rel__head">
+              <h3 class="rel__title">기록 맨 위에, 이번 버전 핵심만 세 줄</h3>
+              <span class="rel__tag">최신</span>
+            </header>
+            <p class="rel__sum">업데이트 기록 맨 위에 이번 버전에서 바뀐 점 세 가지를 모은 요약 카드가 생겼어요. 요약은 맨 위 버전 카드의 앞 세 항목을 그대로 읽어 와 그리기 때문에, 새 버전이 올라오면 손대지 않아도 함께 바뀌어요.</p>
+            <ul class="rel__items">
+              <li class="upd"><span class="upd__kind" data-kind="new">신규</span><p><strong>핵심 3줄 요약</strong> — 업데이트 기록 맨 위에 <strong>✨ 최신 업데이트 핵심 요약</strong> 카드가 생겼어요. 스무 개가 넘는 릴리스를 다 훑지 않아도 가장 새 버전에서 무엇이 바뀌었는지 세 줄로 먼저 볼 수 있어요</p></li>
+              <li class="upd"><span class="upd__kind" data-kind="new">신규</span><p><strong>새 버전을 따라오는 요약</strong> — 요약은 맨 위 버전 카드의 앞 세 항목을 읽어 와 그려요. 버전 카드에 세 항목이 모자라면 그 아래 카드에서 채워 넣고, 어느 버전에서 온 줄인지도 함께 표시해요</p></li>
+              <li class="upd"><span class="upd__kind" data-kind="improve">개선</span><p><strong>세 언어 · 테마 그대로</strong> — 요약 카드의 제목과 라벨은 <strong>한국어 · English · 日本語</strong>로 함께 바뀌고, 다크·라이트 테마와 최애 상징색, 휴대폰 화면에서도 같은 결로 보여요</p></li>
+            </ul>
+            <p class="rel__commits">
+              <a href="https://github.com/panda-lror7l/stellive-portal/commits/main" target="_blank" rel="noopener">커밋 기록</a>
+            </p>
+          </article>
+        </li>
+
         <!-- v1.7.6 -->
         <li class="rel reveal">
           <div class="rel__rail">
             <span class="rel__dot" aria-hidden="true"></span>
-            <span class="rel__version rel__version--latest">v1.7.6</span>
+            <span class="rel__version">v1.7.6</span>
             <span class="rel__when mono">2026.12.04</span>
           </div>
           <article class="rel__card">
             <header class="rel__head">
               <h3 class="rel__title">못 딴 뱃지는 어떻게 따는지 보여 주기</h3>
-              <span class="rel__tag">최신</span>
             </header>
             <p class="rel__sum">기록 페이지에서 아직 못 딴 뱃지의 해금 조건을 바로 보여 주고, 멤버 목록을 팔로우·구독으로 걸러 볼 수 있어요. 인터넷이 끊겨도 스텔 노트 스타일 안내 화면이 뜨고, 휴대폰에서는 손 닿는 하단 메뉴가 생겼어요.</p>
             <ul class="rel__items">
@@ -779,7 +818,7 @@
       <dl class="facts reveal">
         <div class="fact"><dt>계획일</dt><dd class="mono">2026.11.17</dd></div>
         <div class="fact"><dt>만든 날짜</dt><dd class="mono">2026.11.30</dd></div>
-        <div class="fact"><dt>최근 업데이트</dt><dd>v1.7.6 · <span class="mono">2026.12.04</span></dd></div>
+        <div class="fact"><dt>최근 업데이트</dt><dd>v1.7.7 · <span class="mono">2026.12.04</span></dd></div>
         <div class="fact"><dt>만든 사람</dt><dd>panda-lror7l</dd></div>
         <div class="fact"><dt>공개 방식</dt><dd>GitHub Pages · 커스텀 라이선스</dd></div>
       </dl>
@@ -837,12 +876,12 @@
   </div>
 </footer>
 
-<script src="assets/js/data.js?v=20261209c"></script>
-<script src="assets/js/i18n.js?v=20261209c"></script>
-<script src="assets/js/chrome.js?v=20261209c"></script>
-<script src="assets/js/player.js?v=20261209c"></script>
-<script src="assets/js/admin.js?v=20261209c"></script>
-<script src="assets/js/search.js?v=20261209c"></script>
-<script src="assets/js/updates.js?v=20261209c"></script>
+<script src="assets/js/data.js?v=20261210a"></script>
+<script src="assets/js/i18n.js?v=20261210a"></script>
+<script src="assets/js/chrome.js?v=20261210a"></script>
+<script src="assets/js/player.js?v=20261210a"></script>
+<script src="assets/js/admin.js?v=20261210a"></script>
+<script src="assets/js/search.js?v=20261210a"></script>
+<script src="assets/js/updates.js?v=20261210a"></script>
 </body>
 </html>

@@ -368,6 +368,12 @@
     "수정": ["Fixed", "修正"],
     "문구": ["Copy", "文言"],
     "커밋 기록": ["Commit history", "コミット履歴"],
+    "최신 업데이트 핵심 요약": ["Latest update at a glance", "最新アップデートの要点"],
+    "핵심 3줄": ["Top 3", "要点3行"],
+    "맨 위 버전 카드에서 세 가지만 골라 왔어요. 새 버전이 올라오면 이 요약도 함께 바뀌어요.": [
+      "Three highlights picked from the newest version card. They change along with each new version.",
+      "一番上のバージョンカードから3つだけを抜き出しました。新しいバージョンが上がると、このまとめも一緒に変わります。"
+    ],
     "커밋 기록 보기": ["View commit history", "コミット履歴を見る"],
     "스텔 노트 메인으로": ["Back to StelNote", "StelNoteメインへ"],
     "만들기로 마음먹은 날": ["The day it was decided", "作りたいと思った日"],

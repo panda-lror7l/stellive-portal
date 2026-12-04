@@ -2232,3 +2232,66 @@ body.is-maint{overflow:hidden}
   html.is-mini:not(.song-in-view) body{padding-bottom:calc(136px + env(safe-area-inset-bottom))}
   html.is-mini .toast{bottom:calc(140px + env(safe-area-inset-bottom))}
 }
+
+/* =========================================================
+   v1.7.7 — 최신 업데이트 핵심 요약
+   ========================================================= */
+.upsum{position:relative;overflow:hidden;margin:2px 0 20px;
+  padding:clamp(17px,2.2vw,22px) clamp(16px,2.4vw,24px) clamp(13px,1.8vw,16px);
+  border-radius:22px;border:1px solid var(--line-strong);
+  background:linear-gradient(150deg,color-mix(in srgb,var(--p2) 17%,var(--surface-2)),color-mix(in srgb,var(--p3) 9%,var(--surface)) 58%,var(--surface));
+  box-shadow:var(--shadow-md)}
+[data-theme="light"] .upsum{background:linear-gradient(150deg,color-mix(in srgb,var(--p2) 13%,#fff),color-mix(in srgb,var(--p3) 8%,#fff) 58%,#fff);
+  border-color:rgba(20,24,60,.16)}
+.upsum[hidden]{display:none}
+.upsum::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;
+  background:linear-gradient(180deg,var(--p1),var(--p2) 52%,var(--p3))}
+.upsum::after{content:"";position:absolute;right:-14%;top:-64%;width:250px;height:250px;border-radius:50%;
+  background:radial-gradient(circle,color-mix(in srgb,var(--p3) 42%,transparent),transparent 68%);
+  opacity:.4;pointer-events:none}
+.upsum__head{position:relative;display:flex;align-items:center;justify-content:space-between;
+  gap:8px 14px;flex-wrap:wrap}
+.upsum__eyebrow{display:inline-flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap;
+  font-size:14px;font-weight:800;letter-spacing:-.02em;color:var(--text)}
+.upsum__spark{font-size:14px;line-height:1}
+.upsum__badge{padding:2px 9px;border-radius:999px;font-family:var(--mono);font-size:10px;font-weight:800;
+  letter-spacing:.02em;color:#0a0b18;
+  background:linear-gradient(100deg,var(--p1),var(--p2) 55%,var(--p3));
+  box-shadow:0 8px 18px -12px color-mix(in srgb,var(--p2) 90%,transparent)}
+[data-theme="light"] .upsum__badge{color:#fff}
+.upsum__meta{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;
+  font-size:11.5px;color:var(--text-3)}
+.upsum__ver{padding:2px 9px;border-radius:999px;border:1px solid var(--line-strong);
+  background:var(--surface-2);font-size:11px;font-weight:800;color:var(--text);letter-spacing:.02em}
+.upsum__when{letter-spacing:.02em}
+.upsum__when::before{content:"·";margin-right:8px;color:var(--text-3)}
+.upsum__list{position:relative;display:grid;gap:0;margin:clamp(11px,1.6vw,14px) 0 0;padding:0;list-style:none}
+.upsum__item{display:grid;grid-template-columns:auto minmax(0,1fr);gap:11px;align-items:start;
+  padding:10px 0}
+.upsum__item + .upsum__item{border-top:1px dashed var(--line-strong)}
+.upsum__num{min-width:17px;padding-top:2px;font-family:var(--mono);font-size:11px;font-weight:800;
+  letter-spacing:.04em;color:color-mix(in srgb,var(--p2) 68%,var(--text-3))}
+.upsum__body{min-width:0}
+.upsum__line{display:flex;align-items:center;gap:7px;flex-wrap:wrap;
+  font-size:13.5px;font-weight:800;letter-spacing:-.02em;line-height:1.5;color:var(--text)}
+.upsum__kind{margin-top:0}
+.upsum__from{padding:1px 7px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);
+  font-size:9.5px;font-weight:700;color:var(--text-3);white-space:nowrap}
+.upsum__desc{margin-top:3px;font-size:12.5px;line-height:1.65;color:var(--text-2);word-break:keep-all;
+  overflow-wrap:anywhere}
+.upsum__hint{position:relative;margin-top:8px;padding-top:9px;border-top:1px dashed var(--line);
+  font-size:11px;line-height:1.6;color:var(--text-3)}
+@media (max-width:860px){
+  .upsum{border-radius:18px}
+}
+@media (max-width:620px){
+  .upsum{margin-bottom:16px;padding:14px 14px 11px 16px}
+  .upsum__eyebrow{font-size:13px;gap:7px}
+  .upsum__label{letter-spacing:-.03em}
+  .upsum__meta{font-size:11px}
+  .upsum__item{gap:9px;padding:9px 0}
+  .upsum__line{font-size:12.5px;gap:6px}
+  .upsum__desc{font-size:12px;line-height:1.6;
+    display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  .upsum__hint{font-size:10.5px}
+}
