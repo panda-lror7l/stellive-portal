@@ -121,7 +121,9 @@
   }
 
   function showLocal() {
-    return langOf() !== "ko" || localZone() !== SEOUL_TZ;
+    // 서울 시간대에서는 한국어·일본어 화면에 같은 시각을 두 번 보여 주지 않는다.
+    // (일본은 KST와 같은 UTC+9라 대부분의 일본어 사용자에게는 늘 같은 시각이다)
+    return localZone() !== SEOUL_TZ || langOf() === "en";
   }
 
   // "2026-12-05T17:00"(KST) 를 그 순간의 Date 로
