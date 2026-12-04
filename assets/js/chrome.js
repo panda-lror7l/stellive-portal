@@ -1307,7 +1307,7 @@
   const VISIT_KEY = "stelnote_visit_counted";
 
   function countHit(type) {
-    if (isOwnerDevice()) return; // 주인 기기의 방문·로그인은 세지 않는다(서버도 한 번 더 거른다).
+    if (isOwnerDevice() || navigator.webdriver) return; // 주인 기기의 방문·로그인은 세지 않는다(서버도 한 번 더 거른다).
     try {
       fetch(STATS_HIT, {
         method: "POST",
